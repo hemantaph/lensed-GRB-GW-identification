@@ -1,0 +1,133 @@
+\begin{thebibliography}{}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\href{#1}{#1}}
+\providecommand{\dodoi}[1]{doi:~\href{http://doi.org/#1}{\nolinkurl{#1}}}
+\providecommand{\doeprint}[1]{\href{http://ascl.net/#1}{\nolinkurl{http://ascl.net/#1}}}
+\providecommand{\doarXiv}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{https://arxiv.org/abs/#1}}}
+
+\bibitem[{Ahlgren \& Larsson(2020)}]{Ahlgren2020}
+Ahlgren, B., \& Larsson, J. 2020, arXiv e-prints.
+\newblock \doarXiv{2006.07095}
+
+\bibitem[{An(2025)}]{An2025}
+An, J. 2025, \apjl, 995, L2, \dodoi{10.3847/2041-8213/ae2028}
+
+\bibitem[{Beniamini {et~al.}(2026)Beniamini, Perets, \& Granot}]{Beniamini2026}
+Beniamini, P., Perets, H.~B., \& Granot, J. 2026, The Open Journal of Astrophysics, \dodoi{10.33232/001c.157985}
+
+\bibitem[{Charisi {et~al.}(2015)Charisi, Marka, \& Bartos}]{Charisi2015}
+Charisi, M., Marka, S., \& Bartos, I. 2015, \mnras, 448, 2624, \dodoi{10.1093/mnras/stu2667}
+
+\bibitem[{de~Wet {et~al.}(2023)}]{deWet2023}
+de~Wet, S., {et~al.} 2023, \aap, 677, A32, \dodoi{10.1051/0004-6361/202347017}
+
+\bibitem[{Eyles-Ferris {et~al.}(2026)}]{EylesFerris2026}
+Eyles-Ferris, R. A.~J., {et~al.} 2026, \mnras, 546, stag005, \dodoi{10.1093/mnras/stag005}
+
+\bibitem[{Giarratana {et~al.}(2023)Giarratana, Giroletti, Spingola, Migliori, Belladitta, \& Pedani}]{Giarratana2023}
+Giarratana, S., Giroletti, M., Spingola, C., {et~al.} 2023, \aap.
+\newblock \doarXiv{2204.10580}
+
+\bibitem[{Gompertz {et~al.}(2026)Gompertz, Levan, Laskar, Schneider, {et~al.}}]{Gompertz2026}
+Gompertz, B.~P., Levan, A.~J., Laskar, T., Schneider, B., {et~al.} 2026, arXiv e-prints.
+\newblock \doarXiv{2509.22778}
+
+\bibitem[{Goodwin {et~al.}(2026)Goodwin, Miller-Jones, Sfaradi, {et~al.}}]{Goodwin2026}
+Goodwin, A.~J., Miller-Jones, J. C.~A., Sfaradi, I., {et~al.} 2026, arXiv e-prints.
+\newblock \doarXiv{2608.03205}
+
+\bibitem[{G\"otz {et~al.}(2014)}]{Gotz2014}
+G\"otz, D., {et~al.} 2014, \mnras, 444, 2776, \dodoi{10.1093/mnras/stu1634}
+
+\bibitem[{Granot {et~al.}(2026)}]{Granot2026}
+Granot, J., {et~al.} 2026, arXiv e-prints.
+\newblock \doarXiv{2512.14847}
+
+\bibitem[{Guidorzi {et~al.}(2015)}]{Guidorzi2015}
+Guidorzi, C., {et~al.} 2015, \apj, 801, 57, \dodoi{10.1088/0004-637X/801/1/57}
+
+\bibitem[{Hannuksela {et~al.}(2026)Hannuksela, Haris, Janquart, Narola, Phurailatpam, {et~al.}}]{Hannuksela2026}
+Hannuksela, O.~A., Haris, K., Janquart, J., {et~al.} 2026, \apj, 1002, 42, \dodoi{10.3847/1538-4357/ae5816}
+
+\bibitem[{Haris {et~al.}(2018)Haris, Mehta, Kumar, Venumadhav, \& Ajith}]{Haris2018}
+Haris, K., Mehta, A.~K., Kumar, S., Venumadhav, T., \& Ajith, P. 2018, arXiv e-prints.
+\newblock \doarXiv{1807.07062}
+
+\bibitem[{Howell {et~al.}(2019)Howell, Ackley, Rowlinson, \& Coward}]{Howell2019}
+Howell, E.~J., Ackley, K., Rowlinson, A., \& Coward, D. 2019, arXiv e-prints.
+\newblock \doarXiv{1811.09168}
+
+\bibitem[{Hurley {et~al.}(2019)}]{Hurley2019}
+Hurley, K., {et~al.} 2019, \apj, 871, 121.
+\newblock \url{https://ipn3.ssl.berkeley.edu/Hurley_2019_ApJ_871_121.pdf}
+
+\bibitem[{Ji {et~al.}(2018)Ji, Kovetz, \& Kamionkowski}]{Ji2018}
+Ji, L., Kovetz, E.~D., \& Kamionkowski, M. 2018, \prd, 98, 123523, \dodoi{10.1103/PhysRevD.98.123523}
+
+\bibitem[{Levan {et~al.}(2025{\natexlab{a}})Levan, Gompertz, Smith, Ravasio, Lamb, \& Tanvir}]{LevanReview2025}
+Levan, A.~J., Gompertz, B.~P., Smith, G.~P., {et~al.} 2025{\natexlab{a}}, Philosophical Transactions of the Royal Society A, 383.
+\newblock \doarXiv{2503.19977}
+
+\bibitem[{Levan {et~al.}(2025{\natexlab{b}})Levan, Martin-Carrillo, Laskar, Eyles-Ferris, {et~al.}}]{LevanEvent2025}
+Levan, A.~J., Martin-Carrillo, A., Laskar, T., Eyles-Ferris, R. A.~J., {et~al.} 2025{\natexlab{b}}, arXiv e-prints.
+\newblock \doarXiv{2507.14286}
+
+\bibitem[{Li {et~al.}(2025)Li, Zhang, Yang, Chen, {et~al.}}]{Li2025}
+Li, D., Zhang, W., Yang, J., Chen, J.-H., {et~al.} 2025, arXiv e-prints.
+\newblock \doarXiv{2509.25877}
+
+\bibitem[{Maccary {et~al.}(2024)Maccary, Guidorzi, Amati, Bazzanini, Bulla, Camisasca, Ferro, Frontera, \& Tsvetkova}]{Maccary2024}
+Maccary, R., Guidorzi, C., Amati, L., {et~al.} 2024, \apj, 965, 72.
+\newblock \doarXiv{2401.14063}
+
+\bibitem[{More \& Phurailatpam(2025)}]{More2025}
+More, A., \& Phurailatpam, H. 2025, Philosophical Transactions of the Royal Society A.
+\newblock \doarXiv{2502.02536}
+
+\bibitem[{Mukherjee \& Nemiroff(2024{\natexlab{a}})}]{Mukherjee2024a}
+Mukherjee, O., \& Nemiroff, R.~J. 2024{\natexlab{a}}, \mnras, 527, L132.
+\newblock \doarXiv{2301.09436}
+
+\bibitem[{Mukherjee \& Nemiroff(2024{\natexlab{b}})}]{Mukherjee2024b}
+---. 2024{\natexlab{b}}, \mnras, 529, L83.
+\newblock \url{https://academic.oup.com/mnrasl/article/529/1/L83/7503939}
+
+\bibitem[{Neights {et~al.}(2026)Neights, Burns, {et~al.}}]{Neights2026}
+Neights, E., Burns, E., {et~al.} 2026, \mnras, 545, staf2019, \dodoi{10.1093/mnras/staf2019}
+
+\bibitem[{Neights {et~al.}(2025)Neights, Roberts, Burns, Veres, \& Bissaldi}]{NeightsGCN2025}
+Neights, E., Roberts, O.~J., Burns, E., Veres, P., \& Bissaldi, E. 2025, GCN Circular, 40931.
+\newblock \url{https://gcn.nasa.gov/circulars/40931}
+
+\bibitem[{Oganesyan {et~al.}(2025)Oganesyan, Kammoun, Ierardi, De~Santis, {et~al.}}]{Oganesyan2025}
+Oganesyan, G., Kammoun, E., Ierardi, A., De~Santis, A.~L., {et~al.} 2025, \aap, \dodoi{10.1051/0004-6361/202556591}
+
+\bibitem[{Oguri \& Takahashi(2006)}]{Oguri2006}
+Oguri, M., \& Takahashi, K. 2006, \prd, 73, 123002, \dodoi{10.1103/PhysRevD.73.123002}
+
+\bibitem[{Paynter {et~al.}(2021)Paynter, Webster, \& Thrane}]{Paynter2021}
+Paynter, J., Webster, R., \& Thrane, E. 2021, Nature Astronomy, 5, 560, \dodoi{10.1038/s41550-021-01307-1}
+
+\bibitem[{Phurailatpam {et~al.}(2024)Phurailatpam, More, Narola, Ng, Janquart, Van Den~Broeck, Hannuksela, Singh, \& Keitel}]{Phurailatpam2024}
+Phurailatpam, H., More, A., Narola, H., {et~al.} 2024, arXiv e-prints.
+\newblock \doarXiv{2407.07526}
+
+\bibitem[{Scargle {et~al.}(2013)Scargle, Norris, Jackson, \& Chiang}]{Scargle2013}
+Scargle, J.~D., Norris, J.~P., Jackson, B., \& Chiang, J. 2013, \apj, 764, 167, \dodoi{10.1088/0004-637X/764/2/167}
+
+\bibitem[{Sears {et~al.}(2026)}]{Sears2026}
+Sears, H., {et~al.} 2026, arXiv e-prints.
+\newblock \doarXiv{2606.18353}
+
+\bibitem[{Wang {et~al.}(2021)Wang, Jiang, Li, Ren, Tang, Zhou, Liang, \& Fan}]{Wang2021}
+Wang, Y., Jiang, L.-Y., Li, C.-K., {et~al.} 2021, \apjl, 918, L34, \dodoi{10.3847/2041-8213/ac1ff9}
+
+\bibitem[{Zhao {et~al.}(2025)Zhao, Peng, Chen, Yin, \& Li}]{Zhao2025}
+Zhao, Y., Peng, Z.-Y., Chen, J.-M., Yin, Y., \& Li, T. 2025, arXiv e-prints.
+\newblock \doarXiv{2508.21413}
+
+\bibitem[{Zhoolideh~Haghighi {et~al.}(2025)Zhoolideh~Haghighi, Kalantari, Rahvar, \& Ibrahim}]{Haghighi2025}
+Zhoolideh~Haghighi, M.~H., Kalantari, Z., Rahvar, S., \& Ibrahim, A. 2025, arXiv e-prints.
+\newblock \doarXiv{2504.19958}
+
+\end{thebibliography}
