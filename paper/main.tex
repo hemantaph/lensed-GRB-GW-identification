@@ -1,0 +1,286 @@
+% ApJ working manuscript; compile with pdflatex, bibtex, pdflatex, pdflatex.
+% Keep the accompanying bibliography.bib in the same directory.
+% Switch to \workingdraftfalse to hide internal notes and the writing guide.
+\documentclass[twocolumn]{aastex631}
+\usepackage{amsmath}
+\newif\ifworkingdraft
+\workingdrafttrue
+\newcommand{\HL}{\mathcal H_{\rm L}}
+\newcommand{\HU}{\mathcal H_{\rm U}}
+\newcommand{\HR}{\mathcal H_{\rm R}}
+\newcommand{\detc}{\mathrm{det}}
+\shorttitle{Posterior odds for strongly lensed GRBs}
+\shortauthors{Author list to be confirmed}
+\begin{document}
+\title{Identifying Strongly Lensed Gamma-Ray Bursts with Population-informed Bayesian Posterior Odds}
+\author{Author list to be confirmed}
+
+\begin{abstract}
+Strong gravitational lensing can produce multiple detections of a gamma-ray burst (GRB) with consistent sky localizations but different arrival times and magnifications determined by the lensing potential and source--lens geometry. Identifying such events requires distinguishing lensed images from chance associations between independent GRBs. We adapt a simplified version of the population-informed Bayesian posterior-odds methodology developed for gravitational-wave (GW) lensing searches by the LIGO--Virgo--KAGRA collaboration to GRBs. We combine sky-localization consistency, population-informed time-delay distributions and astrophysical prior odds, accounting for observational selection and candidate construction. We demonstrate the methodology on GRB 250702B/D/E using population distributions and event rates obtained from simulations of detectable lensed and independent GRBs. From the posterior odds, we quantify the lensing probability and the probability of a false association between independent GRBs within the adopted two-hypothesis framework. As supplementary analyses, we investigate how additional electromagnetic observables, including fluence ratios and redshift information, affect the posterior odds, and separately consider intrinsically recurrent prompt emission as an alternative hypothesis. The identification of multiple associated GW images consistent with lensing signatures would provide compelling evidence for a strongly lensed GRB originating from a compact-binary merger involving at least one neutron star. Using simulated populations, we forecast the rates of jointly detectable lensed GW--GRB events for current and near-future detector sensitivities. Such joint detections are expected to be rare with current observatories, even when subthreshold GW signals are considered, motivating rigorous GRB-specific statistical assessments of lensing candidates in the absence of GW counterparts.
+% Replace anticipated findings with numerical results after completing the analysis.
+\end{abstract}
+\keywords{Gamma-ray bursts --- Strong gravitational lensing --- Bayesian statistics --- Gravitational waves}
+
+\ifworkingdraft
+\section*{Working draft: research and writing guide}
+\textbf{Purpose.} These bullet points guide the writing and research. The main objective is to adapt the LVK population-informed posterior-odds methodology to strongly lensed GRBs.
+
+\subsection*{Abstract and introduction: scientific narrative}
+\begin{itemize}
+\item Strong lensing produces multiple images with common sky location, different arrival times and magnifications. The delays depend on the lensing potential and source--lens geometry.
+\item Distinguishing lensed GRBs from independent events requires quantitative hypothesis testing. Existing GRB lensing searches include statistical light-curve and spectral tests \citep{Hurley2019,Ahlgren2020,Paynter2021,Wang2021,Mukherjee2024a}; the discussions of lensing for GRB 250702B/D/E primarily concern morphology and physical consistency \citep{LevanEvent2025,Neights2026,Li2025}.
+\item Adapt the simplified LVK posterior-odds methodology \citep{Haris2018,LVK2021Lensing,Janquart2023Followup,Hannuksela2026} using sky localization, population-informed time delays and astrophysical prior odds.
+\item Multiple associated GW images with consistent CBC waveforms and inter-image delays would provide compelling evidence for a lensed merger-driven GRB. Assuming BBH mergers do not produce GRBs, the progenitor would involve at least one neutron star. The expected rarity of joint detections motivates rigorous GRB-specific hypothesis testing.
+\end{itemize}
+
+\subsection*{Methods and results}
+\textbf{1. Lensed versus unlensed GRBs.}
+\begin{itemize}
+\item $\HL$: multiple images of one GRB emission episode; $\HU$: independent GRBs. Both merger-driven and non-merger-driven GRBs are included.
+\item Combine sky-localization evidence, time-delay likelihoods and astrophysical prior odds with consistent observational selection.
+\item Simulate detectable lensed and independent GRB populations to estimate time-delay distributions and expected candidate counts.
+\item Apply the posterior odds to GRB 250702B/D/E. Derive $P_{\rm lens}$ and $P_{\rm false}$ from the odds within the two-hypothesis comparison.
+\item \textit{Possible results:} time-delay information and the relative occurrence of lensed and independent events modify the evidence inferred from sky localization alone. The resulting probabilities quantify the association under the specified hypotheses.
+\end{itemize}
+\textbf{2. Supplementary analysis: additional electromagnetic observables.}
+\begin{itemize}
+\item Extend the lensed-versus-unlensed comparison by including fluence ratios and redshift information; account for correlations and follow-up selection. Prompt-emission consistency provides a further possible extension.
+\item \textit{Possible results:} additional electromagnetic observations change the posterior odds by constraining the lensing and independent-event populations.
+\end{itemize}
+\textbf{3. Supplementary analysis: intrinsic recurrence.}
+\begin{itemize}
+\item Compare lensing with intermittent central-engine activity in long GRBs using observed quiescent-time distributions \citep{Lan2018}.
+\item \textit{Possible results:} common sky localization has little discriminatory power; the inferred odds depend on the adopted recurrence model.
+\end{itemize}
+\textbf{4. Joint GW--GRB detection-rate forecasts.}
+\begin{itemize}
+\item Simulate joint detection rates for current and near-future detector sensitivities, including recoverable subthreshold GW images.
+\item Distinguish systems with zero, one and multiple recovered GW counterparts. Only the latter can provide repeated CBC signals as independent evidence of lensing.
+\item \textit{Possible results:} joint detections remain rare with current instruments, even with targeted subthreshold GW recovery, motivating more rigorous GRB-specific statistical assessments. An optional joint-odds example uses simulations only.
+\end{itemize}
+
+\subsection*{Discussion: scientific implications}
+\begin{itemize}
+\item Posterior odds quantify the evidence for lensing relative to independent GRBs, not all possible non-lensing interpretations.
+\item GRB 250702B/D/E: prompt-emission morphology, earlier X-ray activity and the absence of resolved lensing signatures constrain the physical interpretation beyond the baseline timing and localization analysis.
+\item Population uncertainties, detector selection and poorly constrained long-delay recurrence limit the applicability of the inferred probabilities.
+\item The availability of multiple GW counterparts is determined by joint detection rates. Their expected rarity strengthens the motivation for quantitative GRB-specific lensing tests.
+\end{itemize}
+
+\clearpage
+
+\section*{Consolidated notes from previous group discussions}
+\textit{Internal sources: ``Search for Gravitationally Lensed Gamma Ray Burst Events'' (CUHK-GW and ALCOHOL-MMA, NTHU, April 2025, pp.~1--3) and ``GRB Lensing Claim'' (pp.~1--6). The following records implementation details; it is not published evidence.}
+\begin{itemize}
+\item Assemble GRB trigger times, sky maps, TTE data, spectra, host redshifts and afterglows (GBM, Swift/BAT, GUANO). The proposed one-month candidate window is a testable choice, not a fixed physical prior; use the adopted candidate window consistently in the time-delay distributions and candidate rates.
+\item The original group odds decomposition contained sky, time-delay, magnification and spectral factors. Retain sky and delay as the baseline; other factors are conditional extensions. Unit prior odds isolate the Bayes factor but are not realistic lensing odds.
+\item Use SIE as a baseline lens model; allow EPL plus shear, missed images and flux-ratio anomalies. The early four-trigger draft included GRB 250702C; revised GBM analysis dissociates C \citep{NeightsGCN2025}. A fourth physical image may be undetected, not necessarily C.
+\item Supplementary light-curve work: use FSSC TTE data, background estimates, Bayesian blocks \citep{Scargle2013}, shifted/scaled count curves and hardness ratios \citep{Mukherjee2024a,Mukherjee2024b}. Calibrate with simulated lensed signals, varying bins, intervals and instrument responses. The Konus-Wind plot on p.~6 of the claim draft is a reference visualization, not a similarity result.
+\item Supplementary magnification: $D_L^{\rm eff}=D_L/\sqrt{|\mu|}$ for GW amplitude or a GRB with known intrinsic luminosity \citep{Oguri2006}. Spectroscopic redshift is unchanged. Relative fluences trace relative magnifications only for comparable emission intervals and energy bands.
+\item Joint rates: use a Gaussian structured-jet model as a baseline, $L(\theta_v)=L_c\exp[-\theta_v^2/(2\theta_c^2)]$; revisit the group's illustrative $5^\circ$ core and GW170817-based off-axis reference \citep{Howell2019}. Replace hard distance/angle cuts with calibrated selection functions. GraceDB and subthreshold pipelines are resources for future observational extensions, not required for the simulated joint-rate forecasts.
+\end{itemize}
+
+\section*{Related research: annotated reading list}
+\textbf{Core: GW lensing methodology.}
+\begin{itemize}
+\item \citet{Haris2018}: posterior overlap for shared source parameters and the time-delay statistic; direct starting point for GRBs.
+\item \citet{LVK2021Lensing,Janquart2023Followup}: LVK search workflow, Bayes-factor-based candidate ranking, and follow-up with population and selection effects.
+\item \citet{Hannuksela2026}: consistent selection-conditioned Bayes factors and prior odds; catalogue size and time-delay prior cancellation. Principal statistical reference.
+\item \citet{Phurailatpam2024}: \texttt{ler} simulation and lensing-rate framework; adapt to GRB source and trigger selection.
+\end{itemize}
+\textbf{GRB lensing searches and quantitative precedents.}
+\begin{itemize}
+\item \citet{LevanReview2025}: overview of GRB lensing signatures and discovery methods.
+\item \citet{Hurley2019,Ahlgren2020}: archival searches for independently detected images using localization, light-curve correlations and spectral comparisons.
+\item \citet{Paynter2021,Wang2021}: quantitative Bayesian analyses of repeated pulses in GRB 950830 and GRB 200716C; important counterexamples to a blanket claim that previous studies are qualitative.
+\item \citet{Mukherjee2024a,Mukherjee2024b}: statistical light-curve and hardness consistency tests challenging candidate millilensing claims.
+\item \citet{Ji2018,Haghighi2025,Zhao2025}: autocorrelation, simulated lensing classification and candidate re-identification; related search methods.
+\item \citet{Giarratana2023,Gotz2014,Oguri2006}: radio/host investigations, GRB polarization/redshift context and magnification effects on inferred distances.
+\end{itemize}
+\textbf{Observational motivation and recurrence (supplementary).}
+\begin{itemize}
+\item \citet{NeightsGCN2025,Gompertz2026}: revised trigger association and spectroscopic host redshift.
+\item \citet{LevanEvent2025,Neights2026,Li2025}: morphology-based and physical arguments against simple lensing of GRB 250702B/D/E, including the earlier X-rays and spectral evolution; no LVK-style candidate odds are reported in these discussions.
+\item \citet{Oganesyan2025,Sears2026,Goodwin2026}: prompt spectra, infrared imaging and radio constraints relevant to follow-up.
+\item \citet{Lan2018,Charisi2015,deWet2023}: multi-episode GRBs and empirical quiescent times; \citet{Guidorzi2015,Maccary2024}: heavy-tailed pulse waiting-time models. Hour-scale extrapolation requires care.
+\item \citet{EylesFerris2026,Beniamini2026,Granot2026,An2025}: alternative progenitors and recurrence mechanisms for GRB 250702B; not calibrated population distributions.
+\end{itemize}
+\textbf{Multimessenger detection-rate forecasts.}
+\begin{itemize}
+\item \citet{Howell2019}: structured-jet selection and joint GW--GRB rates.
+\item \citet{More2025}: GRB-informed subthreshold lensed GW searches and multimessenger motivation (Section 2.4.2).
+\item \citet{Chen2026Multimessenger}: recent forecast for rare joint strongly lensed BNS counterparts under future detector assumptions; compare definitions and sensitivities rather than treating its rates as our results.
+\end{itemize}
+\fi
+
+\section{Introduction}\label{sec:intro}
+Strong gravitational lensing produces multiple images of a background source with different arrival times and amplitudes. For gamma-ray bursts (GRBs), these images may appear as separate detections, without spatially resolved counterparts. Identification of strongly lensed GRBs would allow studies of distant transient populations and intervening matter, and motivate joint searches for gravitational waves (GWs) from merger-driven GRBs \citep{LevanReview2025,More2025}. Multiple associated GW images with consistent compact-binary waveforms and inter-image time delays would provide compelling evidence for gravitational lensing. However, the prospects for jointly observing lensed GRBs and GWs are expected to be limited by current detector sensitivities, making statistical assessment based on GRB observations alone particularly important.
+
+Searches for lensed GRBs have used localization, temporal morphology and spectral consistency \citep{Hurley2019,Ahlgren2020}. Quantitative Bayesian pulse-fitting methods have been applied to candidate millilensed GRBs \citep{Paynter2021,Wang2021}, while statistical similarity and hardness tests have challenged several such candidates \citep{Mukherjee2024a,Mukherjee2024b}. For the independently triggered episodes GRB 250702D, B and E, the published discussions of lensing emphasize apparent differences in prompt morphology and difficulties explaining the earlier X-ray activity and spectral evolution \citep{LevanEvent2025,Neights2026,Li2025}. These are substantive constraints, but do not constitute a rate-informed posterior-odds calculation for the candidate set.
+
+Searches for strongly lensed GWs by the LIGO--Virgo--KAGRA (LVK) collaboration use shared source-parameter consistency and expected lensing observables to identify candidate associations \citep{Haris2018,LVK2021Lensing,Janquart2023Followup}. A recent formulation clarifies the consistent use of population distributions, selection effects and prior odds \citep{Hannuksela2026}. The corresponding approach for GRBs requires accounting for the gamma-ray detector selection, localization uncertainties, and the expected occurrence of both lensed image sets and independent-event coincidences.
+
+Here we adapt this posterior-odds methodology to GRBs, using sky localization and time delays as the primary observables. We apply the statistical test to GRB 250702B/D/E, using simulations of detectable lensed and independent GRB populations to determine the time-delay distributions and prior odds. We express the resulting posterior odds in terms of the lensing probability and the false-association probability between independent GRBs. As a supplementary extension of the primary test, we incorporate fluence ratios, redshift and prompt-emission consistency (Appendix~\ref{app:additional}). Separately, we consider intrinsic recurrence as an alternative hypothesis to lensing (Appendix~\ref{app:recurrence}). We also forecast the rates of jointly detectable lensed GW--GRB events for current and near-future detector sensitivities, including the contribution of subthreshold GW counterparts. The forecasts assess how frequently multiple GW images could provide independent evidence for GRB lensing and motivate GRB-specific tests when such evidence is unavailable.
+% Insert quantitative findings here.
+
+\section{Bayesian hypothesis testing}\label{sec:framework}
+\subsection{Hypotheses and primary observables}
+We consider $\HL$, in which the selected detections are multiple strongly lensed images of the same GRB emission episode, and $\HU$, in which they originate from independent, unrelated GRBs. These hypotheses do not assume a specific GRB progenitor. The baseline comparison is restricted to these two hypotheses, irrespective of the number of detections in the candidate set. Its posterior probabilities do not include other astrophysical alternatives. Intrinsic recurrence is considered in Appendix~\ref{app:recurrence}.
+
+For $N$ detections ordered by arrival time, let $d_\Omega=\{d_{\Omega,i}\}_{i=1}^{N}$ denote the localization data and $d_{\Delta t}$ the timing data for the $N-1$ independent adjacent time delays $\Delta t_i=t_{i+1}-t_i$. We use $d=(d_\Omega,d_{\Delta t})$ for the baseline. Trigger-time differences approximate physical delays, subject to uncertainties in the alignment of corresponding intrinsic features.
+
+\subsection{Posterior odds and candidate selection}
+Following \citet{Hannuksela2026}, define
+\begin{align}
+\mathcal O_{\rm U}^{\rm L}
+&=\frac{P(\HL\mid d,\detc)}{P(\HU\mid d,\detc)}\nonumber\\
+&=\underbrace{\frac{p(d\mid\HL,\detc)}{p(d\mid\HU,\detc)}}_{\mathcal B_{\rm U}^{\rm L}}
+\underbrace{\frac{P(\HL\mid\detc)}{P(\HU\mid\detc)}}_{\mathcal P_{\rm U}^{\rm L}}.
+\label{eq:odds}
+\end{align}
+Here $\detc$ specifies the observing and candidate-selection procedure, including the time window and multiplicity. If $\Lambda_{H,N}$ is the expected number of selected candidate $N$-tuples of class $H$ in the same survey, then the corresponding prior odds for a randomly selected candidate are
+\begin{equation}
+\mathcal P_{\rm U}^{\rm L}=\frac{\Lambda_{\rm L,N}}{\Lambda_{\rm U,N}}.
+\end{equation}
+The expected counts refer to candidate tuples rather than distinct lensed sources or individual triggers. For the joint count interpretation, the candidate sampling scheme must be fixed; overlapping tuples are not independent draws for catalogue-level inference. For independent events the number of potential associations grows combinatorially with catalogue size; imposing a finite delay window changes both the counts and the normalized delay densities. This is the GRB analogue of the catalogue-size/time-delay compensation discussed by \citet{Hannuksela2026}. The compensation depends on the GRB observing windows and candidate selection.
+
+For a normalized pre-selection data density $p(d\mid H)$ and selection function $s_H(d)$, a consistent representation is
+\begin{align}
+p(d\mid H,\detc)&=\frac{s_H(d)p(d\mid H)}{\alpha_H},\\
+\alpha_H&=\int s_H(d)p(d\mid H)\,\mathrm d d.
+\end{align}
+Here $s_H$ can be the conditional selection probability after marginalizing unrecorded data. If selection is fully determined by the observed data, the same selection indicator appears for both hypotheses; the normalization cancels with the corresponding selection factor in the prior odds. This identity does not imply that detector sensitivity is irrelevant to forecasts. We use a common detectable-candidate construction to avoid counting selection effects twice.
+
+\subsection{Lensing and false-association probabilities}\label{sec:probabilities}
+The posterior odds in Equation~\ref{eq:odds} provide a direct measure of the relative posterior probabilities of $\HL$ and $\HU$. Restricting the hypothesis space to these two mutually exclusive alternatives, we have
+\begin{equation}
+P(\HL\mid d,\detc)+P(\HU\mid d,\detc)=1.
+\end{equation}
+The lensing probability and the false-association probability are therefore
+\begin{align}
+P_{\rm lens} &\equiv P(\HL\mid d,\detc)
+=\frac{\mathcal O_{\rm U}^{\rm L}}{1+\mathcal O_{\rm U}^{\rm L}},\label{eq:plens}\\
+P_{\rm false} &\equiv P(\HU\mid d,\detc)
+=\frac{1}{1+\mathcal O_{\rm U}^{\rm L}}.\label{eq:pfalse}
+\end{align}
+Here and throughout this comparison, the probabilities are normalized within the two-hypothesis space. Equivalently, in terms of the Bayes factor and expected candidate counts,
+\begin{align}
+P_{\rm lens}&=\frac{\mathcal B_{\rm U}^{\rm L}\Lambda_{\rm L,N}}
+{\mathcal B_{\rm U}^{\rm L}\Lambda_{\rm L,N}+\Lambda_{\rm U,N}},\\
+P_{\rm false}&=\frac{\Lambda_{\rm U,N}}
+{\mathcal B_{\rm U}^{\rm L}\Lambda_{\rm L,N}+\Lambda_{\rm U,N}}.
+\end{align}
+For example, posterior odds of $0.5$ correspond to $P_{\rm lens}=1/3$ and $P_{\rm false}=2/3$. The latter is the probability that the detections originate from independent GRBs, conditional on the observed data, adopted population models and the two hypotheses. It is not the probability of all non-lensing explanations. In particular, intrinsic recurrence is not included in this normalization and is tested separately in Appendix~\ref{app:recurrence}. We report these probabilities together with the posterior odds.
+
+\subsection{Sky-localization and time-delay evidence}
+An exact chain-rule decomposition is
+\begin{align}
+\mathcal B_{\rm U}^{\rm L}&=\mathcal B_\Omega\mathcal B_{\Delta t\mid\Omega},\\
+\mathcal B_\Omega&=\frac{p(d_\Omega\mid\HL,\detc)}{p(d_\Omega\mid\HU,\detc)},\\
+\mathcal B_{\Delta t\mid\Omega}&=\frac{p(d_{\Delta t}\mid d_\Omega,\HL,\detc)}{p(d_{\Delta t}\mid d_\Omega,\HU,\detc)}.
+\end{align}
+In the ideal limit of independent localization measurements conditional on sky position, a common normalized sky prior $\pi(\Omega)$ under both hypotheses, and negligible angular image separation, the overlap factor is
+\begin{equation}
+\mathcal B_\Omega=\int \frac{\prod_{i=1}^{N}p(\Omega\mid d_{\Omega,i})}{\pi(\Omega)^{N-1}}\,\mathrm d\Omega.
+\label{eq:sky}
+\end{equation}
+This is the sky-only analogue of the GW posterior-overlap statistic \citep{Haris2018}. For actual GRBs, different localization priors, sky exposure and systematic errors require likelihood reweighting or direct simulation of the joint density. The localization evidence is based on the individual trigger sky maps rather than a common follow-up localization assigned to each detection.
+
+If sky and timing information are conditionally independent under both hypotheses, $\mathcal B_{\Delta t\mid\Omega}$ reduces to a ratio of marginal timing likelihoods. The lensed delay distribution is predicted from the detectable lens-source population; the unrelated distribution is generated by the same catalogue construction. The latter depends on whether all pairs, consecutive triggers or triggered follow-up candidates are used. It is not generically the exponential waiting-time distribution of consecutive events. For precise delays the likelihood may be approximated by a density ratio at the observed delays; otherwise convolve the distributions with the timing likelihood.
+% Develop the detailed likelihood and prior-odds derivation here.
+
+\section{Population modelling and detection}\label{sec:pop}
+\subsection{Lensed GRBs}
+The lensed population includes merger-driven and non-merger-driven GRBs. We adopt the galaxy-lensing simulation framework of \citet{Phurailatpam2024} to generate image arrival times and magnifications for a cosmological GRB population. The baseline observables are the time delays and sky localizations; magnification and other source properties enter through the detection probability.
+% Specify source and lens population models and hyperparameters here.
+\subsection{Unrelated GRBs}
+Independent GRB triggers are simulated using their occurrence rates, sky distribution and observational selection. The same candidate selection as for lensed GRBs yields the time-delay distribution and expected number of unrelated associations entering the Bayes factor and prior odds, respectively.
+% Specify the independent-GRB population and observation model here.
+\subsection{Detector and candidate selection}
+The detectable populations depend on the GRB trigger probability, detector exposure, localization uncertainties and observing windows. Candidate selection is applied consistently to both hypotheses, including the treatment of missed images and the number of triggers per association.
+% Specify the Fermi/GBM selection function and candidate window here.
+
+\section{Application to GRB 250702B/D/E}\label{sec:validation}
+\subsection{Observational data}
+The three Fermi/GBM triggers on 2025 July 2 (D, B and E, in arrival order) have adjacent trigger-time differences of approximately 2824 and 8727 s \citep{NeightsGCN2025}. GRB 250702C is not part of the revised association. The baseline analysis uses the individual sky-localization data and the two independent arrival-time differences. The identified host has spectroscopic redshift $z=1.036\pm0.004$ \citep{Gompertz2026}; redshift information is reserved for the supplementary analysis in Appendix~\ref{app:additional}.
+% Insert individual localization data and timing uncertainties.
+
+\subsection{Posterior odds and association probabilities}
+Using the simulated detectable populations in Section~\ref{sec:pop}, we evaluate the sky-localization and time-delay Bayes-factor components and the prior odds for the observed triplet. We compare the posterior odds inferred using sky localization alone with those obtained by additionally incorporating time-delay information, for the same selected candidate population. Equations~\ref{eq:plens} and \ref{eq:pfalse} give the lensing and false-association probabilities, respectively. We investigate the dependence of these probabilities on uncertainties in the source and lens populations and the detector selection model. Pairwise associations, if considered, require separately calculated pair-level prior odds and likelihoods; the three pairwise odds cannot be multiplied to obtain the triplet odds.
+% Insert numerical results and uncertainties for GRB 250702B/D/E.
+% Figure 1: detectable time-delay distributions and candidate rates.
+% Figure 2: posterior odds, lensing and false-association probabilities for the observed association.
+
+\section{Multimessenger prospects: joint GW--GRB detection rates}\label{sec:gw}
+For merger-driven GRBs, a galaxy-scale lens can produce multiple GW and gamma-ray images of the same source. A single associated compact-binary coalescence (CBC) signal supports a merger progenitor but does not establish lensing. Multiple associated CBC signals with consistent detector-frame binary parameters, waveforms up to the lensing transformation, and matching GW and GRB inter-image delays would provide compelling evidence for lensing of a common source. In contrast to recurrent gamma-ray emission, the same binary cannot undergo multiple coalescences. Assuming binary black hole mergers do not produce the GRBs under consideration, a secure merger association would support a progenitor involving at least one neutron star; distinguishing BNS from NSBH requires GW source-parameter inference.
+
+The availability of this evidence is limited by the probability of recovering multiple GW images. We therefore forecast joint detection rates using simulated populations for current and near-future sensitivities, including targeted recovery of subthreshold GW signals. The purpose is to assess the prospects for independent GW evidence and establish the motivation for rigorous GRB-specific lensing hypothesis testing. We do not perform a GW counterpart search for GRB 250702B/D/E.
+
+\subsection{Expected joint detection rates and subthreshold counterparts}
+For image $i$ in the geometric-optics limit, $\rho_i^{\rm L}=\sqrt{|\mu_i|}\rho_i$, where the unlensed network SNR $\rho_i$ depends on binary parameters and the detector response and PSD at that image epoch. The joint forecast is based on merger and jet populations; not all GRBs have CBC counterparts. For example, for a class of selected source systems $A$,
+\begin{equation}
+R_A=\sum_c\int \frac{R_c(z)}{1+z}\frac{\mathrm d V_c}{\mathrm d z}
+\left\langle P(A\mid z,c,\lambda)\right\rangle_{\lambda\mid z,c}\,\mathrm dz,
+\label{eq:rate}
+\end{equation}
+where $c$ indexes BNS and NSBH populations, $R_c$ is the source-frame volumetric merger rate and $\lambda$ denotes the intrinsic binary, jet, lens and observing parameters. The expectation includes lensing optical depth and the joint detector recovery conditions. The GW and GRB selection probabilities are evaluated jointly because they depend on common source properties, inclination and magnification.
+
+For systems with at least two recovered GRB images, denote the annual source-system rates for zero, one, and at least two recovered GW images by $R_0$, $R_1$, and $R_{\geq 2}$, respectively. The total rate of such merger-driven GRB systems is $R_{\rm GRB}=R_0+R_1+R_{\geq 2}$, and the joint detection rate is $R_{\rm joint}=R_1+R_{\geq 2}$. The fraction of these systems with multiple recovered GW images is $R_{\geq 2}/R_{\rm GRB}$. Association of the images requires consistency of the GW and GRB arrival-time differences and other shared source properties.
+
+We consider representative current (O4-like) and near-future (O5-like) GW sensitivities and compare conventional GW detection with GRB-informed subthreshold recovery. Subthreshold counterparts are signals below the conventional blind-search detection criterion that can be recovered in a targeted analysis. The rate forecasts depend on the assumed targeted-search recovery criterion, detector network, noise spectra, duty cycles and GRB selection. Prior work motivates the expectation of rare joint detections \citep{Howell2019,More2025,Chen2026Multimessenger}. The rate of systems with multiple recoverable GW images determines how frequently repeated CBC signals can provide independent evidence of GRB lensing.
+% Insert joint detection rates and uncertainties for each sensitivity configuration.
+% Figure 3: joint detection rates versus GW sensitivity or recovery threshold.
+% Table 1: annual source-system rates by GRB/GW recovery multiplicity, detector configuration and search.
+
+
+\section{Discussion}\label{sec:discussion}
+The posterior odds quantify the relative probabilities of lensing and independent GRB associations under the adopted population and selection models. The supplementary recurrence hypothesis addresses a distinct physical interpretation of repeated GRB detections.
+% Discuss the numerical event results and population uncertainties here.
+Multiple GW images associated with repeated GRBs could provide compelling evidence for lensing, but such evidence is expected to be available for only a small fraction of lensed GRB systems with current instruments. The simulated rates, including targeted subthreshold recovery, will quantify this fraction. If the forecasts confirm the rarity of joint detections, GRB-specific hypothesis testing and more rigorous assessment of candidate light curves, spectra and follow-up observations will remain essential.
+\subsection{Multiwavelength constraints on the interpretation}
+The baseline probabilities for GRB 250702B/D/E are conditional on localization and timing information; they do not incorporate all available electromagnetic observations. The published morphology differences, earlier X-ray activity and spectral evolution are important physical constraints \citep{LevanEvent2025,Neights2026,Li2025}. The early X-ray association should not be dismissed without a quantitative background estimate. A model with extended intrinsic X-ray emission or missed images is a possible extension, not an established explanation. Lack of an identified foreground lens or resolved secondary image is likewise not conclusive without sensitivity modelling \citep{Sears2026,Goodwin2026}. Incorporating the full multiwavelength data requires additional likelihoods and instrument-specific sensitivity models beyond the baseline analysis.
+
+\section{Conclusion}
+We adapt the LVK population-informed posterior-odds framework to the identification of strongly lensed GRBs using sky localizations and time delays. The framework provides the lensing and false-association probabilities within the specified two-hypothesis comparison, with extensions to additional electromagnetic observables and intrinsic recurrence. Joint GW--GRB rate forecasts assess the availability of independent evidence for lensing from repeated CBC signals, motivating GRB-specific statistical tests when such counterparts are unavailable.
+% Add the main quantitative findings and conclusions here.
+
+\appendix
+\section{Lensed versus unlensed GRBs: additional observables}\label{app:additional}
+Fluence ratios and spectroscopic redshift can provide additional information but are not required in the baseline hypothesis test. For comparable emission intervals and energy bands, $r_i=\mathcal F_i/\mathcal F_1\simeq |\mu_i|/|\mu_1|$ under ideal lensing. Define $d_r$ and $d_z$ as fluence-ratio and redshift data. The extension of the baseline evidence is
+\begin{align}
+\mathcal B_{\rm U,ext}^{\rm L}&=\mathcal B_{\rm U}^{\rm L}\mathcal B_{r\mid d}\mathcal B_{z\mid d,d_r},\\
+\mathcal B_{r\mid d}&=\frac{p(d_r\mid d,\HL,\detc)}{p(d_r\mid d,\HU,\detc)},\\
+\mathcal B_{z\mid d,d_r}&=\frac{p(d_z\mid d,d_r,\HL,\detc)}{p(d_z\mid d,d_r,\HU,\detc)}.
+\end{align}
+Use a consistent candidate selection, including any redshift availability requirement. A single host redshift is one observation, not multiple independent consistent redshifts. If missingness is informative, model it. Timing and ratios from the same light curve must not be counted twice. Multiply the extended Bayes factor by the prior odds for the corresponding selection and use Equations~\ref{eq:plens} and \ref{eq:pfalse} to obtain the updated probabilities.
+
+Prompt morphology and hardness offer further consistency checks. For comparable response-corrected counts a preliminary statistic is
+\begin{equation}
+\chi^2(a,\delta t)=\sum_{i\in\mathcal I}
+\frac{[C_{B,i+\delta t}-a C_{A,i}]^2}{\sigma^2_{B,i+\delta t}+a^2\sigma^2_{A,i}},
+\end{equation}
+where $a$ scales A to B, and the denominator assumes independent errors. Calibrate the minimized statistic under simulated lensed signals with actual responses, background and delay search \citep{Mukherjee2024a}. A small tail probability indicates tension; a large one does not establish lensing. Prefer a shared-source Poisson likelihood at low counts. This supplementary check can be incorporated as conditional evidence once a generative likelihood exists.
+% Insert supplementary results if available.
+
+\section{Lensed versus intrinsically recurrent GRBs}\label{app:recurrence}
+Define $\HR$ as distinct intrinsic episodes of one unlensed source. The supplementary odds $\mathcal O_{\rm R}^{\rm L}$ follow Equation~\ref{eq:odds} with U replaced by R and recurrence-specific candidate rates. Common sky location alone offers little discrimination. As a representative intrinsic recurrence phenomenon, we consider intermittent central-engine activity in long GRBs, producing distinct emission episodes separated by quiescent intervals. A lognormal quiescent-time model can be fitted to the two-episode GRB sample of \citet{Lan2018}. The onset-to-onset interval is the sum of the first episode duration and the quiescent time. As a heavy-tailed alternative for sensitivity tests, a source-frame waiting-time density can be written as
+\begin{equation}
+p(\Delta t\mid k,\tau)=\frac{(k-1)\tau^{k-1}}{(\tau+\Delta t)^k},
+\quad k>1,\ \tau>0,
+\end{equation}
+for $\Delta t>0$, motivated by GRB pulse statistics \citep{Guidorzi2015,Maccary2024}. Transform source-frame distributions to the observer frame with the time dilation and Jacobian $(1+z)^{-1}$, without reapplying dilation to observer-frame data. Neither ordinary pulse statistics nor the two-episode sample reliably constrains hour-scale recurrence. Account for missed episodes, trigger selection and uncertainties in the long-delay tail; \citet{Charisi2015,deWet2023} provide complementary episode data. If recurrence rates cannot be estimated reliably, report conditional Bayes factors and sensitivity to assumed prior odds. A high $\mathcal O_{\rm U}^{\rm L}$ alone is not evidence against $\HR$.
+% Insert supplementary recurrence results if available. Mixed configurations are outside the baseline.
+
+\section{Joint GW--GRB posterior odds: simulation-only extension}\label{app:joint}
+As an optional extension, the additional GW evidence can be illustrated through a simulated joint association. Let $d_\gamma$ denote the GRB observations and $d_{\rm GW}$ the simulated GW observations, including any explicitly modelled non-recoveries. Within a candidate population selected by a specified joint search, write
+\begin{equation}
+\mathcal O_{\rm U}^{\rm L}=\mathcal B_\gamma
+\frac{p(d_{\rm GW}\mid d_\gamma,\HL,\detc)}{p(d_{\rm GW}\mid d_\gamma,\HU,\detc)}
+\mathcal P_{\rm U}^{\rm L},
+\end{equation}
+where $\mathcal B_\gamma$ and $\mathcal P_{\rm U}^{\rm L}$ are evaluated for that selection. The conditional GW likelihood accounts for the intrinsic emission lag, common sky, delays, CBC parameters and GW selection, including chance GW associations and noise triggers.
+% Optional simulated joint-odds results.
+
+\bibliographystyle{aasjournal}
+\bibliography{bibliography}
+\end{document}
