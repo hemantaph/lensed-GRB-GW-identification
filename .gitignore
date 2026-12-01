@@ -1,0 +1,23 @@
+# Local simulation data, sky maps, and serialized arrays
+*.json
+*.fit
+*.fits
+*.fts
+*.pickle
+*.pkl
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.json.gz
+*.fit.gz
+*.fits.gz
+*.fts.gz
+*.fits.fz
+*.pkl.gz
+*.pickle.gz
+
+# Numbered downloads and partial FITS files
+*.fit.[0-9]*
+*.fits.[0-9]*
+*.fit*.tmp
