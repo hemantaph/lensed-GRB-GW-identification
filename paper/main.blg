@@ -1,0 +1,52 @@
+This is BibTeX, Version 0.99d (TeX Live 2024/Homebrew)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: aasjournal.bst
+Database file #1: bibliography.bib
+Warning--I didn't find a database entry for "LVK2021Lensing"
+Warning--I didn't find a database entry for "Janquart2023Followup"
+Warning--I didn't find a database entry for "Lan2018"
+Warning--I didn't find a database entry for "Chen2026Multimessenger"
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+You've used 35 entries,
+            3168 wiz_defined-function locations,
+            928 strings with 12666 characters,
+and the built_in function-call counts, 15645 in all, are:
+= -- 1393
+> -- 1190
+< -- 13
++ -- 404
+- -- 447
+* -- 1317
+:= -- 2939
+add.period$ -- 55
+call.type$ -- 35
+change.case$ -- 210
+chr.to.int$ -- 33
+cite$ -- 35
+duplicate$ -- 575
+empty$ -- 892
+format.name$ -- 489
+if$ -- 3135
+int.to.chr$ -- 3
+int.to.str$ -- 0
+missing$ -- 35
+newline$ -- 133
+num.names$ -- 140
+pop$ -- 215
+preamble$ -- 1
+purify$ -- 210
+quote$ -- 0
+skip$ -- 454
+stack$ -- 0
+substring$ -- 457
+swap$ -- 4
+text.length$ -- 0
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 315
+warning$ -- 0
+while$ -- 120
+width$ -- 0
+write$ -- 396
+(There were 4 warnings)
