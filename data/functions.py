@@ -28,7 +28,7 @@ def time_delay_bayes_factor(grb_name_list: list) -> float:
     # Evaluate the prior
     prior_evaluation = prior_delta_t(time_delays)
     TLU = (rate_lensing / rate_unlensed) * (prior_evaluation/rate_unlensed ** (number_of_images - 1))
-
+    return TLU
 
 if __name__ == "__main__":
     # Example usage of the functions defined in this module
