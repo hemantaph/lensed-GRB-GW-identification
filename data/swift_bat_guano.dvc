@@ -1,0 +1,6 @@
+outs:
+- md5: 0a0cbd11d58d6f82921589fcb8a3d2fb.dir
+  size: 20046106
+  nfiles: 8
+  hash: md5
+  path: swift_bat_guano

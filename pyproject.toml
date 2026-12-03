@@ -4,5 +4,6 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "dvc-ssh>=4.3.0",
+    "jaxtyping>=0.3.11",
     "ler>=1.0.2",
 ]

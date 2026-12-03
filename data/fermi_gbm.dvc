@@ -1,0 +1,6 @@
+outs:
+- md5: e61b8ffb0b0ed0a5037959ffa5ba4b4d.dir
+  size: 563899574
+  nfiles: 227
+  hash: md5
+  path: fermi_gbm

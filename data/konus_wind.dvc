@@ -1,0 +1,6 @@
+outs:
+- md5: ba547bc39747d4c877082cfa2c8f0d2b.dir
+  size: 41318
+  nfiles: 1
+  hash: md5
+  path: konus_wind
