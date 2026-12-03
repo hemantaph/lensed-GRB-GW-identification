@@ -1,0 +1,6 @@
+outs:
+- md5: 4606cc1057f89aedccd072ba5a314922.dir
+  size: 612718
+  nfiles: 2
+  hash: md5
+  path: swift_bat
