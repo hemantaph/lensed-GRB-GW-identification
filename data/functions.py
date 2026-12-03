@@ -1,5 +1,10 @@
 ''' Functions for computing the time-delay, sky map, and light curve Bayes factors for different GRB datasets. '''
 
+try:
+    from download_grb import download_light_curve, download_fermi_light_curve, resolve_fermi_bn
+except ImportError:  # imported as package submodule
+    from .download_grb import download_light_curve, download_fermi_light_curve, resolve_fermi_bn
+
 def get_time_delay(grb_name: str) -> float:
     ''' Computes the time delay for a given GRB name. 
     '''
