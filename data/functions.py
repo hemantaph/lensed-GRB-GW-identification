@@ -20,8 +20,14 @@ def get_time_delays(grb_name_list: list) -> list:
 def time_delay_bayes_factor(grb_name_list: list) -> float:
     ''' Computes the time-delay Bayes factor given a list of GRB names. 
     '''
-    get_time_delays(grb_name_list)
-
+    time_delays = get_time_delays(grb_name_list)
+    number_of_images = len(grb_name_list)
+    prior_delta_t = get_time_delay_prior(n_detected_images=number_of_images)
+    rate_lensing = get_lensing_rate(n_detected_images=number_of_images)
+    rate_unlensed = get_unlensed_rate()
+    # Evaluate the prior
+    prior_evaluation = prior_delta_t(time_delays)
+    TLU = (rate_lensing / rate_unlensed) * (prior_evaluation/rate_unlensed ** (number_of_images - 1))
 
 
 if __name__ == "__main__":
