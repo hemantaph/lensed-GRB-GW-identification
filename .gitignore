@@ -21,3 +21,7 @@
 *.fit.[0-9]*
 *.fits.[0-9]*
 *.fit*.tmp
+
+# macOS metadata and Python bytecode
+.DS_Store
+*.pyc
