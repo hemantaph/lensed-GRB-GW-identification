@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1796836096.08079 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1796836096.75833 0
-  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1796836095.89118 22848 6b9c67593c64e4f9c167bfe0f3523f7a ""
+["pdflatex"] 1796839430.7607 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1796839431.42297 0
+  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1796839429.81271 25264 3c3e01c0be3fc0cd4ff17fe1965ea5ce ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1710106625 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/fontname/texfonts.map" 1710106625 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updmap/pdftex.map" 1710106625 5472554 f7861620179a71a79d4bd86251f559d0 ""
@@ -36,6 +36,7 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1710106625 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb" 1710106625 36741 fa121aac0049305630cf160b86157ee4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb" 1710106625 37166 8ab3487cbe3ab49ebce74c29ea2418db ""
+  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb" 1710106625 36281 c355509802a035cadc5f15869451dcee ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb" 1710106625 35469 70d41d2b9ea31d5d813066df7c99281c ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1710106625 35752 024fb6c41858982481f6968b5fc26508 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb" 1710106625 32722 d7379af29a190c3f453aba36302ff5a9 ""
@@ -44,6 +45,7 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb" 1710106625 32762 224316ccc9ad3ca0423a14971cfa7fc1 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb" 1710106625 32726 0a1aea6fcd6468ee2cf64d891f5c43c8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb" 1710106625 32569 5e5ddc8df908dea60932f3c484a54c0d ""
+  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb" 1710106625 32716 08e384dc442464e7285e891af9f45947 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb" 1710106625 32626 4f5c1b83753b1dd3a97d1b399a005b4b ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb" 1710106625 37944 359e864bd06cde3b1cf57bb20757fb06 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb" 1710106625 31099 c85edf1dd5b9e826d67c9c7293b6786c ""
@@ -105,10 +107,11 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/latex/url/url.sty" 1710106625 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/web2c/texmf.cnf" 1710106625 41652 e14926ab86fde7902cad99d9eeaa5ca5 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-var/web2c/pdftex/pdflatex.fmt" 1710106625 8221880 586024644079ee3bb0c221d6d52d1611 ""
+  "fig/GRB_posterior_odds_sky_time.pdf" 1796839261.48962 18778 94d953c426020d0caca1e5ee25c78a32 ""
   "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1796835631.05852 204395 7b8e2b3a7abf39026fb6d4e39cd91514 ""
-  "main.aux" 1796836096.67764 5346 6e6dc05eb7b251d4c5f608475cd65988 "pdflatex"
-  "main.out" 1796836096.67827 2928 7a4c35c3402eab5f78036b60cd0c9e2b "pdflatex"
-  "main.tex" 1796836095.89118 22848 6b9c67593c64e4f9c167bfe0f3523f7a ""
+  "main.aux" 1796839431.33681 5984 187fd75b2848b695ef566d44a13c3f18 "pdflatex"
+  "main.out" 1796839431.33795 2918 788996924ad5959be4a97c39706acb05 "pdflatex"
+  "main.tex" 1796839429.81271 25264 3c3e01c0be3fc0cd4ff17fe1965ea5ce ""
   (generated)
   "main.aux"
   "main.log"
