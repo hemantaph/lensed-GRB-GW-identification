@@ -24,5 +24,35 @@ The GBM/BATSE products are stored outside the repository at
 `files.csv` is the download manifest: `file` is relative to that directory,
 `archive_url` is the source, and `bytes` and `sha256` identify the fetched file.
 It includes GBM burst-catalogue (BCAT) files and time-tagged event (TTE) data;
-the July 2025 triggers also have CTIME spectra. BATSE TTE files are included for
-GRB 950830.
+the six benchmark triggers also have TRIGDAT files, and the July 2025 triggers
+have CTIME spectra. BATSE TTE files are included for GRB 950830.
+
+`sky_maps.csv` records the coverage of archived, trigger-level localization
+maps. Official GBM HEALPix probability maps are included for GRB 200716C,
+GRB 210812A, and the 250702B/D/E triggers. The archived GBM quicklook products
+for the 2008-2011 events do not include HEALPix/locprob maps, and no comparable
+HEALPix map was found for BATSE trigger 3770.
+
+The six Fermi events in Zhao et al. (2025) now have episode-level DoL maps,
+generated from the published source intervals and detector-specific linear
+background fits. The official GDT-Fermi DoL implementation used 50-300 keV
+counts, the TRIGDAT spacecraft history, `scat_opt=1`, the HITL systematic
+convolution, and Earth masking. `localize_episodes.py` reproduces the run;
+`episode_maps.csv` records the source/background intervals, best-fit centers,
+statistical error radii, inputs, and checksums. These are count-derived maps,
+not synthetic maps from reported coordinates and error radii. The rows in
+`sky_maps.csv` continue to describe archived trigger-level maps only.
+
+The episode best-fit centers are not all mutually consistent. In particular,
+the two DoL centers are separated by about 15 degrees for GRB 200716C and
+95 degrees for GRB 210812A. Treat those episode maps as diagnostic results that
+need further quality review, not as evidence for or against lensing. The
+reported DoL error radius is statistical; the FITS map also includes the
+HITL systematic model.
+
+For triggers grouped under the same `system`, an analysis may reuse another
+trigger's map if a trigger-specific map is missing, recording which trigger
+supplied the shared map. Do not treat a shared map as an independent
+localization. All three 250702B/D/E triggers currently have their own maps, so
+no fallback is needed; the single-trigger legacy entries have no same-system
+map to reuse.

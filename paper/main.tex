@@ -1,4 +1,4 @@
-% Working draft: sky/time analysis completed, 9 Dec 2026.
+% Working draft: sky/time/fluence analysis completed, 10 Dec 2026.
 % Compile twice with pdflatex; figures in fig/.
 
 \documentclass[11pt,a4paper]{article}
@@ -7,11 +7,13 @@
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[hidelinks]{hyperref}
 \setlist[itemize]{leftmargin=*,nosep,topsep=3pt}
+\setlength{\emergencystretch}{2em}
 \newcommand{\HL}{\mathcal H_{\rm L}}
 \newcommand{\HU}{\mathcal H_{\rm U}}
 \newcommand{\detc}{\mathrm{det}}
 \newcommand{\odds}{\mathcal O_{\rm U}^{\rm L}}
 \newcommand{\oddsST}{\mathcal O_{\rm U,\Omega,t}^{\rm L}}
+\newcommand{\oddsSTF}{\mathcal O_{\rm U,\Omega,t,\mathcal F}^{\rm L}}
 \newcommand{\bfac}{\mathcal B_{\rm U}^{\rm L}}
 \newcommand{\priorodds}{\mathcal P_{\rm U}^{\rm L}}
 \newcommand{\pending}[1]{\par\smallskip\noindent\textit{Pending: #1}\par}
@@ -20,10 +22,9 @@
 \date{}
 \begin{document}
 \maketitle
-\begin{center}\small Working draft; two-image sky and time-delay analysis completed.\end{center}
+\begin{center}\small Working draft; two-image sky, time-delay and fluence analysis completed.\end{center}
 \begin{abstract}
-Strong gravitational lensing can produce multiple detections of a gamma-ray burst (GRB) with consistent sky localizations and similar prompt-emission light curves, but different arrival times and magnifications. Observational similarity alone does not establish a high probability of lensing, given the rarity of detectable lensed systems. We develop a population-informed Bayesian framework combining observational evidence with astrophysical prior odds. Using an astrophysically motivated short-GRB population and galaxy-scale lensing simulations, we estimate detectable rates and joint distributions of lensing observables. In a flux-limited Fermi/GBM sample of 210 short GRBs, 83 pairs pass time-delay, peak-flux-ratio and sky-overlap screening. In the initial two-image analysis, the maximum sky-and-time posterior odds is $1.15\times10^{-3}$, corresponding to a lensing probability of $0.115\%$ under the adopted two-hypothesis model. None of the retained pairs has odds above unity using these two observables alone. Incorporating prompt-emission light curves and extending the analysis to higher detected image multiplicities are subsequent steps.
-
+Strong gravitational lensing can produce multiple detections of a gamma-ray burst (GRB) with consistent sky localizations and intrinsically related prompt emission, but different arrival times and magnifications. Observational similarity alone does not establish a high probability of lensing, given the rarity of detectable lensed systems. We develop a population-informed Bayesian framework combining observational evidence with astrophysical prior odds. Using an astrophysically motivated short-GRB population and galaxy-scale lensing simulations, we estimate detectable rates and the joint distribution of image time delays and relative magnifications. In a flux-limited Fermi/GBM sample of 319 short GRBs, 61 pairs pass time-delay, peak-flux-ratio and sky-overlap screening. Of these, 55 have usable energy-fluence measurements. The maximum posterior odds based on sky localization and timing is $1.15\times10^{-3}$; incorporating fluence information gives a maximum of $1.22\times10^{-3}$, corresponding to a lensing probability of $0.122\%$ under the adopted two-hypothesis model. None of the evaluated pairs favours lensing. The analysis demonstrates how astrophysical occurrence rates and correlated lensing observables inform candidate assessment. Detailed prompt-emission comparisons, intra-trigger searches and higher detected image multiplicities remain to be investigated.
 \end{abstract}
 
 \section{Introduction}
@@ -31,13 +32,13 @@ Strong gravitational lensing can produce multiple detections of a gamma-ray burs
 \item Galaxy-scale strong lensing of GRBs: repeated detections with common sky position and intrinsic emission, different arrival times and magnifications; potential probes of distant sources and intervening galaxies \cite{LevanReview2025,More2025}.
 \item Existing catalogue searches: localization, light-curve and spectral consistency \cite{Hurley2019,Ahlgren2020}; Bayesian pulse comparisons and consistency tests for millilensing candidates \cite{Paynter2021,Wang2021,Mukherjee2024a}.
 \item Observational similarity alone insufficient: distinguish evidence for lensing from posterior lensing probability, given the rarity of detectable strongly lensed pairs.
-\item Adapt the population-informed GW lensing posterior-odds approach \cite{Haris2018,Hannuksela2026} to independently triggered short GRBs in Fermi/GBM: sky localization, delays, light curves and astrophysical prior odds.
+\item Adapt the population-informed GW lensing posterior-odds approach \cite{Haris2018,Hannuksela2026} to independently triggered short GRBs in Fermi/GBM: sky localization, delays, energy fluences and astrophysical prior odds; detailed light-curve comparisons as complementary evidence.
 \end{itemize}
 
 \section{Results}
 \subsection{Population-informed expectations for detectable lensed short GRBs}\label{sec:statistics}
 \begin{itemize}
-\item Population statistics enter $\odds$ through the prior odds, time-delay density and conditional relative-magnification prior in the light-curve Bayes factor. Model dependent; one fiducial source/lens model and fixed shape hyperparameters, with local rate normalization uncertainty propagated.
+\item Population statistics enter $\odds$ through the prior odds, time-delay density and conditional relative-magnification prior in the fluence Bayes factor. Model dependent; one fiducial source/lens model and fixed shape hyperparameters, with local rate normalization uncertainty propagated.
 \item Astrophysically motivated quasi-universal structured jet (QUSJ) with power-law progenitor delay-time distribution from Pracchia and Salafia (2026), Table~2 \cite{Pracchia2026}: hierarchical Bayesian inference from short-GRB observations, including selection effects. Adopt their marginal medians and bright-sample GBM selection (Methods).
 \item Simulations with \texttt{LeR} \cite{Phurailatpam2024}: modular source population and detection probability; numerical elliptical power-law plus external shear (EPL+shear) multiple-imaging cross-sections, consistent optical depth and cross-section-weighted lens sampling. Efficient direct sampling of the rare lensed population, without rejection from the much larger intrinsic population; image magnifications and time delays from the lens equation.
 \end{itemize}
@@ -55,25 +56,23 @@ Strong gravitational lensing can produce multiple detections of a gamma-ray burs
 \end{align}
 \begin{itemize}
 \item 90\% normalization-only intervals; $R_{\rm U},R_{\rm L,\geq2}\propto R_0$. This uncertainty exceeds Monte Carlo counting uncertainty ($\sim4.5\%$); not a full joint population uncertainty budget.
-\item Observed bright-sample rate: $210/10=21\,\mathrm{yr^{-1}}$ \cite{Pracchia2026}; lower than the fiducial prediction, within its normalization-only interval. Independent forward integration in our population-validation notebook: $37.06\,\mathrm{yr^{-1}}$ (Monte Carlo standard error $0.27\,\mathrm{yr^{-1}}$, $z_s\leq10$ rather than 7). Consistency of implementations, not independent validation of the population fit.
+\item Earlier 210-burst population-study benchmark: $210/10=21\,\mathrm{yr^{-1}}$ \cite{Pracchia2026}; lower than the fiducial prediction, within its normalization-only interval. Independent forward integration in our population-validation notebook: $37.06\,\mathrm{yr^{-1}}$ (Monte Carlo standard error $0.27\,\mathrm{yr^{-1}}$, $z_s\leq10$ rather than 7). Consistency of implementations, not independent validation of the population fit.
 \item Detectable lensed-to-unlensed \emph{source-system} ratio $\simeq1:3921$ ($\geq2$ images). Exactly two detected images: $420/503=0.8350$; $R_{\rm L,2}=0.8350R_{\rm L,\geq2}$, holding the fraction fixed in the rate interval. Pair counts, not the source-system ratio, enter Eq.~\eqref{eq:prior}.
 \end{itemize}
 
 \paragraph{Time delays and relative magnifications.}
 \begin{itemize}
-\item Time-ordered images $i,j$: $\Delta t=t_j-t_i>0$, $r=|\mu_j/\mu_i|$. Joint KDE for detectable lensed pairs (Fig.~\ref{fig:delay}); correlated through lens geometry and detector selection.
-\item For the 420 simulated systems with exactly two detected images, the empirical 5th--95th percentile intervals are $32.52\,\mathrm{s}$ to $108.474\,\mathrm{d}$ for $\Delta t$ and $0.27349$ to $2.25716$ for $r$. For the 5,000 independent pairs drawn over one simulated year, the corresponding delay interval is $9.08$ to $276.9\,\mathrm{d}$.
-\item Both cuts retain 345 of 420 simulated lensed pairs (82.14\%). The delay cut alone retains 2,526 of 5,000 simulated independent pairs (50.52\%). Independent-pair amplitudes use a squared luminosity-distance ratio as a proxy. Estimating the independent-pair acceptance of the flux-ratio cut requires simulated fluxes.
-
-\item Marginal delay KDE enters the timing Bayes factor; conditional magnification ratio $P(r\mid\Delta t,\HL,\detc)$ enters the light-curve likelihood integration (Methods).
+\item Time-ordered images $i,j$: $\Delta t=t_j-t_i>0$, $r=|\mu_j/\mu_i|$. Joint KDE for detectable lensed pairs (Fig.~\ref{fig:delay}); correlated through lens geometry and detector selection. The simulated Pearson correlation in $(\ln\Delta t,\ln r)$ is $-0.1672$.
+\item Adopt one-sided empirical 90th-percentile limits from the 420 exactly-two-image systems: $0<\Delta t\leq61.6648\,\mathrm{d}$ and $0<r\leq1.78536$. The chronological ratio is not restricted to be greater than unity. Each cut retains $90\%$ of the simulated pairs; their intersection retains $339/420=80.71\%$. These are marginal percentile cuts, not a joint 90\% credible region.
+\item For illustration, 5,000 independent simulated pairs over one year use the squared luminosity-distance ratio as an amplitude proxy. This proxy assumes equal intrinsic luminosities and is not used for the unlensed fluence likelihood. The actual unlensed ratio density is inferred from observed fluences (Methods).
+\item The timing marginal and delay-conditioned magnification ratio are obtained from the same joint KDE, evaluated on its full support.
 \end{itemize}
 \begin{figure}[htbp]
 \centering
 \IfFileExists{fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf}{%
 \includegraphics[width=.75\linewidth]{fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf}}{%
-\fbox{\parbox[c][22mm][c]{.78\linewidth}{\centering Existing time-delay and relative-magnification figure\\Place the repository PDF in \texttt{fig/}.}}}
-\caption{Joint and marginal KDEs for simulated lensed pairs (blue) and independent pairs (orange), with densities per decade. Each shaded marginal spans its empirical 5th--95th percentiles. The blue rectangle marks the intersection of the two lensed intervals. The ordinate is the later-to-earlier absolute magnification ratio for lensed images and a squared luminosity-distance ratio for simulated independent pairs. Gray points show the 973 catalogue pairs passing both cuts, using the observed later-to-earlier peak-flux ratio. Red crosses mark the 83 pairs whose 90\% sky credible regions overlap.}
-
+\fbox{\parbox[c][22mm][c]{.78\linewidth}{\centering Updated joint KDE and marginal CDF figure\\Regenerate from the population notebook and place in \texttt{fig/}.}}}
+\caption{Joint KDE contours and marginal empirical CDFs for simulated lensed pairs (blue) and independent pairs (orange). Shading in each marginal panel extends to its empirical 90th percentile. The ordinate is the later-to-earlier absolute magnification ratio for lensed images and a squared luminosity-distance ratio for simulated independent pairs. Gray points show the 778 catalogue pairs passing both cuts, using the observed later-to-earlier peak-flux ratio. Red crosses mark the 61 pairs whose 90\% sky credible regions overlap. The joint KDE contours are not the screening boundaries.}
 \label{fig:delay}
 \end{figure}
 
@@ -86,45 +85,49 @@ Strong gravitational lensing can produce multiple detections of a gamma-ray burs
 
 \subsection{From observational consistency to posterior lensing probability}
 \begin{itemize}
-\item $\HL$: one GRB with exactly two detected lensed images; $\HU$: independent GRBs. Initial odds from sky and time delays only (Eq.~\eqref{eq:skytime}); no flux-ratio or light-curve Bayes factor.
-\item Delay-window prior odds $1.614\times10^{-5}$ (nominal ten-year survey). Rate factor $R_{\rm L,2}/R_{\rm U}^2=2.1901\times10^{-3}\,\mathrm{d}$.
+\item $\HL$: one GRB with exactly two detected lensed images; $\HU$: independent GRBs. Evaluate sky--time odds (Eq.~\eqref{eq:skytime}) and then add the conditional fluence-ratio evidence (Eq.~\eqref{eq:skytimefluence}).
+\item Delay-window prior odds $2.939\times10^{-5}$ for the nominal ten-year window calculation, used as a diagnostic rather than the actual survey duration. Rate factor $R_{\rm L,2}/R_{\rm U}^2=2.1901\times10^{-3}\,\mathrm{d}$. The odds use the survey-edge-cancelled expression, independent of the nominal duration under the stationary approximation.
 \end{itemize}
 
 \subsection{Catalogue-wide search and highest-ranked associations}
 \begin{itemize}
-\item Bright GBM sample of 210 short GRBs \cite{Pracchia2026}; 21,945 distinct chronological pairs.
-\item Population-informed screening \cite{Wierda2021,MoreMore2022}: 1,269 pass the delay cut; 973 also pass the peak-photon-flux ratio cut. Of these, 83 have overlapping 90\% sky credible regions, 860 have disjoint regions and 30 lack at least one localization map.
-\item Sky-and-time odds evaluated for all 83 retained pairs. Median $\log_{10}\oddsST\simeq-4.86$ (Fig.~\ref{fig:odds}); maximum $1.1535\times10^{-3}$. None has odds above unity.
-\item Highest-ranked pair: GRB160806584 and GRB160822672, $\Delta t=16.088\,\mathrm{d}$, $\mathcal B_\Omega=106.45$, $\mathcal B_{\Delta t}=0.672$, $P_{\rm lens}=0.115\%$. Strong sky consistency does not overcome the small prior odds.
+\item HEASARC FERMIGBRST snapshot of 10 December 2026: 319 bright short GRBs selected from 4,438 catalogue entries using the adopted duration, peak-flux and spectral-peak cuts \cite{GBMCatalogue,Pracchia2026}; 50,721 distinct chronological pairs.
+\item Population-informed screening \cite{Wierda2021,MoreMore2022}: 1,027 pass the one-sided time-delay cut; 778 also pass the peak-photon-flux ratio cut. Of these, 61 have overlapping 90\% sky credible regions, 665 have disjoint regions and 52 lack at least one usable localization map. Maps available for 295 of 311 distinct bursts in the screened pairs.
+\item Sky--time odds evaluated for all 61 retained pairs; maximum $1.1535\times10^{-3}$. Fluence measurements with positive uncertainties and fractional errors at most 0.5 are available for 307 of 319 bursts and both members of 55 of 61 pairs. The six remaining pairs have no reported fluence odds.
+\item Figure~\ref{fig:odds} compares sky--time and sky--time--fluence odds for the same 55 observed pairs. Fluence information changes the relative rankings modestly; none of the evaluated odds exceeds unity.
+\item Highest-ranked pair under both analyses: GRB160806584 and GRB160822672, $\Delta t=16.088\,\mathrm{d}$, $\mathcal B_\Omega=106.45$, $\mathcal B_{\Delta t}=0.369$, observed fluence ratio $0.289$, $\mathcal B_{\mathcal F}=1.059$. The combined odds are $1.221\times10^{-3}$ ($P_{\rm lens}\simeq0.122\%$). Strong sky consistency does not overcome the small prior odds.
 \end{itemize}
 \begin{table}[htbp]\centering\small
-\caption{Five highest-ranked pairs using sky and timing only. GRB prefix omitted.}
-\begin{tabular}{@{}llrrrr@{}}\toprule
-GRB $i$ & GRB $j$ & $\Delta t$ (d) & $\mathcal B_\Omega$ & $\mathcal B_{\Delta t}$ & $\oddsST$\\\midrule
-160806584 &160822672 &16.088&106.45&0.672&$1.153\times10^{-3}$\\
-180602938 &180625941 &23.003&62.29&0.452&$4.539\times10^{-4}$\\
-120811014 &120830297 &19.282&39.14&0.550&$3.473\times10^{-4}$\\
-101026034 &101129726 &34.692&63.37&0.283&$2.895\times10^{-4}$\\
-151222340 &151229486 &7.146&10.39&1.603&$2.688\times10^{-4}$\\\bottomrule
-\end{tabular}
+\caption{Five highest-ranked pairs by sky--time--fluence posterior odds. GRB prefix omitted. $\hat r_{\mathcal F}$ is the measured later-to-earlier energy-fluence ratio. Both odds columns are expressed in units of $10^{-4}$. Values rounded from the executed notebooks.}
+\label{tab:top5}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrrr@{}}\toprule
+GRB $i$ & GRB $j$ & $\Delta t$ (d) & $\mathcal B_\Omega$ & $\mathcal B_{\Delta t}$ & $\hat r_{\mathcal F}$ & $\mathcal B_{\mathcal F}$ & $\oddsST/10^{-4}$ & $\oddsSTF/10^{-4}$\\\midrule
+160806584 &160822672 &16.088&106.45&0.369&0.289&1.059&11.53&12.21\\
+180602938 &180625941 &23.003&62.29&0.248&1.206&1.361&4.54&6.18\\
+120811014 &120830297 &19.282&39.14&0.302&1.737&1.137&3.47&3.95\\
+160726065 &160804968 &9.902&12.90&0.623&0.378&1.200&2.36&2.83\\
+100929916 &101031625 &31.708&38.84&0.172&0.531&1.418&1.97&2.79\\\bottomrule
+\end{tabular}}
 \end{table}
 \begin{figure}[htbp]\centering
-\IfFileExists{fig/GRB_posterior_odds_sky_time.pdf}{%
-\includegraphics[width=.75\linewidth]{fig/GRB_posterior_odds_sky_time.pdf}}{%
-\IfFileExists{paper/fig/GRB_posterior_odds_sky_time.pdf}{%
-\includegraphics[width=.75\linewidth]{paper/fig/GRB_posterior_odds_sky_time.pdf}}{%
-\fbox{\parbox[c][22mm][c]{.78\linewidth}{\centering Figure not found. Compile from the repository root or the \texttt{paper/} directory.}}}}
-\caption{Distribution of $\log_{10}\oddsST$ for 83 retained pairs. Dashed line: median ($-4.86$). All odds are below unity. The distribution describes the screened subset, not the full catalogue.}
+\IfFileExists{fig/GRB_posterior_odds_sky_time_fluence.pdf}{%
+\includegraphics[width=.85\linewidth]{fig/GRB_posterior_odds_sky_time_fluence.pdf}}{%
+\IfFileExists{fig/GRB_posterior_odds_sky_time_fluence.png}{%
+\includegraphics[width=.85\linewidth]{fig/GRB_posterior_odds_sky_time_fluence.png}}{%
+\fbox{\parbox[c][22mm][c]{.78\linewidth}{\centering Run the fluence-odds plotting script and save the PDF in \texttt{fig/}.}}}}
+\caption{Distribution of the posterior odds for the same 55 observed Fermi/GBM candidate pairs with usable fluences, using sky localization and timing (blue), and additionally the fluence ratio (orange). Both histograms use identical bin edges. The lensing priors are obtained from LeR simulations; the candidate measurements and unlensed fluence population are observational. All evaluated odds are below unity. The distributions describe the screened subset, not the full GRB catalogue.}
 \label{fig:odds}
 \end{figure}
-\pending{Flux and light-curve evidence for the retained pairs; posterior odds for exactly three and exactly four detected images.}
+\pending{Response-aware light-curve evidence; posterior odds for exactly three and exactly four detected images.}
 
 \section{Discussion}
 \begin{itemize}
-\item Main question: do observationally similar bursts retain substantial lensing probabilities after accounting for astrophysical occurrence rates?
-\item Interpretation of leading candidates or absence of convincing pairs; quantitative basis for prioritizing follow-up, not a discovery claim from ranking alone.
-\item Limitations: fixed population model, correlated hyperparameter uncertainty, lens model, approximation to GBM exposure, pulse-model adequacy, detection and pair selection. Two-hypothesis probability excludes intrinsic recurrence and other alternatives.
-\item Current result: no retained two-image candidate favours lensing using sky and timing alone. Further evidence may change rankings. Systematic population-model variation beyond the present scope.
+\item No evaluated pair favours lensing when accounting for astrophysical occurrence rates, sky localization, time delay and fluence. This is a model-dependent result for the screened subset, not a rejection of lensing for every GRB in the catalogue. The six pairs without usable fluences and the 52 pairs without sufficient localization information require separate consideration.
+\item Fluence is complementary to detailed temporal morphology. Achromatic macrolensing predicts equal intrinsic profiles up to a time shift and magnification, but different signal-to-noise ratios, energy-dependent detector responses and missed weak emission can change apparent durations and measured light curves \cite{LevanReview2025}. Fluence is not immune to such effects; the ratio model assumes comparable integration of the incident emission. A single-pulse model is not adequate for every burst. Response-folded Poisson simulations of repeated images can quantify the effect of magnification and background before interpreting light-curve dissimilarity.
+\item Limitations: fixed population shape hyperparameters, uncertainty in rate normalization, galaxy lens model, approximate sky exposure, finite lensing sample and KDE bandwidth, catalogue fluence intervals and statistical error model, empirical unlensed fluence prior, peak-flux screening and detection selection. The ratio-only odds do not use absolute fluences or model their correlation with the screening peak fluxes. The reported probabilities compare only lensing and independent bursts; intrinsic recurrent emission is not included as a competing hypothesis here.
+\item Searches for intra-trigger repeats, including events classified as long because of separated episodes, require episode-level selection and a distinct intrinsic-emission hypothesis. Multi-trigger transients associated with a single source likewise require a recurrence model. Short-delay coverage correlations and trigger grouping require separate treatment; the current simulation is for galaxy-scale lenses and cannot be extrapolated to a millilens population by simply extending the delay interval.
 \end{itemize}
 
 \section{Methods}
@@ -171,7 +174,7 @@ Angular source-plane multiple-imaging cross-section $\sigma_\Omega$; comoving ga
 \end{itemize}
 
 \subsection{Candidate prior odds and Bayesian formulation}
-For $d=(d_\Omega,\Delta t)$ in the present analysis \cite{Haris2018,Hannuksela2026}:
+For the included data $d$ (sky and delay, or sky, delay and fluence ratio) \cite{Haris2018,Hannuksela2026}:
 \begin{align}
  \odds&=\frac{P(\HL\mid d,\detc)}{P(\HU\mid d,\detc)}
  =\underbrace{\frac{P(d\mid\HL,\detc)}{P(d\mid\HU,\detc)}}_{\bfac}
@@ -179,7 +182,7 @@ For $d=(d_\Omega,\Delta t)$ in the present analysis \cite{Haris2018,Hannuksela20
  \priorodds&=\frac{\Lambda_{\rm L,2}}{\Lambda_{\rm U,2}},\label{eq:prior}\\
  P_{\rm lens}&=\frac{\odds}{1+\odds},\qquad P_{\rm U}=\frac{1}{1+\odds}.
 \end{align}
-Here $\Lambda_{H,2}$ counts chronological pairs in the same survey and delay window. Exactly two detected images contribute one pair per lensed system. Higher multiplicities are deferred. Let $f_{\rm L}(t)=P(t\mid\HL,\detc)$ be the normalized pre-survey-edge delay density of exactly-two-image detections, $T$ the observing duration and $[a,b]$ the delay window, with $0<a<b<T$. For stationary independent Poisson triggers and stationary lensed-source arrivals:
+Here $\Lambda_{H,2}$ counts chronological pairs in the same survey and delay window. Exactly two detected images contribute one pair per lensed system. Higher multiplicities are deferred. Let $f_{\rm L}(t)=P(t\mid\HL,\detc)$ be the normalized pre-survey-edge delay density of exactly-two-image detections, $T$ the observing duration and $[a,b]$ the delay window, with $a=0<b<T$ in the revised selection (strictly positive delays). For stationary independent Poisson triggers and stationary lensed-source arrivals:
 \begin{align}
  I_{\rm U}&=T(b-a)-(b^2-a^2)/2,\qquad
  I_{\rm L}=\int_a^b(T-t)f_{\rm L}(t)\,\mathrm dt,\\
@@ -193,9 +196,9 @@ Assuming sky and timing factorize, their posterior odds reduce to
  \boxed{\oddsST=\mathcal B_\Omega\frac{R_{\rm L,2}}{R_{\rm U}^{2}}
  f_{\rm L}(\Delta t)}.\label{eq:skytime}
 \end{equation}
-No factor of two for chronological pairs; the common survey boundary cancels. For rates in $\mathrm{yr}^{-1}$ and density in $\mathrm{d}^{-1}$, convert the rate factor from years to days. For fixed population shapes, $\oddsST\propto R_0^{-1}$. The flux screen is a computational filter, not evidence in these reduced-data odds; sky screening uses data already in $\mathcal B_\Omega$. A fully flux-selection-conditioned analysis must include the flux data or the conditional flux-pass probabilities consistently.
+No factor of two for chronological pairs; the common survey boundary cancels. For rates in $\mathrm{yr}^{-1}$ and density in $\mathrm{d}^{-1}$, convert the rate factor from years to days. For fixed population shapes, $\oddsST\propto R_0^{-1}$. The flux screen is a computational filter, not evidence in these reduced-data odds; sky screening uses data already in $\mathcal B_\Omega$. A fully flux-selection-conditioned analysis must include the flux data or the conditional flux-pass probabilities consistently. The KDE is not truncated or renormalized to the empirical screening region; the delay-window normalization and pair counts cancel in Eq.~\eqref{eq:skytime}.
 
-\subsection{Sky, time delay and light-curve Bayes factors}
+\subsection{Sky, time delay and fluence Bayes factors}
 \paragraph{Sky.} Independent localization measurements, shared isotropic sky prior $P_0=1/(4\pi)$, negligible image separation:
 \begin{equation}
  \mathcal B_\Omega=\int\frac{P(\Omega\mid d_{\Omega,i},\detc)
@@ -204,7 +207,7 @@ No factor of two for chronological pairs; the common survey boundary cancels. Fo
 \end{equation}
 for normalized pixel masses on a common equal-area grid. For mixed-resolution maps, integrate the product of native pixel densities over their common footprints.
 \begin{itemize}
-\item Retrospective GBM maps (\url{https://zenodo.org/records/6727152}), including systematics and Earth-occultation masks; Konus-Wind/IPN maps as alternatives. Maps for 201 of 204 distinct bursts in screened pairs.
+\item Retrospective GBM maps (\url{https://zenodo.org/records/6727152}), including systematics and Earth-occultation masks; Konus-Wind/IPN maps as alternatives. Current manifest includes HEASARC GBM maps. Maps for 295 of 311 distinct bursts in screened pairs; missing maps are not treated as zero evidence.
 \item Positive intersection area of the 90\% highest-posterior-density regions for screening; full posterior maps for $\mathcal B_\Omega$, not overlap area. Uniform sky prior approximates survey exposure.
 \end{itemize}
 \paragraph{Time delays and relative magnifications.} Joint Gaussian KDE in $x=\ln(\Delta t/\mathrm{day})$, $y=\ln r$, from 420 exactly-two-image systems, bandwidth twice the bivariate Scott factor ($2n^{-1/6}$). The timing marginal uses the same bandwidth:
@@ -213,7 +216,41 @@ for normalized pixel masses on a common equal-area grid. For mixed-resolution ma
  P(r\mid\Delta t,\HL,\detc)&=\frac{P(x,y\mid\HL,\detc)}
  {r\int P(x,y'\mid\HL,\detc)\,\mathrm dy'}.
 \end{align}
-The first expression enters Eq.~\eqref{eq:skytime}; the second preserves delay--magnification correlations in the future light-curve analysis.
+The first expression enters Eq.~\eqref{eq:skytime}; the second preserves delay--magnification correlations in the fluence evidence. In physical coordinates, $P(\Delta t,r\mid\HL,\detc)=P(x,y\mid\HL,\detc)/(\Delta t\,r)$, with delays in days. The conditional distribution in $y$ is a normalized Gaussian mixture obtained analytically from the same joint KDE; the joint and conditional implementations are checked numerically.
+
+\paragraph{Energy fluence.} For the incident photon spectrum $F_i(E,t)$, define the observer-frame 50--300~keV energy fluence (with consistent energy units)
+\begin{equation}
+ \mathcal F_i=\int \mathrm dt\int_{50\,\mathrm{keV}}^{300\,\mathrm{keV}} E F_i(E,t)\,\mathrm dE,
+ \qquad r_{\mathcal F}=\frac{\mathcal F_j}{\mathcal F_i}.
+\end{equation}
+For achromatic macrolensing and complete emission integration, $r_{\mathcal F}=r=|\mu_j/\mu_i|$. We use the time-integrated COMP spectral fit, \texttt{flnc\_comp\_ergflncb} (erg cm$^{-2}$), and its catalogue statistical uncertainty \cite{GBMCatalogue}. For the measured log-ratio $z=\ln(\widehat{\mathcal F}_j/\widehat{\mathcal F}_i)$, adopt
+\begin{align}
+ P(z\mid y)&=\mathcal N(z;y,\sigma_z^2),\\
+ \sigma_z^2&=\ln\!\left[1+(\sigma_{\mathcal F_i}/\widehat{\mathcal F}_i)^2\right]
+ +\ln\!\left[1+(\sigma_{\mathcal F_j}/\widehat{\mathcal F}_j)^2\right].
+\end{align}
+This is a log-Gaussian measurement approximation assuming independent statistical errors; nonpositive or missing measurements and fractional errors above 0.5 are excluded. It does not model missed weak emission or uncertainties in spectral model choice.
+
+Under $\HU$, let $a=\ln(\mathcal F)$ in fixed units. For stationary independent detected bursts, the log-fluence-ratio density is
+\begin{equation}
+ P(y\mid\HU,\detc)=\int P(a\mid\HU,\detc)P(a+y\mid\HU,\detc)\,\mathrm da.
+\end{equation}
+We estimate the latent single-fluence density from the 307 usable catalogue fluences, using a fixed-width Gaussian mixture on 51 regularly spaced centers, with normalized weights fitted by expectation maximization and training measurement errors convolved into the mixture likelihood. The bandwidth is a Scott-like heuristic (all-catalogue kernel width 0.303 in log fluence); both members of each candidate pair are omitted when fitting its prior. This is empirical Bayes, not full hierarchical inference. The ratio density is a symmetric mixture of pairwise differences of independent draws, with variance twice the single-component variance. The candidate likelihood convolves the latent ratio density with its own error, avoiding a second convolution of uncorrected training errors.
+
+The marginalized fluence Bayes factor and combined odds are
+\begin{align}
+ \mathcal B_{\mathcal F}&=\frac{\int P(z\mid y)P(y\mid\Delta t,\HL,\detc)\,\mathrm dy}
+ {\int P(z\mid y)P(y\mid\HU,\detc)\,\mathrm dy},\\
+ \oddsSTF&=\oddsST\mathcal B_{\mathcal F}.\label{eq:skytimefluence}
+\end{align}
+Equivalently, the combined odds can be computed directly from the joint density:
+\begin{equation}
+ \boxed{\oddsSTF=\mathcal B_\Omega\frac{R_{\rm L,2}}{R_{\rm U}^2}
+ \frac{\int P(z\mid y)P(\Delta t,y\mid\HL,\detc)\,\mathrm dy}
+ {\int P(z\mid y)P(y\mid\HU,\detc)\,\mathrm dy}.}
+\label{eq:jointfluence}
+\end{equation}
+The integrals are analytic Gaussian-mixture convolutions. We assume sky factorization and a stationary independent-burst ratio distribution. The timing evidence is included once, and the delay--ratio correlation is retained. Peak flux is used only as a computational screen, not multiplied as an independent Bayes factor. These are reduced-data odds; conditioning additionally on passing the peak-flux screen would require modelling the joint peak-flux and fluence distribution.
 
 \paragraph{Light curves (next step).} Single-pulse FRED model, observer-frame positive shape parameters $\beta=(\tau_1,\tau_2)$, onset $t_s$, peak amplitude $A$:
 \begin{equation}
@@ -239,25 +276,26 @@ Here $\vartheta_L$ includes shared shape and a delay-conditioned amplitude ratio
  \frac{P(d_F\mid\HL,c)}{P(d_F\mid\HU,c)}
  \mathcal B_{\rm lc\mid F,\Omega,\Delta t}.
 \end{equation}
-No duplicate flux evidence. The pilot has no saved numerical Bayes factor; full light-curve odds and higher-multiplicity analyses remain pending.
+No duplicate flux evidence in this separate pilot. To extend Eq.~\eqref{eq:skytimefluence}, the incremental light-curve evidence must instead condition on the already included fluence-ratio measurement (and on any additionally incorporated peak-flux data), or use a joint likelihood. Multiplying the present fluence odds by an independently computed peak-flux-conditioned light-curve factor is not justified without that treatment. The pilot has no saved numerical Bayes factor; full light-curve odds and higher-multiplicity analyses remain pending.
 
 \subsection{Catalogue selection and implementation}
 \begin{itemize}
-\item Chronological trigger pairs from the 210-burst flux-limited sample; elapsed SI seconds from UTC trigger times. Apply empirical 5th--95th percentile delay and ratio bounds from the exactly-two-image simulation.
+\item Chronological trigger pairs from the 319-burst flux-limited HEASARC sample (10 December 2026); elapsed SI seconds from UTC trigger times. Apply the one-sided empirical 90th-percentile limits on positive delay and chronological ratio from the exactly-two-image simulation. Do not impose these limits on the measured fluence ratio.
 \item Catalogue observable $r_{\rm obs}=F_j/F_i$, with $F$ the COMP-model 50--300~keV peak photon flux (\texttt{pflx\_comp\_phtfluxb}). Geometric optics: $F_i=|\mu_i|F_0$, so $r_{\rm obs}$ estimates $|\mu_j/\mu_i|$ for matched bands and peak intervals. Screening uses point estimates, not flux uncertainties.
-\item Apply sky-overlap screen and calculate Eq.~\eqref{eq:skytime} on surviving pairs. Use predicted independent-burst rate, not the rate of screened pairs.
+\item Apply sky-overlap screen and calculate Eqs.~\eqref{eq:skytime} and \eqref{eq:skytimefluence} on surviving pairs with the requisite data. Use predicted independent-burst rate, not the rate of screened pairs.
 \item For full data $d$ and selection probability $s_H(d)$, $P(d\mid H,\detc,S)=s_H(d)P(d\mid H,\detc)/P(S\mid H,\detc)$. Match expected pair counts and densities. Deterministic cuts on included data cancel when both are treated consistently; the flux cut is only a computation filter for current odds.
 \end{itemize}
 
 \subsection{Planned search for repeated emission within a single trigger}
-The catalogue search requires two distinct GBM triggers. At shorter image delays, GBM can record both images in a single trigger. If both episodes contribute appreciably to the fluence, the catalogue $T_{90}$ can span the intervening gap and exceed 2~s even when each episode lasts less than 2~s. We therefore plan to examine multi-peak GBM triggers, including events classified as long by their catalogue duration. GRB~200716C provides a benchmark: its two pulses motivated a lensing interpretation \cite{Wang2021}, which subsequent light-curve and hardness tests challenged \cite{Mukherjee2024a}.
+The catalogue search requires two distinct GBM triggers. At shorter image delays, GBM can record both images in a single trigger. If both episodes contribute appreciably to the fluence, the catalogue $T_{90}$ can span the intervening gap and exceed 2~s even when each episode lasts less than 2~s. We therefore plan to examine multi-peak GBM triggers, including events classified as long by their catalogue duration. GRB~200716C provides a benchmark: its two pulses motivated a lensing interpretation \cite{Wang2021}, which subsequent light-curve and hardness tests challenged \cite{Mukherjee2024a}. GRB~250702B/D/E motivates a related extension to multiple triggers associated with one transient; it is not assumed to be lensed.
 
-For each candidate we will compare complete emission episodes using detector-level counts in disjoint energy bands. Under geometric-optics lensing, the second episode has the same incident photon-flux profile and spectral evolution as the first, shifted by a single delay and scaled by a single magnification ratio across all energies. For an episode with several peaks, this predicts the same peak separations and relative amplitudes in both images. We will compare the response-folded count predictions, including exposure and background, with a model that allows distinct emission episodes in the same GRB. To estimate how often intrinsic variability produces an apparent match, we will apply the same episode selection and delay scan to a control sample of multi-peak triggers and retain the best match per trigger. This accounts for the multiple opportunities to find similar episodes in a single burst. The posterior odds reported here apply only to distinct triggers.
+For each candidate we will compare complete emission episodes using detector-level counts in disjoint energy bands. Under geometric-optics macrolensing, the second episode has the same incident photon-flux profile and spectral evolution as the first, shifted by a single delay and scaled by a single magnification ratio across all energies. For an episode with several peaks, this predicts the same peak separations and relative amplitudes in both images. Compare the response-folded count predictions, including exposure and background, with a model that allows distinct intrinsic emission episodes in the same GRB. To estimate how often intrinsic variability produces an apparent match, apply the same episode selection and delay scan to a control sample of multi-peak triggers and retain the best match per trigger. This accounts for multiple opportunities to find similar episodes in a single burst. The posterior odds reported here apply only to distinct triggers under the independent-burst alternative; a recurrence prior and episode-level detection selection are needed for this extension.
 
 \section*{Data and code availability}
 \url{https://github.com/hemantaph/lensed-GRB-GW-identification}. Specify final data release, simulation version and archived candidate products before submission.
 
 \begin{thebibliography}{99}
+\bibitem{GBMCatalogue} NASA HEASARC, Fermi GBM Burst Catalog (FERMIGBRST), snapshot 10 December 2026. \url{https://heasarc.gsfc.nasa.gov/W3Browse/all/fermigbrst.html}.
 \bibitem{LevanReview2025} Levan, A. J. et al. Gravitational lensing in gamma-ray bursts. \textit{Phil. Trans. R. Soc. A} \textbf{383} (2025). \url{https://arxiv.org/abs/2503.19977}.
 \bibitem{More2025} More, A. \& Phurailatpam, H. Gravitational lensing: towards combining the multi-messengers. \textit{Phil. Trans. R. Soc. A} (2025). \url{https://arxiv.org/abs/2502.02536}.
 \bibitem{Hurley2019} Hurley, K. et al. A search for gravitationally lensed gamma-ray bursts in the data of the Interplanetary Network and Konus-Wind. \textit{Astrophys. J.} \textbf{871}, 121 (2019).
