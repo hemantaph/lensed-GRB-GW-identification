@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1796839430.7607 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1796839431.42297 0
-  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1796839429.81271 25264 3c3e01c0be3fc0cd4ff17fe1965ea5ce ""
+["pdflatex"] 1796897340.09892 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1796897340.75666 0
+  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1796885559.4475 26915 c7c3393c6fd7b9e45bc1cc17f8869b3b ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1710106625 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/fontname/texfonts.map" 1710106625 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updmap/pdftex.map" 1710106625 5472554 f7861620179a71a79d4bd86251f559d0 ""
@@ -108,10 +108,10 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/web2c/texmf.cnf" 1710106625 41652 e14926ab86fde7902cad99d9eeaa5ca5 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-var/web2c/pdftex/pdflatex.fmt" 1710106625 8221880 586024644079ee3bb0c221d6d52d1611 ""
   "fig/GRB_posterior_odds_sky_time.pdf" 1796839261.48962 18778 94d953c426020d0caca1e5ee25c78a32 ""
-  "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1796835631.05852 204395 7b8e2b3a7abf39026fb6d4e39cd91514 ""
-  "main.aux" 1796839431.33681 5984 187fd75b2848b695ef566d44a13c3f18 "pdflatex"
-  "main.out" 1796839431.33795 2918 788996924ad5959be4a97c39706acb05 "pdflatex"
-  "main.tex" 1796839429.81271 25264 3c3e01c0be3fc0cd4ff17fe1965ea5ce ""
+  "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1796897338.72552 362907 aaa693377bda75246b639f7b795f02a4 ""
+  "main.aux" 1796897340.67442 6197 fa00c4ed4092941be03c239590a5a98d "pdflatex"
+  "main.out" 1796897340.67513 3300 a6820987fc89f0c815f9d6e564974d09 "pdflatex"
+  "main.tex" 1796885559.4475 26915 c7c3393c6fd7b9e45bc1cc17f8869b3b ""
   (generated)
   "main.aux"
   "main.log"
