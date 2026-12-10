@@ -249,6 +249,11 @@ No duplicate flux evidence. The pilot has no saved numerical Bayes factor; full 
 \item For full data $d$ and selection probability $s_H(d)$, $P(d\mid H,\detc,S)=s_H(d)P(d\mid H,\detc)/P(S\mid H,\detc)$. Match expected pair counts and densities. Deterministic cuts on included data cancel when both are treated consistently; the flux cut is only a computation filter for current odds.
 \end{itemize}
 
+\subsection{Planned search for repeated emission within a single trigger}
+The catalogue search requires two distinct GBM triggers. At shorter image delays, GBM can record both images in a single trigger. If both episodes contribute appreciably to the fluence, the catalogue $T_{90}$ can span the intervening gap and exceed 2~s even when each episode lasts less than 2~s. We therefore plan to examine multi-peak GBM triggers, including events classified as long by their catalogue duration. GRB~200716C provides a benchmark: its two pulses motivated a lensing interpretation \cite{Wang2021}, which subsequent light-curve and hardness tests challenged \cite{Mukherjee2024a}.
+
+For each candidate we will compare complete emission episodes using detector-level counts in disjoint energy bands. Under geometric-optics lensing, the second episode has the same incident photon-flux profile and spectral evolution as the first, shifted by a single delay and scaled by a single magnification ratio across all energies. For an episode with several peaks, this predicts the same peak separations and relative amplitudes in both images. We will compare the response-folded count predictions, including exposure and background, with a model that allows distinct emission episodes in the same GRB. To estimate how often intrinsic variability produces an apparent match, we will apply the same episode selection and delay scan to a control sample of multi-peak triggers and retain the best match per trigger. This accounts for the multiple opportunities to find similar episodes in a single burst. The posterior odds reported here apply only to distinct triggers.
+
 \section*{Data and code availability}
 \url{https://github.com/hemantaph/lensed-GRB-GW-identification}. Specify final data release, simulation version and archived candidate products before submission.
 
