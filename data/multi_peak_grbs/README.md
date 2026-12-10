@@ -64,6 +64,19 @@ curves and figures under the external data directory's `lightcurves/` folder.
 These are count rates, not response-corrected fluxes; the BATSE event remains a
 separate instrument product.
 
+`grb_fredx_lightcurve_bayes_factor_olu.ipynb` adds single-pulse FRED-X
+maximum-likelihood fits for the six published GBM pairs. The fit-only cell can
+be run without repeating the evidence integrations. It saves fit parameters,
+per-bin model curves, metadata, and diagnostic plots in `fredx_results/`.
+These fits are not posterior samples or evidence values. The saved
+`fredx_bayes_factors_olu.csv` currently has failed convergence flags, so those
+Bayes factors remain provisional and should not be interpreted.
+The notebook's final summary cell writes `fredx_final_summary.csv` from these
+cached values without rerunning the integrations. Its time-sky-LC OLU comes
+from the joint time-delay/magnification and light-curve calculation; do not
+multiply it by the separate timing BF again. The same-trigger results remain
+out-of-domain references, not lens-versus-recurrence odds.
+
 For triggers grouped under the same `system`, an analysis may reuse another
 trigger's map if a trigger-specific map is missing, recording which trigger
 supplied the shared map. Do not treat a shared map as an independent
