@@ -50,6 +50,14 @@ need further quality review, not as evidence for or against lensing. The
 reported DoL error radius is statistical; the FITS map also includes the
 HITL systematic model.
 
+`olu_time_sky_fluence.ipynb` evaluates the six published within-trigger pairs'
+episode-map sky factors and a time-sky OLU using the existing LeR model. These
+OLU values are explicitly legacy-model references only: the existing framework
+compares independently triggered bursts and does not provide lens-versus-
+recurrence odds for intra-trigger episodes. Its optional fluence calculation
+requires measured episode-level 50-300 keV fluences and uncertainties in
+`episode_fluences_50_300keV.csv`; whole-trigger catalogue fluences are not used.
+
 For triggers grouped under the same `system`, an analysis may reuse another
 trigger's map if a trigger-specific map is missing, recording which trigger
 supplied the shared map. Do not treat a shared map as an independent
