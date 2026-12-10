@@ -57,6 +57,12 @@ compares independently triggered bursts and does not provide lens-versus-
 recurrence odds for intra-trigger episodes. Its optional fluence calculation
 requires measured episode-level 50-300 keV fluences and uncertainties in
 `episode_fluences_50_300keV.csv`; whole-trigger catalogue fluences are not used.
+The notebook also verifies the GBM TTE products and derives 64 ms, 50-300 keV
+detector-count light curves for the nine Fermi/GBM triggers in the catalogue.
+It plots the top five pairs by that reference-only ranking and writes the
+curves and figures under the external data directory's `lightcurves/` folder.
+These are count rates, not response-corrected fluxes; the BATSE event remains a
+separate instrument product.
 
 For triggers grouped under the same `system`, an analysis may reuse another
 trigger's map if a trigger-specific map is missing, recording which trigger
