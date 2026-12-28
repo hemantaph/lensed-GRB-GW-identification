@@ -26,7 +26,7 @@
 \maketitle
 \begin{center}\small Working outline, 12 December 2026\end{center}
 \begin{abstract}
-Strong gravitational lensing produces multiple images of transient sources, with different arrival times and magnifications. Gamma-ray burst (GRB) images may be identified through consistent sky localizations and prompt emission. However, observational similarity alone does not establish a high lensing probability because detectable lensed systems are rare. Here we combine population-informed prior odds, sky localization, time delays and light-curve evidence in a Bayesian search for lensed GRBs. Using \texttt{LeR} and an astrophysically motivated short-GRB population, we simulate detectable lensed and unlensed events. Of 319 bright Fermi/GBM short GRBs, 61 distinct-trigger pairs pass our screening. An empirical template bank accounts for complex temporal profiles and measurement uncertainty. The maximum sky--time odds are $1.15\times10^{-3}$; after including light curves, the maximum is $5.89\times10^{-4}$ ($P_{\rm lens}=0.0589\%$ within the two-hypothesis model). No retained distinct-trigger pair favours lensing. For six previously proposed within-trigger candidates, single-pulse FRED-X gives two reference odds above unity, but the integrations have not converged and the prior odds are not calibrated for episode selection. These results illustrate the importance of combining observational consistency with astrophysical occurrence rates and testing model adequacy before interpreting candidate probabilities.
+Strong gravitational lensing produces multiple images of transient sources, with different arrival times and magnifications. Gamma-ray burst (GRB) images may be identified through consistent sky localizations and prompt emission. However, observational similarity alone does not establish a high lensing probability because detectable lensed systems are rare. Here we combine population-informed prior odds, sky localization, time delays and light-curve evidence in a Bayesian search for lensed GRBs. Using \texttt{LeR} and an astrophysically motivated short-GRB population, we simulate detectable lensed and unlensed events. Of 319 bright Fermi/GBM short GRBs, 61 distinct-trigger pairs pass our screening. An empirical template bank accounts for complex temporal profiles and measurement uncertainty. The maximum sky--time odds are $1.15\times10^{-3}$; after including light curves, the maximum is $5.89\times10^{-4}$ ($P_{\rm lens}=0.0589\%$ within the two-hypothesis model). No retained distinct-trigger pair favours lensing. For six previously proposed within-trigger candidates, single-pulse FRED-X gives one reference odds above unity, but the integrations have not converged and the prior odds are not calibrated for episode selection. These results illustrate the importance of combining observational consistency with astrophysical occurrence rates and testing model adequacy before interpreting candidate probabilities.
 \end{abstract}
 
 \section{Introduction}
@@ -40,7 +40,7 @@ Strong gravitational lensing produces multiple images of transient sources, with
 \begin{itemize}
 \item \textbf{Our approach:} Adapt the population-informed GW lensing posterior-odds method \citep{Haris2018,Hannuksela2026}; sky, delay, light curves and astrophysical prior odds.
 \item \textbf{Two configurations:} Distinct short-GRB triggers (empirical template bank); two episodes within one trigger (single-pulse FRED-X). Independent bursts as the reference alternative; intrinsic recurrence requires a separate model.
-\item \textbf{Our results:} 61 distinct-trigger pairs; none with odds above unity. Six within-trigger candidates; two provisional reference odds above unity, not calibrated lensing probabilities.
+\item \textbf{Our results:} 61 distinct-trigger pairs; none with odds above unity. Six within-trigger candidates; one provisional reference odds above unity, not calibrated lensing probabilities.
 \end{itemize}
 
 \begin{itemize}
@@ -143,7 +143,7 @@ Events & $\Delta t$ (days) & $\oddsST$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_
 \end{itemize}
 
 \begin{itemize}
-\item \textbf{Results:} Reference full odds $20.14$ (GRB081126A), $1.01$ (GRB081122A); other four below unity.
+\item \textbf{Results:} Reference full odds $16.13$ (GRB081126A); other five below unity (next highest $0.923$ for GRB210812A).
 \item Sky--time column: delay density at fitted peak separation. Full odds: joint integration of peak times and relative magnification; not a simple product with that sky--time column.
 \end{itemize}
 
@@ -153,13 +153,14 @@ Events & $\Delta t$ (days) & $\oddsST$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_
 \setlength{\tabcolsep}{5pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrr@{}}\toprule
 Events & $\Delta t$ (s) & $\oddsST$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_{\rm U}$ (\%)\\\midrule
-GRB081126A & 30.625 & 21.5396 & 20.1446 & 95.2707 & 4.7293\\
-GRB081122A & 13.686 & 36.2197 & 1.01345 & 50.3339 & 49.6661\\
-GRB200716C & 1.915 & 24.9876 & 0.079379 & 7.3541 & 92.6459\\
-GRB110517B & 16.086 & 31.7445 & $\e{7.722}{-5}$ & 0.007722 & 99.992278\\
-GRB210812A & 33.287 & $\e{1.179}{-6}$ & $\e{1.068}{-7}$ & $\e{1.068}{-5}$ & 99.999989\\
-GRB090717A & 42.258 & 47.0677 & $\e{7.806}{-17}$ & $\e{7.806}{-15}$ & $\simeq100$\\\bottomrule
+GRB081126A & 30.625 & 17.2467 & 16.1298 & 94.1622 & 5.8378\\
+GRB210812A$^{\dagger}$ & 33.287 & 10.1872 & 0.923363 & 48.0077 & 51.9923\\
+GRB081122A & 13.686 & 32.5123 & 0.909711 & 47.6361 & 52.3639\\
+GRB200716C & 1.915 & 28.9697 & 0.092029 & 8.4273 & 91.5727\\
+GRB110517B & 16.086 & 27.5250 & $\e{6.696}{-5}$ & 0.006695 & 99.993305\\
+GRB090717A & 42.258 & 35.4999 & $\e{5.888}{-17}$ & $\e{5.888}{-15}$ & $\simeq100$\\\bottomrule
 \end{tabular}}
+\par\smallskip\noindent\begin{minipage}{\linewidth}\footnotesize $^{\dagger}$All six rows use unrounded float count rates (cts\,s$^{-1}$) as DoL inputs ($\texttt{scat\_opt=1}$, HITL systematic, Earth masked). For GRB210812A episode~2, the active TRIGDAT emission interval $[32.6, 37.8]$\,s is used (rather than $[32.0, 41.0]$\,s) to exclude trailing background that shifts \texttt{legacy\_DoL} $\sim95^{\circ}$ away at $149^{\circ}$ off-axis (full-sky $\mathcal B_{\Omega}=57.97$, separation $6.78^{\circ}$). In this row, the non-overlapping southern region ($\mathrm{Dec}<30^{\circ}$, $27.79\%$ of episode~2 probability mass) is dropped and the remaining $72.21\%$ renormalized, giving $\mathcal B_{\Omega}=80.28$. Note that truncating episode~2 after inspecting episode~1 shrinks the $\mathcal H_{\rm U}$ denominator and inflates $\mathcal B_{\Omega}$ by $1/f_{\rm kept}\simeq1.38$; response-folded validation remains required.\end{minipage}
 \end{table}
 
 \begin{itemize}

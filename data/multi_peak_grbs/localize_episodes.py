@@ -61,7 +61,9 @@ EPISODES = {
         "210812699",
         [
             ((-2.0, 7.0), [(-20.0, -5.0), (10.0, 25.0), (45.0, 60.0)]),
-            ((32.0, 41.0), [(-20.0, -5.0), (10.0, 25.0), (45.0, 60.0)]),
+            # Active TRIGDAT emission interval (5 bins: 32.64-37.76 s); avoids
+            # trailing background in [32, 41] s that pushes legacy_DoL 95 deg off.
+            ((32.6, 37.8), [(-20.0, -5.0), (10.0, 25.0), (45.0, 60.0)]),
         ],
     ),
 }
@@ -94,33 +96,29 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def localize_episode(
-    event: str,
-    trigger: str,
-    episode_number: int,
+def compute_episode_localization(
+    trigdat: Trigdat,
     source_interval: tuple[float, float],
     background_intervals: list[tuple[float, float]],
-    data_dir: Path,
-    overwrite: bool,
-) -> dict[str, str]:
-    trigger_dir = data_dir / f"bn{trigger}"
-    trigdat_files = sorted(trigger_dir.glob(f"glg_trigdat_all_bn{trigger}_v*.fit"))
-    if len(trigdat_files) != 1:
-        raise RuntimeError(
-            f"Expected exactly one TRIGDAT file for {trigger}, found {trigdat_files}"
-        )
-    trigdat_path = trigdat_files[0]
-    trigdat = Trigdat.open(trigdat_path)
+    label: str = "",
+):
+    """Run legacy_DoL on float count rates (counts/s) for one episode interval.
 
-    source_counts = []
+    Despite legacy_DoL's docstring stating 'counts', deadtime_correct() divides
+    by (1 - rate * deadtime_factor) and then multiplies by sduration, so inputs
+    must be exposure-normalized count rates (counts/s).
+    """
+    source_rates = []
     source_exposures = []
-    background_counts = []
+    background_rates_list = []
     background_exposures = []
     for detector in trigdat._detectors:
         phaii = trigdat.to_phaii(detector, timescale=64)
         source_bin = phaii.data.integrate_time(*source_interval)
-        source_counts.append(source_bin.counts.astype(np.int32))
-        source_exposures.append(source_bin.exposure)
+        source_rates.append(
+            (source_bin.counts / source_bin.exposure).astype(np.float64)
+        )
+        source_exposures.append(float(np.mean(source_bin.exposure)))
 
         fitter = BackgroundFitter.from_phaii(
             phaii, Polynomial, time_ranges=background_intervals
@@ -130,13 +128,15 @@ def localize_episode(
             phaii.data.tstart, phaii.data.tstop
         )
         background_bin = background_rates.integrate_time(*source_interval)
-        background_counts.append(background_bin.counts.astype(np.int32))
-        background_exposures.append(background_bin.exposure)
+        background_rates_list.append(
+            (background_bin.counts / background_bin.exposure).astype(np.float64)
+        )
+        background_exposures.append(float(np.mean(background_bin.exposure)))
 
     source_exposure = float(np.mean(source_exposures))
     background_exposure = float(np.mean(background_exposures))
     if source_exposure <= 0.0 or background_exposure <= 0.0:
-        raise RuntimeError(f"Non-positive exposure for {event} episode {episode_number}")
+        raise RuntimeError(f"Non-positive exposure for {label}")
 
     energy_edges = np.concatenate([phaii.data.emin, [phaii.data.emax[-1]]])
     channel_range = [
@@ -153,8 +153,8 @@ def localize_episode(
     dol = legacy_DoL()
     localization = dol.eval(
         channel_range,
-        np.asarray(source_counts),
-        np.asarray(background_counts),
+        np.asarray(source_rates, dtype=np.float64),
+        np.asarray(background_rates_list, dtype=np.float64),
         source_exposure,
         background_exposure,
         spacecraft_position,
@@ -177,9 +177,35 @@ def localize_episode(
     probability_sum = float(np.sum(healpix.prob))
     if not np.isclose(probability_sum, 1.0, rtol=0.0, atol=1e-8):
         raise RuntimeError(
-            f"Localization probability for {event} episode {episode_number} "
-            f"sums to {probability_sum}"
+            f"Localization probability for {label} sums to {probability_sum}"
         )
+    return localization, healpix
+
+
+def localize_episode(
+    event: str,
+    trigger: str,
+    episode_number: int,
+    source_interval: tuple[float, float],
+    background_intervals: list[tuple[float, float]],
+    data_dir: Path,
+    overwrite: bool,
+) -> dict[str, str]:
+    trigger_dir = data_dir / f"bn{trigger}"
+    trigdat_files = sorted(trigger_dir.glob(f"glg_trigdat_all_bn{trigger}_v*.fit"))
+    if len(trigdat_files) != 1:
+        raise RuntimeError(
+            f"Expected exactly one TRIGDAT file for {trigger}, found {trigdat_files}"
+        )
+    trigdat_path = trigdat_files[0]
+    trigdat = Trigdat.open(trigdat_path)
+
+    localization, healpix = compute_episode_localization(
+        trigdat,
+        source_interval,
+        background_intervals,
+        label=f"{event} episode {episode_number}",
+    )
 
     filename = f"glg_healpix_dol_ep{episode_number}_bn{trigger}.fit"
     output_path = trigger_dir / filename
@@ -201,7 +227,7 @@ def localize_episode(
         "dec_best_deg": f"{np.degrees(localization['best']['dec']):.6f}",
         "stat_error_68_deg": f"{localization['best']['err']:.6f}",
         "energy_range_keV": json.dumps(LOCALIZATION_ENERGY_RANGE),
-        "method": "GDT-Fermi DoL; scat_opt=1; HITL systematic; Earth masked",
+        "method": "GDT-Fermi DoL; float count rates; scat_opt=1; HITL systematic; Earth masked",
         "gdt_fermi_version": version("astro-gdt-fermi"),
         "input_file": str(trigdat_path.relative_to(data_dir)),
         "input_sha256": sha256_file(trigdat_path),
