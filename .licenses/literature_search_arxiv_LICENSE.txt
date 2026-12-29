@@ -1,0 +1,2 @@
+Notice (2026-12-30): This workspace used the literature-search-arxiv skill to retrieve arXiv:2612.45298.
+Please check arXiv API Terms of Use at https://info.arxiv.org/help/api/index.html and verify the license of any retrieved paper before redistribution or reuse.
