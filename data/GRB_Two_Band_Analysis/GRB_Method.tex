@@ -1,0 +1,440 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=24mm,top=22mm,bottom=22mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,bm,graphicx,booktabs,xcolor}
+\definecolor{link}{RGB}{16,79,117}
+\usepackage[colorlinks=true,allcolors=link,bookmarksnumbered=true,pdftitle={A Bayesian comparison of two gamma-ray burst light curves}]{hyperref}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\renewcommand{\baselinestretch}{1.08}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\numberwithin{equation}{section}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\HL}{\mathcal{H}_{\rm L}}
+\newcommand{\HU}{\mathcal{H}_{\rm U}}
+\newcommand{\B}{\mathcal B^{\rm L}_{\rm U}}
+\newcommand{\BL}{\mathcal B^{\rm L}_{\rm U,LC}}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\dt}{\Delta t}
+\newcommand{\detc}{\mathrm{det}}
+\newcommand{\vct}[1]{\boldsymbol{#1}}
+\newcommand{\fig}[3]{\begin{figure}[!ht]\centering\includegraphics[width=#2\linewidth]{figs/#1.pdf}\caption{\small #3}\label{fig:#1}\end{figure}}
+\newcommand{\pg}{\clearpage}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries A Bayesian comparison of two gamma-ray burst\\[3pt] light curves}\\[7pt]
+{\large Testing gravitational millilensing with Fermi GBM}
+\end{center}
+\section{What do we expect to observe if a burst is lensed?}
+A gamma-ray burst (GRB) can have two well separated episodes of emission. Suppose that the first episode has a sharp rise followed by a weaker peak. If the second episode is a fainter image of the first, do we also expect to see this weaker peak? Its expected intensity scales with the magnification of the second image. The background in the detector does not. The weaker peak may therefore be difficult to distinguish from a fluctuation in the background.
+
+We would like to know how well a single underlying light curve accounts for the photons recorded in both episodes. To see what the comparison involves, consider a single energy band. Let $N_i^{\rm s}(t)$ denote the expected cumulative number of source counts in episode $i$, for a detector that is continuously recording. The source count rate is
+\begin{equation}
+ s_i(t)=\frac{\dd N_i^{\rm s}(t)}{\dd t}.
+\end{equation}
+Under the lensing hypothesis, $\HL$, the second image arrives a time $\dt$ after the first. We denote the arrival times of the same feature in the two images by $t_1$ and $t_2$. In the geometric-optics limit, for a source that is effectively point-like and an unchanged detector response, we have
+\begin{equation}
+  s_2(t)=r\,s_1(t-\dt),\qquad
+  r=\left|\frac{\mu_2}{\mu_1}\right|,\qquad \dt=t_2-t_1>0 .
+  \label{eq:echo}
+\end{equation}
+Here $\mu_1$ and $\mu_2$ are the magnifications of the two images, ordered by their arrival times. We retain this ordering even if the second image is brighter.
+
+Let $S$ and $H$ denote the soft and hard energy bands. A GRB may peak earlier in the hard band. We allow the two bands to have different light curves, $f_S$ and $f_H$. Equation~\eqref{eq:echo} requires that
+\begin{equation}
+ \begin{pmatrix}s_{2S}(t)\\s_{2H}(t)\end{pmatrix}
+ = r\begin{pmatrix} f_S(t-\dt)\\ f_H(t-\dt)\end{pmatrix},
+ \qquad s_{1b}(t)=f_b(t),\quad b\in\{S,H\}.
+ \label{eq:bands}
+\end{equation}
+The same $r$ and $\dt$ must account for both bands. This also tests whether the relative strengths of the soft and hard emission agree between episodes.
+
+Under the unlensed hypothesis, $\HU$, we allow the two episodes to have independent light curves in each band. This choice gives a specific question for the Bayes factor. Do the counts favour fitting the two episodes with the same pair of curves, or fitting each episode separately? To infer the probability of lensing we also need to know how often lensing and intrinsic repetition produce detectable pairs. We return to this distinction in Sec.~\ref{sec:odds}.
+
+\pg
+\section{Preparing the two light curves}
+The Gamma-ray Burst Monitor (GBM) on board \textit{Fermi} records the arrival time and an energy channel for each detected event. These records are called time-tagged events. We measure time from the instant at which GBM triggered on the burst. This time is stored in the data file under the name \texttt{TRIGTIME}. Thus, $t=-2$ s means two seconds before the trigger.
+
+\subsection{Combining four channels into two bands}
+Mukherjee \& Nemiroff~\cite{mn1,mn2} divided the photon data into the eight broad energy channels used in the GBM count histories, called CTIME files. They selected the channels in which the burst was visible. For four of the six bursts they retained five channels. Consequently, the labels 1 to 4 need a definition before we can add the counts.
+
+We denote the four channels retained for our analysis, in increasing energy, by $C_1,\ldots,C_4$. In a given time bin let $N(C_j)$ be the count in channel $C_j$. We form
+\begin{equation}
+  N_S=N(C_1)+N(C_2),\qquad N_H=N(C_3)+N(C_4).
+  \label{eq:group}
+\end{equation}
+For bursts with five published channels we omit the lowest one to keep the lower energy threshold close to 25 keV. For the other two bursts we use all four published channels. This choice increases the counts per band while retaining a comparison of soft and hard emission.
+\begin{table}[!ht]\centering\small
+\caption{Channel numbers follow the papers, starting at 1. The last three columns give the ranges of the lower edge, the boundary between bands and the upper edge across the selected detectors, in keV. Each detector has one boundary shared by its two bands.}\label{tab:channels}
+\begin{tabular}{lcccccc}\toprule
+GRB & Published & Soft & Hard & Lower & Boundary & Upper\\\midrule
+081122A & 2--6 & 3+4 & 5+6 &26.0--26.9&101.1--102.4&537.2--539.3\\
+081126A & 2--6 & 3+4 & 5+6 &26.0--26.9&101.1--102.4&537.2--539.3\\
+090717A & 2--6 & 3+4 & 5+6 &25.4--27.3&100.7--102.3&537.2--539.1\\
+110517B & 2--5 & 2+3 & 4+5 &11.5--12.9&49.6--51.9&290.5--297.8\\
+200716C & 2--6 & 3+4 & 5+6 &26.0--27.3&101.1--102.4&537.2--539.3\\
+210812A & 3--6 & 3+4 & 5+6 &25.4--28.0&100.7--103.6&537.2--539.4\\\bottomrule
+\end{tabular}
+\end{table}
+
+For example, in detector n0 of GRB 081126A, the five energy edges are 26.94, 50.35, 101.63, 293.84 and 537.78 keV. The soft band therefore ends where the hard band starts, at 101.63 keV. We read these edges from each detector's energy calibration table (\texttt{EBOUNDS}) before adding counts across detectors. The file numbers the eight channels from 0, so paper channel 3 has file index 2.
+
+\subsection{Choosing the time intervals}
+We inspect the entire burst in both bands. Starting from the two peaks, we extend the intervals backwards to include the earlier rise and forwards to include the longer tail. We allow quiet time on either side. A narrow interval around each peak could hide a difference in the decay. For GRB 200716C, for example, the peak comparison in Ref.~\cite{mn1} used 0.20 s. Here the source curve spans 1.536 s per episode. The same observed bins enter every fit, including when we vary the delay.
+
+\pg
+\section{Estimating the background}
+\label{sec:bkg}
+We follow the polynomial background subtraction used by Mukherjee \& Nemiroff~\cite{mn1,mn2}. We make a separate fit for each episode in each of the two combined energy bands. This gives four background curves per GRB. There is no reason to expect the background to scale with the magnification of the burst.
+
+\fig{windows}{.94}{The soft band of GRB 081126A. The grey intervals contain the two episodes. The blue and orange intervals supply the background counts for the first and second episodes, respectively. The solid coloured lines show the fitted backgrounds underneath the burst. White intervals are unused.}
+
+\noindent
+We select intervals before the first episode, between the episodes or after the second, wherever the burst contributes negligibly. If the first episode has a long tail, using the entire gap as background removes part of this tail. For GRB 200716C we therefore use intervals outside both episodes.
+
+Let $b(t)$ denote the background count rate in one band of one episode. We have suppressed the indices $i$ and $b$ for clarity. Over a short stretch of data we write
+\begin{equation}
+ b(t;\vct{\beta})=\sum_{m=0}^{p}\beta_m(t-t_{\rm ref})^m ,
+\end{equation}
+where $t_{\rm ref}$ is a reference time near the middle of the data. We use $p=1$ for the first calculation. The earlier work also used higher orders, for example a cubic for GRB 090717A and a quadratic for GRB 200716C~\cite{mn1}. The choice should be checked against the counts outside the burst.
+
+Let $e(t)$ be the sum of the fractions of time for which the selected detectors are able to record events. A rate per detector then gives an expected number of background counts in bin $k$ of
+\begin{equation}
+ B_k(\vct{\beta})=\int_{t_k}^{t_{k+1}}e(t)b(t;\vct{\beta})\,\dd t
+ \simeq E_k b(t_{k+1/2};\vct{\beta}),\qquad
+ E_k=\int_{t_k}^{t_{k+1}}e(t)\,\dd t .
+ \label{eq:background}
+\end{equation}
+Here $t_{k+1/2}$ is the bin centre and $E_k$ is the total live time in detector seconds. For the measured counts $M_k$ in the background intervals $\mathcal I_{\rm off}$ we obtain the coefficients by maximising
+\begin{equation}
+ \ln\LL_{\rm off}(\vct{\beta})
+ =\sum_{k\in\mathcal I_{\rm off}}\left[M_k\ln B_k-B_k-\ln(M_k!)\right].
+ \label{eq:bgfit}
+\end{equation}
+Equation~\eqref{eq:bgfit} specifies how we fit the polynomial in this implementation. For plotting we use the net counts $N_k-\widehat B_k$. For the likelihood we retain $N_k$ and include $\widehat B_k$ in the expected counts.
+
+\pg
+\section{The Poisson likelihood for one episode}
+\label{sec:poisson}
+Consider the photon arrival times in one energy band during the interval $[t_a,t_b]$. Let $N(t)$ be the number recorded up to time $t$. The corresponding mean rate for source parameters $\vct{\theta}$ is
+\begin{equation}
+ \lambda(t;\vct{\theta})
+ =\frac{\dd\langle N(t)\rangle}{\dd t}
+ = e(t)\left[\widehat b(t)+s(t;\vct{\theta})\right].
+ \label{eq:rate}
+\end{equation}
+For sufficiently small $\dd t$, the probability of recording one event is $\lambda(t)\dd t$ to first order. The probability of recording no events is $1-\lambda(t)\dd t$ to the same order. Assuming independent counts in disjoint intervals, the likelihood density for the ordered photon arrival times $u_1,\ldots,u_N$ becomes
+\begin{equation}
+ \LL(\vct{\theta})=
+ \exp\left[-\int_{t_a}^{t_b}\lambda(t;\vct{\theta})\,\dd t\right]
+ \prod_{j=1}^{N}\lambda(u_j;\vct{\theta}).
+ \label{eq:point}
+\end{equation}
+The exponential depends on how many photons we expect over the whole interval. The product depends on when the photons actually arrived.
+
+\subsection{Likelihood for binned data}
+In the numerical calculation we use the number of photons in each time bin. Integrating Eq.~\eqref{eq:rate} over a bin gives
+\begin{align}
+ \Lambda_k(\vct{\theta})&=\int_{t_k}^{t_{k+1}}\lambda(t;\vct{\theta})\,\dd t
+ = \widehat B_k + S_k(\vct{\theta}),\\
+ S_k(\vct{\theta})&=\int_{t_k}^{t_{k+1}}e(t)s(t;\vct{\theta})\,\dd t .
+ \label{eq:sourcecounts}
+\end{align}
+The probability of the measured count $N_k$ is Poisson with mean $\Lambda_k$. Hence
+\begin{align}
+ \LL_{\rm bin}(\vct{\theta})
+ &=\prod_{k=1}^{K}\frac{\Lambda_k^{N_k}\exp(-\Lambda_k)}{N_k!},\\
+ \ln\LL_{\rm bin}(\vct{\theta})
+ &=\sum_{k=1}^{K}\left[N_k\ln\Lambda_k-\Lambda_k-\ln(N_k!)\right].
+ \label{eq:binned}
+\end{align}
+These expressions are exact for binned Poisson data. Here $K$ is the number of time bins. The approximation in Eq.~\eqref{eq:background} concerns only the evaluation of the integral. The binned likelihood requires no minimum count per bin. A zero-count bin contributes $-\Lambda_k$ to Eq.~\eqref{eq:binned} and must be retained.
+
+\subsection{Why can the measured light curve fall below the background?}
+Suppose a bin contains an expected 20 background counts and 3 source counts. The standard deviation is $\sqrt{23}\simeq4.8$. Observing 18 counts would give a net count of $-2$, even though the source emitted photons. Subtracting the mean background leaves its counting fluctuations in the data. This is why we constrain the fitted source rate to be nonnegative while allowing the plotted points to fall below zero.
+
+\pg
+\section{Reconstructing the source light curve}
+\label{sec:spline}
+We do not assume a functional form for the pulse. Instead we describe the source rate by its values at a set of times. The number of these points, or nodes, determines the shortest time scale on which the fitted pulse can vary.
+
+\subsection{Position and height of the nodes}
+Let $W$ be the length of the interval in which we allow source emission, starting at $a$. Divide this interval into $n$ equal parts. The centre of the $j$th part and the source rate there are
+\begin{equation}
+ u_j=a+\left(j-\frac12\right)\frac{W}{n},\qquad
+ h_j=s(u_j),\qquad j=1,\ldots,n .
+ \label{eq:nodes}
+\end{equation}
+The heights have units of counts per second per detector. If we doubled the width of a bin at constant intensity, we would expect twice as many counts. The source rate would stay the same. This is why the heights represent rates when comparing different $n$.
+
+For a first estimate of $h_j$ one could divide the net count in the corresponding coarse bin by its live time. That estimate is noisy. We infer the heights from the original fine bins using Eq.~\eqref{eq:binned}, so their uncertainties enter the evidence.
+
+\fig{nodes}{.94}{The same simulated soft-band data fitted with 8 and 32 free nodes. The vertical lines delimit the coarse bins. Blue points lie at their centres. Increasing $n$ leaves the observed counts and their time bins unchanged.}
+
+\subsection{Interpolation and smoothness}
+We join neighbouring nodes by a linear spline. For $u_j\leq t\leq u_{j+1}$,
+\begin{equation}
+ s(t)=\frac{u_{j+1}-t}{u_{j+1}-u_j}h_j
+     +\frac{t-u_j}{u_{j+1}-u_j}h_{j+1}.
+ \label{eq:spline}
+\end{equation}
+Both coefficients are nonnegative and add to unity. The fitted curve therefore stays between the two heights. With $h_j\geq0$, the total expected rate $\widehat b(t)+s(t)$ is always at least $\widehat b(t)$. We place two additional zero-height nodes at the ends of the interval and set $s=0$ outside it. If the data show emission at a boundary, we must widen the interval.
+
+Positivity alone does not prevent rapid fluctuations. Our prior discourages large changes in $\sqrt{h_j}$ between neighbouring nodes. The numerical prior is given in Appendix~\ref{sec:prior}. A cubic spline is unnecessary for this first test.
+
+\pg
+\section{From a single episode to the light-curve Bayes factor}
+Let $d_{ib}$ denote the measured counts in episode $i$ and energy band $b$. We first consider $d_{1S}$ alone. At fixed $n$, the unknown parameters are the node heights $\vct h=(h_1,\ldots,h_n)$. Marginalising the likelihood in Eq.~\eqref{eq:binned} over these heights gives
+\begin{equation}
+ \Z_{1S}(n)=\int P(d_{1S}\mid\vct h,n)\,
+                  \pi(\vct h\mid n)\,\dd^n\vct h .
+ \label{eq:one}
+\end{equation}
+Here $\pi(\vct h\mid n)$ is the joint prior density of the heights. Each integral extends over the allowed nonnegative rates. Since the number of nodes is discrete, the evidence for the first episode in the soft band is
+\begin{equation}
+ \Z_{1S}=\sum_{n}P(n)\,\Z_{1S}(n).
+ \label{eq:sum}
+\end{equation}
+The same calculation applies to the hard band. We assume independent priors for the two source curves. Their node counts may differ. The posterior probability for a particular resolution follows from Bayes' theorem,\begin{equation}P(n\mid d_{1S})=\frac{\Z_{1S}(n)P(n)}{\sum_{n^{\prime}}\Z_{1S}(n^{\prime})P(n^{\prime})}.\end{equation}With equal prior probabilities, the peak of a plot of $\ln\Z_{1S}(n)$ against $n$ gives the most probable number of nodes.
+
+\subsection{Two independent episodes}
+Write $\vct d=(d_{1S},d_{1H},d_{2S},d_{2H})$. If the positions of the source intervals are fixed, the evidence under $\HU$ is simply
+\begin{equation}
+ P(\vct d\mid\HU)=\Z_{1S}\Z_{1H}\Z_{2S}\Z_{2H}.
+ \label{eq:independent}
+\end{equation}
+In practice the beginning of the fainter episode may be uncertain. We allow its source interval to move by an offset $\epsilon$ within a fixed stretch of data. This offset is common to both bands of episode 2. It does not impose any relation between the shapes of the two episodes. Equation~\eqref{eq:independent} then becomes
+\begin{equation}
+ \Z_{\rm U}=\Z_{1S}\Z_{1H}
+ \int \Z_{2S}(\epsilon)\Z_{2H}(\epsilon)\,\pi_{\rm U}(\epsilon)\,\dd\epsilon .
+ \label{eq:unlensed}
+\end{equation}
+
+\subsection{Two images of one burst}
+Consider one band at fixed $\dt$, $r$ and $n$. Under $\HL$, both observations constrain the \emph{same} heights. Write $f(t)$ for the spline specified by $(\vct h,n)$ and $g(t)=r f(t-\dt)$ for its delayed copy. We obtain
+\begin{equation}
+ \Z_{{\rm L}b}(n,\dt,r)=
+ \int P(d_{1b}\mid f)\,
+ P(d_{2b}\mid g)
+ \pi(\vct h\mid n)\,\dd^n\vct h .
+ \label{eq:shared}
+\end{equation}
+The two likelihoods are multiplied inside the integral because the two images have independent counting fluctuations at fixed source intensity. Multiplying two separately marginalised evidences would allow each episode to choose its own heights, as in Eq.~\eqref{eq:independent}.
+
+\pg
+\section{Marginalising over the alignment and the resolution}
+\label{sec:align}
+The soft and hard pulses can have different durations. We therefore sum over the number of nodes in each band separately,
+\begin{equation}
+ Q_b(\dt,r)=\sum_n P(n)\,\Z_{{\rm L}b}(n,\dt,r).
+\end{equation}
+We then multiply the two band contributions at the \emph{same} time delay and magnification ratio. The lensed evidence and the light-curve Bayes factor are
+\begin{align}
+ \Z_{\rm L}&=\int\!\!\int Q_S(\dt,r)Q_H(\dt,r)\,
+                  \pi_{\rm L}(\dt,r)\,\dd r\,\dd\dt ,
+ \label{eq:lensed}\\
+ \BL&=\frac{P(\vct d\mid\HL)}{P(\vct d\mid\HU)}
+     =\frac{\Z_{\rm L}}{\Z_{\rm U}}.
+ \label{eq:bf}
+\end{align}
+Separate integrals over $r$ for the two bands would allow a different magnification ratio in each band. We would then lose one of the predictions of lensing in Eq.~\eqref{eq:bands}.
+
+\subsection{Discrete calculation}
+We evaluate Eq.~\eqref{eq:lensed} at delays $\tau_j$ and log ratios $y_k=\ln r_k$. Since $\dd r=r\,\dd y$, the prior density in $(\tau,y)$ is $\pi_y(\tau,y)=e^y\pi_{\rm L}(\tau,e^y)$. Let $w_j$ and $v_k$ be the integration weights along the two axes. For equally spaced points these are the grid spacings, halved at the endpoints. We then have
+\begin{equation}
+ \Z_{\rm L}\simeq\sum_j\sum_k
+ Q_S(\tau_j,e^{y_k})Q_H(\tau_j,e^{y_k})
+ \pi_y(\tau_j,y_k)\,w_j v_k .
+ \label{eq:quad}
+\end{equation}
+The pilot uses uniform priors in delay and log ratio over the intervals in Appendix~\ref{sec:prior}. The prior weights in the sum are normalised to unity. The same procedure applies to Eq.~\eqref{eq:unlensed}.
+
+\subsection{How does the Occam factor enter?}
+A model with many nodes can fit a statistical fluctuation by changing only a few heights. The question is how much prior probability is assigned to curves that provide such a fit. For a fixed $n$, write Eq.~\eqref{eq:one} as
+\begin{equation}
+ \Z(n)=\LL_{\max}(n)\,
+ \underbrace{\int\frac{\LL(\vct h,n)}{\LL_{\max}(n)}
+        \pi(\vct h\mid n)\,\dd^n\vct h}_{\text{Occam factor}} .
+ \label{eq:occam}
+\end{equation}
+The integral lies between zero and one. Even if the peak likelihood increases, the evidence may decrease when only a narrow range of heights fits the data. No additional penalty is required. The prior must be normalised for every $n$.
+
+For a plot of the preferred curve one may maximise $P(n)\Z(n)$ and find the best alignment. Replacing the averages by maxima gives a score for the best fits. It neglects the range of delays and resolutions that fit well. Figure~\ref{fig:evidence} shows why retaining the neighbouring solutions matters.
+
+\pg
+\section{What differences can photon noise produce?}
+\label{sec:noise}
+\subsection{A simulated burst}
+We generate a pulse with a fast rise and an exponential decay. If $u$ is the time since the onset of emission in band $b$, its rate for $u>0$ is
+\begin{equation}
+ F_b(u)=A_b\exp\left[2\sqrt{\frac{\alpha}{\tau_b}}
+                         -\frac{\alpha}{u}-\frac{u}{\tau_b}\right],
+ \qquad F_b(u)=0\quad\text{for }u\leq 0 .
+\end{equation}
+We take $\alpha=0.44$ s, $(\tau_S,\tau_H)=(0.81,0.49)$ s and $(A_S,A_H)=(350,410)$ counts per second per detector. The soft pulse starts 90 ms later than the hard pulse. In the first test we delay the burst by 12.096 s and scale its rate by $r=0.62$. In the second we also increase both decay times of the second episode by a factor of 1.9. Only the simulation uses this pulse shape. We fit both pairs with splines.
+
+The delayed copy gives $\ln\BL=27.8$. The fit recovers a delay of 12.096 s and a ratio of 0.65. Increasing the decay times gives $\ln\BL=-15.3$. This change in sign tests that the method responds to a change in shape even when both episodes have a single peak.
+
+\subsection{Repeated observations of the same fitted pulse}
+We now keep the fitted lensed signal and both fitted backgrounds fixed. For each episode we generate an independent set of counts,
+\begin{equation}
+ N_{ibk}^{(m)}\sim {\rm Poisson}\!\left(\widehat B_{ibk}+\widehat S_{ibk}\right).
+\end{equation}
+We subtract the appropriate background only after drawing the counts. Figure~\ref{fig:noise} shows the resulting curves after alignment and rescaling.
+
+\fig{noise}{.93}{The solid black curve is the same in both panels. The lower panel has one tenth of the collecting exposure. The grey band contains the central 95 per cent of the counts converted to rates in each bin of episode 2, from 5,000 realisations. Individual bins can lie outside this band.}
+
+\noindent
+A small number of counts per bin is allowed by Eq.~\eqref{eq:binned}. The bin width still matters. Wide bins can merge peaks. An extremely fine grid adds computation without resolving features that the spline cannot follow. Repeat the calculation at another bin width while keeping the physical duration, node positions and delay range fixed to test binning alone.
+
+
+\pg
+\section{Application to the six candidate bursts}
+Table~\ref{tab:results} gives the results for the six GRBs studied by Zhao et al.~\cite{zhao}. For each burst we fitted both bands simultaneously. The reported delay and ratio locate the maximum of the joint posterior density in $(\dt,\ln r)$ under $\HL$. The curves show the most probable heights at the selected node counts and alignment. The last column averages over all of these choices using Eq.~\eqref{eq:lensed}.
+
+\begin{table}[!ht]\centering\small
+\caption{Two-band light-curve comparison. The quoted delay and ratio describe the best alignment under lensing, even in rows where the data favour independent episodes. The numbers of nodes $n_S$ and $n_H$ describe the shared curves at that alignment.}
+\label{tab:results}
+\begin{tabular}{lrrrrr}\toprule
+GRB & $\widehat{\dt}$ (s) & $\hat r$ & $n_S$ & $n_H$ & $\ln\BL$\\\midrule
+081122A &13.560&0.385&96&96&$-56.5$\\
+081126A &30.523&0.701&16&16&$-13.8$\\
+090717A &42.440&0.519&48&32&$-157.5$\\
+110517B &15.736&0.845&8&96&$-183.2$\\
+200716C &1.918&0.650&48&96&$-108.5$\\
+210812A &33.228&0.220&8&32&$+19.2$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\fig{fits}{.94}{Soft-band data for two candidates. Episode 2 is shifted back by the fitted delay. The blue curves use the same shape for both episodes. The dashed orange curves allow each episode to have its own shape. The vertical axes show counts per bin after background subtraction.}
+
+For GRB 081126A the peaks line up, but the second episode has excess counts near 4--5 s in aligned time. The independent fit follows these counts more closely. A comparison confined to the brightest part of the pulse would miss much of this difference.
+
+For GRB 210812A the expected second image is only about 22 per cent as bright as the first. Despite the fluctuations in the second episode, allowing it to have its own shape does not improve the fit enough to compensate for the additional freedom. This is the only pair for which the two-band calculation favours $\HL$. The same burst passed the light-curve consistency test of Zhao et al.~\cite{zhao}. Their test and the Bayes factor answer different statistical questions.
+
+\pg
+\section{From the Bayes factor to the posterior odds}
+\label{sec:odds}
+Let $\detc$ denote the selection of a burst with two detectable episodes. Following the notation of the gravitational-wave lensing problem, we write
+\begin{align}
+ \mathcal O^{\rm L}_{\rm U}
+ &=\frac{P(\HL\mid D,\detc)}{P(\HU\mid D,\detc)}\nonumber\\
+ &=\underbrace{\frac{P(D\mid\HL,\detc)}{P(D\mid\HU,\detc)}}_{\displaystyle\mathcal B^{\rm L}_{\rm U,det}}\,
+ \underbrace{\frac{P(\HL\mid\detc)}{P(\HU\mid\detc)}}_{\displaystyle\mathcal P^{\rm L}_{\rm U,det}} .
+ \label{eq:odds}
+\end{align}
+The second factor asks how often a selected pair comes from lensing compared with two intrinsic episodes. For instance, if intrinsic pairs were a thousand times more frequent, a Bayes factor of one hundred would still give odds of one to ten for lensing. The rates for these two populations have not been estimated here.
+
+\subsection{Can the time and sky information be kept separate?}
+Let $A$ denote the timing and sky data and $C$ the remaining light-curve data. Applying the chain rule to $D=(A,C)$ gives, with the selection condition understood,
+\begin{equation}
+ \B =
+ \underbrace{\frac{P(A\mid\HL)}{P(A\mid\HU)}}_{\displaystyle\mathcal B^{\rm L}_{\rm U,TS}}
+ \underbrace{\frac{P(C\mid A,\HL)}{P(C\mid A,\HU)}}_{\displaystyle\mathcal B^{\rm L}_{\rm U,LC\mid TS}} .
+ \label{eq:chain}
+\end{equation}
+For an independent timing measurement with negligible uncertainty, we can evaluate the second factor at the measured delay. Otherwise we must average over the delay inferred from $A$ under each hypothesis or use a joint likelihood. In the present analysis we estimated the delay from the photons used to calculate $\BL$. Multiplying Table~\ref{tab:results} by a timing factor evaluated at the best delay would use the alignment twice. A single GBM sky map also cannot serve as two independent localisations.
+
+\subsection{How the simulated population enters}
+Suppose a \texttt{LeR} simulation supplies pairs of detectable images for the appropriate GRB and lens populations. Order the images by arrival time and estimate their joint density in delay and ratio. When the first factor of Eq.~\eqref{eq:chain} already includes the delay distribution, use the conditional prior
+\begin{equation}
+ p(r\mid\dt,\HL,\detc)
+ =\frac{p(\dt,r\mid\HL,\detc)}
+ {\displaystyle\int_0^\infty p(\dt,r'\mid\HL,\detc)\,\dd r'} .
+\end{equation}
+For a kernel density estimate $k(x,y)$ in $x=\ln(\dt/1\,{\rm s})$ and $y=\ln r$, the density per second per unit $r$ is $k(x,y)/(\dt\,r)$. The simulation must describe pairs separated by seconds and the probability of resolving both episodes in one trigger. A catalogue of unrelated triggers does not give the separation distribution of two intrinsic pulses within a single burst.
+
+\pg
+\section{Which steps are needed for the first test?}
+\fig{evidence}{.87}{Left panel. Log evidence under lensing as a function of the soft-band node count. Each curve is shifted to have a maximum of zero. We average over the hard-band node count, delay and ratio. Right panel. The delay distribution after averaging over the node heights, number of nodes and ratio. The reference delays $\dt_0$ are given in Appendix~\ref{sec:windows}.}
+
+The delay is less well determined for GRB 210812A. The central 90 per cent of its delay probability lies between 33.100 and 33.420 s. The best delay alone does not convey this uncertainty.
+
+\subsection{A first calculation}
+Fit the four backgrounds, vary $n$ and compare the two hypotheses. First check that the simulated delay and ratio are recovered. Then repeat the calculation for the six bursts with the intervals in Appendix~\ref{sec:windows}.
+
+The finite sums in Appendix~\ref{sec:prior} give the evidence without a nested sampler. Neither a spectral fit nor a population simulation is needed for this first comparison. A separate hardness-ratio Bayes factor would reuse the same photons.
+
+\subsection{Before interpreting an individual candidate}
+Inspect each detector separately for a change in viewing angle, a gap in the data or a change in the background. If the detector response changes appreciably, use the response at each epoch to predict the recorded counts from the same incident spectrum. A common ratio of source fluxes need not give a common ratio of counts in that case.
+
+The first calculation fixes the four fitted backgrounds. To include their uncertainty, let $d_{\rm off}$ be the data outside the episodes and $\vct\beta$ collect the background coefficients. With a proper prior for these coefficients, the required evidence is
+\begin{equation}
+ \Z_X=\int \Z_X(\vct\beta)\,p(\vct\beta\mid d_{\rm off})\,\dd\vct\beta,
+ \qquad X\in\{{\rm L},{\rm U}\}.
+\end{equation}
+Average each evidence before taking the ratio. Finally, test the analysis on independent bursts and simulated copies spanning a range of brightnesses. Two simulated examples alone cannot tell us how often an unrelated pair would pass the test.
+
+\pg
+\appendix
+\section{Time intervals and detectors}
+\label{sec:windows}
+For a given burst we use the same sodium iodide detectors in both episodes. The labels n0 through n9, na and nb refer to the twelve GBM sodium iodide detectors. The selections below reproduce the input set used for this pilot. They differ from some of the detector combinations in Refs.~\cite{mn1,mn2}.
+
+\begin{table}[!ht]\centering\small
+\caption{The first spline spans $[a,a+W]$. The second begins at $a+\dt_0$ before alignment. Each data interval includes 12 additional fine bins on either side. Times are in seconds relative to the trigger, except for the bin width $\delta t$ in milliseconds.}
+\begin{tabular}{llrrrr}\toprule
+GRB & Detectors & $a$ (s)& $W$ (s)& $\dt_0$ (s)& $\delta t$ (ms)\\\midrule
+081122A & n0, n1, n3 & $-2.70$ &9.216&13.800&48\\
+081126A & n0, n1, n3, n9 &$-4.20$&13.824&30.379&72\\
+090717A & n0, n1, n2, n9, na &$-4.00$&26.880&42.300&140\\
+110517B & n6, n7, n8, nb &$-5.00$&13.824&15.952&72\\
+200716C & n0, n1, n2, n3 &$-0.38$&1.536&1.910&8\\
+210812A & n8, na, nb &$-3.00$&12.288&33.100&64\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]\centering\small
+\caption{Background intervals in seconds. For each episode we fit the soft and hard counts independently over the same two stretches of data. The fits use bins of at most 0.25 s.}
+\begin{tabular}{lll}\toprule
+GRB & Episode 1 & Episode 2\\\midrule
+081122A & $[-23,-4),\ [7.4,9.5)$ & $[9.5,10.4),\ [27,50)$\\
+081126A & $[-24,-5.5),\ [11,17)$ & $[17,24),\ [55,85)$\\
+090717A & $[-27,-6),\ [25,29)$ & $[29,36),\ [72,100)$\\
+110517B & $[-30,-19),\ [27,40)$ & $[-19,-7),\ [40,58)$\\
+200716C & $[-18,-10),\ [12,20)$ & $[-10,-2),\ [20,28)$\\
+210812A & $[-25,-5),\ [11,16)$ & $[16,24),\ [49,78)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+We checked that the data cover the chosen intervals. After each recorded photon a detector requires a short time before it can record another event. We estimate this lost time using $2.6\,\mu{\rm s}$ per regular event and $10.4\,\mu{\rm s}$ per event above the detector's energy range. We count all channels for this correction. The resulting live times are held fixed in Eq.~\eqref{eq:background}. The Poisson model is an approximation in the presence of dead time.
+
+\subsection*{Sensitivity to the choice of interval}
+We chose the intervals after inspecting each pair. These results describe a local search around the two episodes. For GRB 110517B an initial search centred on 16.6 s placed the optimum at the boundary. We moved the centre to 15.952 s. For GRB 090717A the independent model puts about 63 per cent of its offset probability at the boundary bins. Its second episode can move within the chosen window, so this offset cannot be interpreted as a measured physical delay.
+
+At a common resolution of 49 height values and 41 ratios, changing the windows and time bins preserved all six signs. The largest change in $\ln\BL$ was 5.8 for GRB 200716C. The numerical values in Table~\ref{tab:results} apply to the intervals above and should be checked with wider ranges when a fit reaches a boundary.
+
+\pg
+\section{Numerical evaluation of the evidence}
+\label{sec:prior}
+\subsection*{Priors used for the pilot}
+Each independent source curve has equal prior probability for $n\in\{6,8,12,16,24,32,48,96\}$. We use $W=192\,\delta t$. The centre of each coarse bin falls on a fine-bin edge, so a fine bin never straddles a node. For a constant live fraction within each bin, evaluating a linear spline at the bin centre gives its exact bin average.
+
+Write $h_j=h_0 x_j^2$, where $h_0=1$ count per second per detector. The code replaces the continuous height prior in Eq.~\eqref{eq:one} by probability masses at $x_j=0,1,\ldots,72$. The first height and the conditional distribution of the next height are specified by
+\begin{align}
+ p_1(x)&\propto\exp[-x^2/(2\times10^2)],\\
+ T_n(x'\mid x)&\propto
+ \exp\left[-\frac{(x'-x)^2}{2(34/\sqrt n)^2}-\frac{x'^2}{2\times24^2}\right].
+\end{align}
+We normalise $p_1$ once and $T_n$ separately for each $x$ and $n$. These scales set the smoothness and amplitude allowed in the pilot. They are choices of prior, not quantities measured from GBM. Repeating the test with alternative scales is particularly important when the preferred $n$ reaches 96.
+
+For $\HL$ we use 25 equally spaced delays from $\dt_0-12\delta t$ to $\dt_0+12\delta t$ and 81 equally spaced values of $\ln r$ between $\ln 0.1$ and $\ln 2$. For $\HU$ we use the same 25 offsets about zero for $\epsilon$. We halve the endpoint weights in each trapezoidal integral. No simulated lens-population density enters Table~\ref{tab:results}.
+
+\subsection*{Summing over the heights}
+Between two nodes, the likelihood depends only on their two heights. Let $G_j(x,x')$ denote the likelihood for bins between nodes $j$ and $j+1$. The two end segments have likelihoods $G_0(x)$ and $G_n(x)$. Under $\HL$ each $G$ includes both images. Starting with $A_1(x)=p_1(x)G_0(x)$, we compute
+\begin{align}
+ A_{j+1}(x') &=\sum_x A_j(x)\,T_n(x'\mid x)\,G_j(x,x'),\\
+ \Z(n)&=\sum_x A_n(x)G_n(x).
+\end{align}
+This sums all allowed height combinations. The code divides each likelihood by the same background-only likelihood for the corresponding data. The divisors cancel in the Bayes factor. For a six-node test with three allowed heights per node we checked all $3^6$ combinations directly. The log evidences agreed to within $10^{-8}$.
+
+\begin{thebibliography}{3}\small
+\bibitem{mn1} O. Mukherjee and R. J. Nemiroff, \href{https://doi.org/10.1093/mnrasl/slad158}{MNRAS Letters \textbf{527}, L132 (2024)}. GRBs 950830, 090717A and 200716C.
+\bibitem{mn2} O. Mukherjee and R. J. Nemiroff, \href{https://doi.org/10.1093/mnrasl/slad202}{MNRAS Letters \textbf{529}, L83 (2024)}. GRBs 081122A, 081126A, 110517B and 210812A.
+\bibitem{zhao} Zhao et al., \href{https://arxiv.org/abs/2508.21413}{A Re-identification of Six Candidate Gravitationally Lensed Gamma-Ray Bursts}, ApJ \textbf{992}, 78 (2025).
+\end{thebibliography}
+\end{document}
