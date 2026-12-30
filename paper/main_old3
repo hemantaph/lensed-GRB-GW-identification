@@ -1,0 +1,432 @@
+% Working draft updated with distinct-trigger (short_grb_node_analysis) and
+% within-trigger (node_based_bayes_factor) node-based joint and multiband analyses.
+% Compile twice with pdflatex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\setlist[itemize]{leftmargin=*,nosep,topsep=3pt,parsep=0pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\HL}{\mathcal H_{\rm L}}
+\newcommand{\HU}{\mathcal H_{\rm U}}
+\newcommand{\HR}{\mathcal H_{\rm R}}
+\newcommand{\detc}{\mathrm{det}}
+\newcommand{\odds}{\mathcal O_{\rm U}^{\rm L}}
+\newcommand{\oddsST}{\mathcal O_{\rm U,\Omega,t}^{\rm L}}
+\newcommand{\oddsSTLC}{\mathcal O_{\rm U,\Omega,t,LC}^{\rm L}}
+\newcommand{\bfac}{\mathcal B_{\rm U}^{\rm L}}
+\newcommand{\priorodds}{\mathcal P_{\rm U}^{\rm L}}
+\newcommand{\N}{\mathcal N}
+\newcommand{\e}[2]{#1\times10^{#2}}
+\title{From Similarity to Lensing Probability: A Bayesian Search for Lensed Gamma-Ray Bursts}
+\author{Author list to be confirmed}
+\date{}
+\begin{document}
+\maketitle
+\begin{center}\small Working draft, 31 December 2026\end{center}
+\begin{abstract}
+Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images with consistent sky positions and prompt emission but distinct arrival times and magnifications. Because detectable lensed systems are rare, observational similarity alone does not imply a high lensing probability. We perform Bayesian hypothesis testing comparing the lensed ($\HL$) and unlensed ($\HU$, two unrelated bursts) hypotheses by combining population-informed prior odds, sky localization, time delays, and a joint non-parametric fit to light-curve morphology and three-band colour to compute posterior odds ($\odds$) and lensing probabilities ($P_{\rm lens}$). Using \texttt{ler} with an astrophysically motivated short-GRB population, we obtain detectable unlensed and multiply imaged rates of $35.5\ \mathrm{yr^{-1}}$ and $9.06\times10^{-3}\ \mathrm{yr^{-1}}$ (a $1:3921$ ratio). Screening 319 bright Fermi/GBM short GRBs yields 61 distinct-trigger pairs with overlapping 90\% sky regions; none favours lensing under our primary joint model, with the highest-ranked pair (GRB~220730659/220820998) giving $\odds=2.23\times10^{-2}$ ($P_{\rm lens}=2.18\%$). Dedicated follow-up checks on the top five pairs show that although an independent three-band spline model can raise the formal odds above unity, it suffers from asymmetric prior-volume inflation in paired real-donor injections (up to 80--90\% positive-donor rates) and overlooks chromatic amplitude-ratio variations penalized by the joint colour term. Reanalysing six previously proposed within-trigger candidates under our short-GRB reference priors, only GRB~210812A favours lensing over $\HU$ in the primary joint fit, with $\odds=86.6$ ($P_{\rm lens}=98.9\%$; $0/10$ false alarms on the pilot injection grid, though the highest-scoring unrelated donor reaches within $\Delta\ln\mathcal B=0.44$ of the observed value on the full grid); a third hypothesis of intrinsic repetition within a single burst is excluded from our analysis.
+\end{abstract}
+
+\section{Introduction}
+Strong gravitational lensing of transient sources produces multiple images of a single event, providing a direct probe of distant gamma-ray burst (GRB) populations and intervening galaxy-scale lenses \citep{LevanReview2025,More2025}. In the geometric-optics limit, lensed GRB images share a common sky position and intrinsic prompt emission profile up to an arrival-time delay and an achromatic relative magnification. In practice, however, broad gamma-ray localizations, counting noise, and the diversity of prompt light curves create substantial opportunities for chance associations between unrelated bursts.
+
+Previous archival searches have identified candidate pairs through sky, temporal, and spectral consistency \citep{Hurley2019,Ahlgren2020}, while Bayesian pulse comparisons and hardness consistency tests have been applied to putative millilensed GRBs exhibiting multiple emission episodes within a single trigger \citep{Paynter2021,Wang2021,Mukherjee2024a,Mukherjee2024b,Zhao2025}. Yet observational similarity between two light curves is not equivalent to the posterior probability that they are gravitationally lensed images of the same source: a quantitative identification must incorporate the relative astrophysical occurrence rates of detectable lensed systems and unrelated bursts.
+
+Here we adapt the population-informed gravitational-wave (GW) lensing posterior-odds framework \citep{Haris2018,Hannuksela2026} to Fermi/GBM short GRBs, combining sky localization, arrival-time separations, light-curve morphology and colour, and astrophysically motivated prior odds. We evaluate two distinct observational configurations: pairs of separate catalogue triggers, and pairs of emission episodes within a single trigger. Both analyses employ a unified non-parametric Poisson node-spline model that jointly fits the broadband pulse morphology and integrated three-band colour, complemented by independent three-band spline cross-checks and paired real-donor injection tests to guard against prior-volume inflation. Throughout, our reference alternative hypothesis $\HU$ consists of two independent bursts; intrinsic repetition within a single burst ($\HR$) requires a separate population model and is outside the scope of the present calculation.
+
+Applying this framework to 319 bright Fermi/GBM short GRBs yields 61 screened distinct-trigger pairs, none of which achieves posterior odds above unity in our primary joint analysis. Among six previously proposed within-trigger candidates \citep{Zhao2025}, only GRB~210812A retains primary odds above unity against two independent bursts, and even this candidate remains provisional pending independent localization validation and a calibrated recurrence alternative.
+
+From a multi-messenger perspective, the detection of multiple associated GW images consistent with gravitational lensing would provide compelling evidence for a lensed compact-binary merger accompanying a short GRB. Because joint GW--GRB strong-lensing detections are expected to be rare with current sensitivities, developing calibrated, GRB-specific statistical tests is essential. Joint multi-messenger rate forecasts and calibrated intrinsic-recurrence models are left for future work.
+
+\section{Results}
+\subsection{Population-informed expectations for detectable lensed short GRBs}\label{sec:statistics}
+To quantify how frequently two images of a strongly lensed short GRB are detectable relative to unrelated bursts, we adopt a quasi-universal structured jet (QUSJ) with a power-law progenitor delay-time distribution, using the marginal median parameters from Table~2 of Pracchia and Salafia \citep{Pracchia2026} together with their bright-sample Fermi/GBM selection thresholds. We simulate both unlensed and strongly lensed populations with \texttt{ler} \citep{Phurailatpam2024}, which evaluates numerical multiple-imaging cross-sections for elliptical power-law lenses with external shear (EPL+shear), maintains consistent optical-depth and cross-section-weighted lens sampling, directly samples rare lensed systems, and solves the lens equation for image magnifications and arrival-time delays.
+
+\paragraph{Rates and consistency check.}
+The simulation yields 506 detectable unlensed sources from $21\times10^6$ draws and 503 detectable strongly lensed systems ($\geq2$ detected images) from $85\times10^6$ lensed draws. Adopting the local rate normalization $\log_{10}(R_0/[\mathrm{Gpc^{-3}\,yr^{-1}}])=2.57^{+0.67}_{-0.63}$ \citep{Pracchia2026}, we obtain
+\begin{align}
+ R_0 &=371.5^{+1366.3}_{-284.4}\ \mathrm{Gpc^{-3}\,yr^{-1}},\\
+ R_{\rm U}&=35.5^{+130.6}_{-27.2}\ \mathrm{yr^{-1}},\\
+ R_{\rm L,\geq2}&=(9.06^{+33.31}_{-6.94})\times10^{-3}\ \mathrm{yr^{-1}},\\
+ R_{\rm L,2}&=(7.56^{+27.82}_{-5.79})\times10^{-3}\ \mathrm{yr^{-1}}.\label{eq:rates}
+\end{align}
+The quoted 90\% intervals propagate only the uncertainty in $R_0$, holding the population shape parameters and detected image-multiplicity fractions fixed; this normalization uncertainty greatly exceeds the $\sim4.5\%$ Monte Carlo counting uncertainty. The resulting ratio of detectable lensed systems ($\geq2$ images) to detectable unlensed short GRBs is $1:3921$. Exactly two images are detected in $420/503=83.50\%$ of detectable lensed systems, and we use $R_{\rm L,2}$ in the two-image posterior odds.
+
+As a consistency check, the bright-sample benchmark of 210 bursts in 10~yr ($21\,\mathrm{yr^{-1}}$)~\citep{Pracchia2026} lies well within our normalization-only interval for $R_{\rm U}$. An independent forward integration of the same population model gives $37.06\pm0.27\,\mathrm{yr^{-1}}$ (Monte Carlo standard error, integrated to $z_s\leq10$ rather than $7$), confirming implementation consistency rather than providing an independent validation of the underlying population fit.
+
+\paragraph{Time delays and relative magnifications.}
+Ordering the two detected images chronologically, we define the arrival-time delay $\Delta t=t_j-t_i>0$ and chronological relative magnification $r=|\mu_j/\mu_i|$ (not restricted to $r\geq1$). Across the 420 simulated systems with exactly two detected images, the sample Pearson correlation in $(\ln\Delta t,\ln r)$ is $-0.1672$. The one-sided empirical 90th-percentile screening bounds are $\Delta t\leq61.6648\,\mathrm{d}$ and $r\leq1.78536$. Their joint acceptance is $339/420=80.71\%$; these marginal bounds serve as a computational catalogue screen rather than a joint 90\% credible region. Both the timing marginal $f_{\rm L}(\Delta t)$ and the conditional relative-magnification prior $P(r\mid\Delta t,\HL,\detc)$ are evaluated from the same bivariate kernel density estimate (KDE), with the light-curve fit restricting $r$ to the integration domain specified in Sec.~\ref{sec:template}.
+
+\IfFileExists{fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf}{
+\begin{figure}[htbp]\centering
+\includegraphics[width=.75\linewidth]{fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf}
+\caption{Joint distributions and marginal CDFs for simulated lensed and independent GRB pairs. The independent-pair squared luminosity-distance ratio is an illustrative amplitude proxy, not a model for the observed fluence ratio. The catalogue screen uses the measured peak-flux ratio and delay; the joint KDE contours are not screening boundaries.}
+\label{fig:delay}
+\end{figure}}{}
+
+\paragraph{Other population properties.}
+The median source redshift is $z_s=2.13$ intrinsically and $2.70$ after optical-depth weighting, with a median lens redshift $z_l=0.83$ prior to detection selection. Detection selection shifts the median source redshift to $0.64$ for unlensed short GRBs and $1.67$ for detectable lensed systems ($\geq2$ images). The corresponding median viewing angles are $2.46^\circ$ (unlensed) and $2.21^\circ$ (lensed); among detections at $z_s\geq1$, the 90th-percentile viewing angles are $3.33^\circ$ and $4.00^\circ$, respectively.
+
+\clearpage
+\subsection{Catalogue search for distinct triggers}\label{sec:isolatedresults}
+Of 4,438 entries in the 10 December 2026 Fermi/GBM catalogue, 319 pass our duration, peak-flux, and spectral-peak cuts~\citep{GBMCatalogue,Pracchia2026}. Following population-informed pair screening \citep{Wierda2021,MoreMore2022}, 1,027 of the 50,721 chronological pairs pass the time-delay cut and 778 also pass the peak-photon-flux-ratio cut. We lack a usable sky map for at least one burst in 52 pairs. Among the remaining pairs, 665 have disjoint 90\% sky regions and 61 overlap.
+
+None of the 61 screened pairs favours lensing under our primary joint morphology-and-colour model. The time-delay factor is below unity for 59 pairs, whereas the sky factor favours lensing for 46. Including the light curves increases the odds for eight pairs and reduces them for the other 53 (Fig.~\ref{fig:odds}).
+
+GRB~220730659 and GRB~220820998 yield the highest full posterior odds (Table~\ref{tab:isolated}), with GRB~140511095 and GRB~140619490 a close second. Figure~\ref{fig:distinctfit} shows the best-fitting shared profile for the leading pair. Its 21.339-day separation gives $\mathcal B_{\Delta t}=0.270$, while sky overlap and light-curve similarity favour lensing by factors of $15.0$ and $187$ ($\ln\mathcal B_{\rm morph}=+6.17$, $\ln\mathcal B_{\rm col}=-0.94$), respectively. Combined with the delay-window prior odds of $2.94\times10^{-5}$, the resulting posterior odds are $0.0223$, or about $1:45$.
+
+\begin{table}[htbp]\centering
+\caption{Five distinct-trigger pairs ranked by full posterior odds under the primary joint morphology-and-colour model (refined grids; Appendix~\ref{app:distinct}).}
+\label{tab:isolated}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Event & $\Delta t$ (d) & $\mathcal B^{\rm L}_{\rm U,\Delta t}$ & $\mathcal B^{\rm L}_{\rm U,\Omega}$ & $\mathcal B^{\rm L}_{\rm U,LC}$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_{\rm unlensed}$ (\%)\\\midrule
+220730659 / 220820998 & 21.339 & 0.2697 & 15.02 & 187.1 & 0.02228 & 2.18 & 97.82\\
+140511095 / 140619490 & 39.395 & 0.1342 & 5.762 & 917.9 & 0.02086 & 2.044 & 97.96\\
+090819607 / 090924625 & 36.018 & 0.1489 & 50.65 & 11.78 & $\e{2.609}{-3}$ & 0.2603 & 99.74\\
+081216531 / 090206620 & 52.089 & 0.09679 & 25.00 & 11.32 & $\e{8.048}{-4}$ & 0.08042 & 99.92\\
+081105614 / 081204517 & 28.903 & 0.1916 & 4.325 & 16.18 & $\e{3.939}{-4}$ & 0.03938 & 99.96\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+We subjected the five leading distinct-trigger pairs to three additional cross-checks (detailed in Table~\ref{tab:top5_diag}, Appendix~\ref{app:distinct}): an independent three-band spline fit sharing $(\Delta t, r)$, a per-band amplitude-ratio and prior-free maximum-likelihood shape check, and paired injections against 10 real short-GRB donors spanning the $T_{90}$ deciles of the catalogue. Under the three-band spline model, three pairs rise above unity---GRB~140511095/140619490 ($\odds=8.14\times10^3$), GRB~220730659/220820998 ($\odds=61.3$), and GRB~081216531/090206620 ($\odds=2.45$). However, these elevated multiband odds do not overturn our primary null result. The leading two pairs exhibit strong chromatic amplitude-ratio variations across the three bands---$r_b=(0.544, 0.280, 0.185)$ ($\Delta\ln r=1.08$) for GRB~220730659/220820998 and $r_b=(0.345, 0.769, 0.683)$ ($\Delta\ln r=0.80$) for GRB~140511095/140619490---whereas rank~4 shows shape tension in the prior-free maximum-likelihood test ($p=0.045$). Moreover, in paired real-donor injections, the three-band model assigns positive log Bayes factors to 80\% (8/10) and 90\% (9/10) of unrelated short-GRB donors for the top two pairs, with 1/10 and 2/10 unrelated donors matching or exceeding the observed scores, reflecting the asymmetric prior-volume penalty of multiplying three independent band splines.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=.88\linewidth]{fig/joint_olu_distribution.pdf}
+\caption{Distribution of $\log_{10}\,\odds$ for all 61 screened distinct-trigger pairs across the full range (left) and zoomed into the high-odds region (right), comparing sky--time odds (solid) with full sky--time--light-curve odds (dashed). Dotted vertical lines mark equal odds ($\odds=1$).}
+\label{fig:odds}
+\par\medskip
+\includegraphics[width=.95\linewidth]{fig/grb220730659_fit.pdf}
+\caption{GBM net rates in 4~ms bins (10--300~keV) for the highest-ranked distinct-trigger pair. The shared 96-node profile is scaled by $r=0.333$ and shifted by $-12$~ms relative to the second window centre.}
+\label{fig:distinctfit}
+\end{figure}
+
+\clearpage
+\subsection{Multiple emission episodes within a single trigger}\label{sec:multiresults}
+We reanalyse the six Fermi/GBM multi-episode candidates examined by Zhao et al.~\citep{Zhao2025}. Sky position and time delay alone favour lensing over two unrelated bursts for all six pairs of episodes. Once we include the light curves in our primary joint morphology-and-colour model, only \textbf{GRB~210812A} retains odds above unity (Table~\ref{tab:multi}). Its second episode is consistent with a delayed, fainter copy of the first (Fig.~\ref{fig:episodefit}), with fitted delay $\Delta t=33.292$~s, count-rate ratio $r=0.265$, and positive support from both morphology ($\ln\mathcal B_{\rm morph}=+6.34$) and colour ($\ln\mathcal B_{\rm col}=+1.41$). By contrast, all five disfavoured bursts have positive integrated colour factors ($\ln\mathcal B_{\rm col}=+0.54$ to $+3.17$) but are overwhelmingly rejected by their summed pulse morphology ($\ln\mathcal B_{\rm morph}=-14.42$ to $-195.22$; Table~\ref{tab:multi_diag}).
+
+\begin{table}[htbp]\centering
+\caption{Primary joint fits to the six within-trigger pairs. The delay is in seconds. We evaluate the time factor at the fitted delay and the light-curve factor with uniform priors on delay and log ratio. The full odds use the joint population integral in Eq.~\eqref{eq:multiOLU} instead of the product of the three displayed factors.}
+\label{tab:multi}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Event & $\Delta t$ (s) & $\mathcal B^{\rm L}_{\rm U,\Delta t}$ & $\mathcal B^{\rm L}_{\rm U,\Omega}$ & $\mathcal B^{\rm L}_{\rm U,LC}$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_{\rm unlensed}$ (\%)\\\midrule
+GRB~210812A & 33.292 & $\e{1.366}{4}$ & 80.11 & $\e{2.336}{3}$ & 86.55 & 98.86 & 1.142\\
+GRB~081126A & 30.451 & $\e{1.460}{4}$ & 128.0 & $\e{9.045}{-6}$ & $\e{7.342}{-5}$ & $\e{7.342}{-3}$ & 99.99\\
+GRB~081122A & 13.752 & $\e{2.613}{4}$ & 136.0 & $\e{5.532}{-21}$ & $\e{7.652}{-21}$ & $\e{7.652}{-19}$ & $\simeq100$\\
+GRB~200716C & 1.910 & $\e{1.010}{5}$ & 31.17 & $\e{8.982}{-38}$ & $\e{1.236}{-36}$ & $\e{1.236}{-34}$ & $\simeq100$\\
+GRB~110517B & 16.528 & $\e{2.288}{4}$ & 129.1 & $\e{1.315}{-61}$ & $\e{2.520}{-60}$ & $\e{2.520}{-58}$ & $\simeq100$\\
+GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-85}$ & $\e{9.998}{-83}$ & $\simeq100$\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.91\linewidth]{fig/grb210812a_fit.pdf}
+\caption{GRB~210812A in the 12--294~keV band. The steps show the background-subtracted rates in 64~ms bins. We shift episode~2 back by 33.292~s and retain its measured amplitude. The curves show the same 12-node fit scaled by $r=0.265$ in the lower panel. The vertical scales differ.}
+\label{fig:episodefit}
+\end{figure}
+
+As a cross-check, we also applied the independent three-band spline model and paired 10-donor injection tests to all six bursts (Appendix~\ref{app:episodes}, Table~\ref{tab:multi_diag}). In the three-band fit, GRB~210812A increases to $\odds=6.57\times10^9$ and GRB~081126A reverses sign from strongly disfavoured ($\odds=7.34\times10^{-5}$) to favouring lensing ($\odds=557$, $P_{\rm lens}=99.82\%$), while the remaining four bursts stay overwhelmingly disfavoured ($\odds\leq 1.53\times10^{-15}$). Because GRB~081126A's multiband sign depends sensitively on both band-splitting choice and background averaging (Appendix~\ref{app:episodes}), we adopt the joint morphology-and-colour fit for candidate selection. In paired donor injections, both methods rank an injected lensed copy above its paired unrelated donor in all 10/10 trials for every burst, and GRB~210812A records $0/10$ false alarms on the pilot grid; however, on the full grid its highest-scoring unrelated donor (GRB~081122A episode~2) reaches $\ln\mathcal B_{\rm LC}=7.29$, only $0.44$ below the observed value. GRB~210812A is thus the only candidate in either search with primary odds above unity, yet its interpretation remains subject to both low-SNR shape degeneracy and unmodelled intrinsic recurrence.
+
+\section{Discussion}
+\paragraph{Main findings and contribution.}
+Across the 61 screened distinct-trigger short-GRB pairs, no pair favours lensing once sky localization, arrival-time delay, light-curve morphology and colour, and astrophysical prior odds are combined. Even when two short bursts exhibit closely matching pulse shapes, the small astrophysical prior odds ($\sim 2.9\times10^{-5}$ in the delay window) remain decisive. This conclusion applies strictly to the screened subset; the 52 pairs lacking a usable sky map for at least one burst are excluded rather than assigned zero lensing evidence.
+
+\paragraph{Why the distinct-trigger odds remain low.}
+The prior odds require a combined Bayes factor above $3.40\times10^4$ to favour lensing. Even the leading pair reaches only $7.58\times10^2$. The delays span 2.90 to 59.70 days, with a median time factor of 0.172. Sky overlap often offsets part of this penalty, but the time and sky factors alone give odds of at most $1.15\times10^{-3}$. Relaxing the population priors does not alter this conclusion: for GRB~140511095/140619490, setting a flat time-delay prior ($\mathcal B_{\Delta t}=1$) raises the odds only from $0.0209$ to $0.155$ ($P_{\rm lens}=13.5\%$), while adopting a flat log-ratio prior over $0.05\leq r\leq5$ reduces the morphology factor by $0.50\times$.
+
+\paragraph{Joint morphology--colour integral versus independent multi-band splines.}
+Both our distinct-trigger follow-ups (Table~\ref{tab:top5_diag}) and our within-trigger comparison (Table~\ref{tab:multi_diag}) reveal a systematic difference between the primary joint fit and the independent three-band spline model. Splitting the counts into three separate splines increases the formal Bayes factor substantially---flipping three distinct-trigger pairs and GRB~081126A above $\odds=1$, and boosting GRB~210812A by nearly eight orders of magnitude. Each additional band introduces one profile prior under $\HL$ versus two independent profile priors under $\HU$; when the likelihood concentrates in a small fraction of each band's prior volume, this asymmetric Bayesian Occam factor can inflate $\mathcal B_{\rm U,LC}^{\rm L}$ even when the shared fit has a lower maximum likelihood or appreciable chromatic ratio mismatch. Our band-splitting experiment on GRB~081126A (shifting $\ln\mathcal B_{\rm LC}$ from $-5.46$ in two bands to $+0.71$--$+4.48$ in three bands, with background averaging alone changing the sign from $-1.27$ to $+4.48$) and our paired real-donor injections (producing 80--90\% positive-donor rates for the top two distinct-trigger pairs and 60--70\% for GRB~210812A under the multiband model) directly demonstrate this effect. The single joint integral avoids compounding independent profile prior volumes while retaining all photons for morphology and testing achromaticity directly through the integrated three-band colour likelihood.
+
+\paragraph{Limits of the light-curve comparison.}
+The non-parametric spline model accommodates multi-peaked profiles without fixing a pulse count, but its marginalized evidence still depends on the prior over node heights and smoothness. For distinct triggers, the spacecraft orientations and detector responses can differ between the two epochs. We approximate the count-rate ratio by the gravitational magnification ratio and evaluate band count fractions directly without folding an incident source spectrum through each detector's response matrix; response differences can therefore affect both the fitted amplitude ratio and the colour factor. In addition, the integrated colour likelihood discards intra-pulse spectral evolution, and averaging the background-uncertainty correction and colour factor separately neglects their covariance.
+
+\paragraph{Interpretation of GRB~210812A.}
+GRB~210812A is the sole candidate with primary odds above unity ($\odds=86.6$), and its two episodes display consistent morphology and colour. However, three caveats prevent a definitive lensing claim. First, our reference odds compare lensing against two independent short GRBs ($\HU$); two emission episodes from the same central engine ($\HR$) would naturally share a sky position, and our rate model describes independently triggered short bursts rather than episode selection within a single trigger. Evaluating $\HL$ against $\HR$ requires a calibrated joint distribution of intrinsic waiting times, pulse-shape correlations, and amplitude ratios. Second, because episode~2 is relatively faint ($\sim1{,}711$ net counts), morphology discrimination is inherently noise-limited: on the full integration grid, the unrelated donor GRB~081122A episode~2 achieves $\ln\mathcal B_{\rm LC}=7.29$, only $0.44$ below the observed score, and dedicated null tests with stretched or rescaled pulses confirm that genuinely different shapes can occasionally reach comparable multiband scores (Appendix~\ref{app:episodes}). Third, episode~2's localization has a high normalized DoL $\chi^2$ of $325.5$ and triggers a numerical warning, requiring independent response-folded validation.
+
+\paragraph{Further uncertainties and broader significance.}
+Additional systematic uncertainties arise from holding the source and lens population hyperparameters fixed, the local rate normalization $R_0$, the finite simulated lens sample, the KDE bandwidth, approximate sky exposure, peak-flux screening, and trigger selection. A systematic sensitivity study comparing alternative short-GRB population inferences (such as Salafia et al.~2023 versus Pracchia and Salafia~\citep{Pracchia2026}), including redshift evolution, jet structure, and rate normalization, is deferred to future work. Incorporating extra electromagnetic observables such as fluence or redshift requires a joint or properly conditioned likelihood rather than multiplying an independent fluence Bayes factor onto light-curve evidence that already encodes amplitude information. Extending the framework to higher detected image multiplicities and a calibrated intrinsic-recurrence hypothesis represents the primary next step. More broadly, this study demonstrates how population-informed prior odds, joint morphology--colour inference, and paired donor adequacy checks can move archival GRB lensing searches from qualitative similarity assessments toward calibrated posterior probabilities.
+
+\section{Methods}
+\subsection{Source population and detector selection}
+We adopt a flat $\Lambda$CDM cosmology with $H_0=70\,\mathrm{km\,s^{-1}\,Mpc^{-1}}$, $\Omega_m=0.3$, and source redshifts $10^{-4}\leq z_s\leq7$. The comoving short-GRB formation rate convolves the Madau--Fragos star-formation rate with a power-law progenitor delay-time distribution $P(t_d)\propto t_d^{-3.33}$ for $t_d\geq40\,\mathrm{Myr}$:
+\begin{align}
+ I(z)&=\int_{40\,\mathrm{Myr}}^{t(z)}\mathrm{SFR}[t(z)-t_d]P(t_d)\,\mathrm dt_d,\\
+ \mathcal R_{\rm GRB}(z)&=R_0 I(z)/I(0),\\
+ \frac{\mathrm dR_{\rm GRB}}{\mathrm dz}&=\frac{\mathcal R_{\rm GRB}(z)}{1+z}\frac{\mathrm dV_c}{\mathrm dz}.
+\end{align}
+For the QUSJ population, the isotropic-equivalent luminosity and rest-frame spectral peak vary with viewing angle $\theta_v$ as $L=L_c g(\theta_v;\alpha_L,\beta_L)$ and $E_p=E_{p,c}g(\theta_v;\alpha_{E_p},\beta_{E_p})$, with isotropic bipolar orientations $P(\theta_v)=\sin\theta_v$ over $0\leq\theta_v\leq\pi/2$ and angular structure
+\begin{equation}
+ g(\theta;a,b)=\left[1+(\theta/\theta_c)^4\right]^{-a/4}
+ \left[1+(\theta/\theta_w)^4\right]^{(a-b)/4}.
+\end{equation}
+We adopt the Table~2 marginal medians of Pracchia and Salafia \citep{Pracchia2026}: $\theta_c=2.87^\circ$, $\theta_w=61.39^\circ$, $(\alpha_L,\beta_L)=(4.93,1.95)$, $(\alpha_{E_p},\beta_{E_p})=(1.37,0.74)$, $L_c^\star=10^{51.74}\,\mathrm{erg\,s^{-1}}$, $E_{p,c}^\star=10^{3.50}\,\mathrm{keV}$, $A=2.78$, $y=0.06$, natural-log scatter $\sigma_c=10^{-0.06}$, and COMP spectral index $-0.4$. Core luminosities $L_c$ and conditional spectral peaks $E_{p,c}$ are drawn jointly. All images of a lensed burst share identical intrinsic parameters, with image photon flux $F_i=|\mu_i|F_0$ and observer-frame spectral peak $E_{p,\rm obs}=E_p/(1+z)$.
+
+The adopted effective Fermi/GBM detection probability is
+\begin{equation}
+ P_{\rm det}^{\rm GRB}=0.59\,\mathbb I(F_{50-300}>3.5\,\mathrm{ph\,cm^{-2}\,s^{-1}})
+ \mathbb I(50<E_{p,\rm obs}/\mathrm{keV}<10^4).
+\end{equation}
+The prefactor accounts for effective sky coverage and duty cycle, with independent coverage draws assigned to separate images. For the distinct-trigger catalogue search we apply the corresponding flux and spectral-peak cuts together with $T_{90}<2\,\mathrm{s}$; short-delay sky-coverage correlations and within-trigger episode grouping are not modelled.
+
+\subsection{Strong-lensing optical depth and detectable rates}
+For an angular source-plane multiple-imaging cross-section $\sigma_\Omega(\lambda_l,z_l,z_s)$ and comoving galaxy lens density $n_c(\lambda_l,z_l)$ per lens-parameter volume, the strong-lensing optical depth is
+\begin{equation}
+ \tau(z_s)=\int_0^{z_s}\mathrm dz_l\,\frac{\mathrm dV_c}{\mathrm dz_l\mathrm d\Omega}
+ \int\mathrm d\lambda_l\,n_c(\lambda_l,z_l)\sigma_\Omega(\lambda_l,z_l,z_s).
+\end{equation}
+In the small-optical-depth limit, the source-redshift distribution of strongly lensed systems satisfies $P(z_s\mid\mathrm{SL})\propto P(z_s)\tau(z_s)$. The detectable unlensed and multiply imaged rates are
+\begin{align}
+ R_{\rm U}&=\int\mathrm dz_s\,\frac{\mathrm dR_{\rm GRB}}{\mathrm dz_s}(1-\tau)\langle P_{\rm det}\rangle,\\
+ R_{\rm L,\geq2}&=\int\mathrm dz_s\,\frac{\mathrm dR_{\rm GRB}}{\mathrm dz_s}\tau\langle P(m\geq2\mid z_s,\mathrm{SL},\lambda)\rangle,
+\end{align}
+where $m$ is the detected image multiplicity and angle brackets denote averages over source, lens, and detector-selection variables computed with the numerical cross-section and image solver in \texttt{ler}. The galaxy-scale lens model combines an evolving velocity-dispersion distribution ($100$--$400\,\mathrm{km\,s^{-1}}$), Rayleigh axis ratio ($0.2$--$1$), uniform orientation, truncated normal density slope ($1.99\pm0.149$), and Gaussian external shear components ($0\pm0.05$). Although the lens model produces two to four physical images, our posterior odds restrict to systems with exactly two detected images.
+
+\subsection{Bayesian posterior odds and candidate construction}\label{sec:odds}
+Let $\HL$ denote the hypothesis that two detected signals are lensed images of one GRB and $\HU$ the hypothesis that they arise from two independent GRBs. Given data $d$ and detection condition $\detc$, the posterior odds are \citep{Haris2018,Hannuksela2026}
+\begin{align}
+ \odds&=\frac{P(\HL\mid d,\detc)}{P(\HU\mid d,\detc)}
+ =\underbrace{\frac{P(d\mid\HL,\detc)}{P(d\mid\HU,\detc)}}_{\bfac}
+ \underbrace{\frac{P(\HL\mid\detc)}{P(\HU\mid\detc)}}_{\priorodds},\label{eq:odds}\\
+ \priorodds&=\frac{\Lambda_{\rm L,2}}{\Lambda_{\rm U,2}}.\label{eq:prior}
+\end{align}
+When these two hypotheses are treated as exhaustive, the corresponding posterior probabilities are
+\begin{equation}
+ P_{\rm lens}=\frac{\odds}{1+\odds},\qquad P_{\rm U}=\frac{1}{1+\odds}.\label{eq:prob}
+\end{equation}
+Here $\Lambda_{H,2}$ is the expected number of chronological pairs within a common survey duration $T$ and delay window $[a,b]$ ($a=0<b<T$), and $f_{\rm L}(t)=P(t\mid\HL,\detc)$ is the pre-survey-edge arrival-time delay density. Assuming stationary independent Poisson unlensed triggers and stationary lensed-source arrivals,
+\begin{align}
+ I_{\rm U}&=T(b-a)-(b^2-a^2)/2, & I_{\rm L}&=\int_a^b(T-t)f_{\rm L}(t)\,\mathrm dt,\\
+ \Lambda_{\rm U,2}&=R_{\rm U}^2 I_{\rm U}, & \Lambda_{\rm L,2}&=R_{\rm L,2}I_{\rm L},\\
+ \mathcal B_{\Delta t}&=\frac{(T-\Delta t)f_{\rm L}(\Delta t)/I_{\rm L}}{(T-\Delta t)/I_{\rm U}}
+ =f_{\rm L}(\Delta t)\frac{I_{\rm U}}{I_{\rm L}}.
+\end{align}
+Chronological ordering removes any factor of two; for a nominal ten-year survey and our 90th-percentile delay window ($b=61.6648\,\mathrm{d}$), the delay-window prior odds are $\priorodds=2.939\times10^{-5}$. Survey-edge factors cancel identically in the product $\priorodds\mathcal B_{\Delta t}$, so under approximate sky--time factorization the sky--time posterior odds reduce to
+\begin{equation}
+ \boxed{\oddsST=\mathcal B_\Omega\frac{R_{\rm L,2}}{R_{\rm U}^2}f_{\rm L}(\Delta t).}\label{eq:skytime}
+\end{equation}
+When $f_{\rm L}(\Delta t)$ is expressed per day, the rate prefactor is $R_{\rm L,2}/R_{\rm U}^2=2.1901\times10^{-3}\,\mathrm{d}$. For fixed population shapes, $\oddsST\propto R_0^{-1}$; all reported odds evaluate Eq.~\eqref{eq:skytime} at the fiducial rates rather than marginalizing over the uncertainty in $R_0$.
+
+\subsection{Sky localization and time-delay evidence}
+For independent localization posteriors with a common isotropic sky prior $P_0(\Omega)=1/(4\pi)$ and negligible image separation relative to GBM localization uncertainties, the sky Bayes factor is
+\begin{equation}
+ \mathcal B_\Omega=\int\frac{P(\Omega\mid d_{\Omega,i},\detc)P(\Omega\mid d_{\Omega,j},\detc)}{P_0(\Omega)}\,\mathrm d\Omega
+ =N_{\rm pix}\sum_k p_{ik}p_{jk},
+\end{equation}
+where $p_{ik}$ and $p_{jk}$ are normalized equal-area pixel probabilities (with mixed-resolution maps integrated onto a common footprint). We draw on retrospective GBM maps (\url{https://zenodo.org/records/6727152}) incorporating systematic uncertainties and Earth-occultation masks, supplemented by HEASARC products. We screen distinct-trigger pairs by requiring intersection of their 90\% highest-posterior-density (HPD) sky regions and apply overlapping-mode selection for seven multi-lobed pairs as described in Appendix~\ref{app:distinct}. The isotropic sky prior approximates GBM's time-averaged exposure.
+
+Using the 420 simulated exactly-two-image systems, we construct a bivariate Gaussian KDE in $x=\ln(\Delta t/\mathrm{day})$ and $y=\ln r$ with bandwidth $2n^{-1/6}$ (twice Scott's factor) and evaluate the timing marginal with the same bandwidth. Transforming to physical coordinates gives
+\begin{align}
+ P(\Delta t,r\mid\HL,\detc)&=\frac{P(x,y\mid\HL,\detc)}{\Delta t\,r},\\
+ f_{\rm L}(\Delta t)&=\frac{1}{\Delta t}\int P(x,y\mid\HL,\detc)\,\mathrm dy,\\
+ P(r\mid\Delta t,\HL,\detc)&=\frac{P(x,y\mid\HL,\detc)}{r\int P(x,y'\mid\HL,\detc)\,\mathrm dy'}.
+ \label{eq:conditionalr}
+\end{align}
+At fixed $x$, the conditional distribution in $y$ is a normalized Gaussian mixture whose component centered at $(x_j,y_j)$ with common covariance $K$ has mean $y_j+K_{yx}K_{xx}^{-1}(x-x_j)$, variance $K_{yy}-K_{yx}^2/K_{xx}$, and weight proportional to its marginal Gaussian density in $x$. The timing marginal enters once in Eq.~\eqref{eq:skytime}, while Eq.~\eqref{eq:conditionalr} preserves the delay--magnification correlation in the light-curve fit.
+
+\subsection{Distinct-trigger light curves}\label{sec:template}
+We fit the summed 10--300~keV counts and the integrated three-band colour jointly using Eq.~\eqref{eq:jointLC}. The trigger separation $\Delta t$ fixes the conditional prior on the relative magnification (Eq.~\eqref{eq:conditionalr}), which we normalize over $0.05\leq r\leq5$, while marginalizing over a small residual shift between the two peaks ($\pm12$ bins) to accommodate trigger-alignment uncertainty without re-entering the population delay density. The combined posterior odds are
+\begin{equation}
+ \boxed{\oddsSTLC=\priorodds\,\mathcal B_{\Delta t}\,\mathcal B_\Omega\,\mathcal B_{\rm LC}(\Delta t)
+ =\oddsST\mathcal B_{\rm LC}(\Delta t).}\label{eq:skytimeLC}
+\end{equation}
+The timing density enters exactly once. Fit settings, multi-lobe sky renormalization, and top-five follow-up checks are documented in Appendix~\ref{app:distinct}.
+
+\subsection{Within-trigger light curves}\label{sec:node}
+For multiple episodes within a single trigger, we model the GBM counts with an exact Poisson likelihood and a non-negative linear node spline averaged over node counts $n\in\{6,8,12,16,24,32,48,96\}$. Under $\HL$, the second episode repeats the first after delay $\Delta t$ and relative magnification $r$; under $\HU$, the two profiles are independent. Our primary model fits the summed counts for pulse morphology and conditions the distribution of integrated counts across three energy bands on the morphology posterior, yielding a factored light-curve Bayes factor:
+\begin{equation}
+ \mathcal B^{\rm L}_{\rm U,LC}
+ =\mathcal B^{\rm L}_{\rm U,morph}\,\mathcal B^{\rm L}_{\rm U,colour}.
+ \label{eq:jointLC}
+\end{equation}
+As a cross-check across all six candidates, we also fit independent splines in each of the three energy bands while enforcing a shared $(\Delta t, r)$ under $\HL$. In both models, we integrate the light-curve likelihood directly against the simulated population delay--ratio density and include the episode sky-overlap factor once (Appendix~\ref{app:episodes}).
+
+\subsection{Candidate selection and interpretation of the odds}
+Distinct-trigger screening uses chronological UTC trigger separations and COMP-model 50--300~keV peak photon fluxes (\path{pflx_comp_phtfluxb}), whose ratio approximates $|\mu_2/\mu_1|$ for matched bands and peak intervals; this cut is purely a computational screen. Sky overlap is already encoded in $\mathcal B_\Omega$, and the predicted independent-burst rate---not the screened-pair rate---enters Eq.~\eqref{eq:skytime}.
+
+Formally, for selection $S$ with acceptance probability $s_H(d)$, the selected likelihood is $P(d\mid H,\detc,S)=s_H(d)P(d\mid H,\detc)/P(S\mid H,\detc)$. Consistent normalization of candidate counts and densities causes deterministic cuts on included data to cancel, whereas full peak-flux selection conditioning would require either explicit peak-flux likelihoods or conditional pass probabilities. Our framework therefore yields reduced-data posterior odds with approximate detection-conditioned light-curve priors.
+
+Finally, the hypothesis $\HR$ of intrinsically recurrent emission episodes from a single unlensed progenitor requires its own astrophysical prior odds and likelihood---capturing quiescent waiting times, pulse-shape correlations, and within-trigger selection---which are not estimated here. Consequently, Eq.~\eqref{eq:multiOLU} and the probabilities in Table~\ref{tab:multi} are strictly conditional on $\{\HL,\HU\}$ and exclude $\HR$.
+
+\section*{Data and code availability}
+\begingroup\sloppy
+The analysis code and saved results are available at \url{https://github.com/hemantaph/lensed-GRB-GW-identification}. The distinct-trigger search, top-five follow-up notebooks, paired donor checks, and verification scripts reside in \path{short_grb_node_analysis/} (including \path{short_grb_lib.py}, \path{all_candidates_joint_fit.ipynb}, \path{top1}--\path{top5} notebooks, \path{comparison_summary.ipynb}, and \path{audit_odds.py}, which produces \path{joint_odds_verified.csv}). The within-trigger candidate notebooks, fitting routines, population weighting, multiband comparisons, null tests, and technical notes (\path{joint_integral_fitting.pdf}, \path{multi_band_fitting.pdf}) reside in \path{node_based_bayes_factor/} and \path{node_based_bayes_factor/six_candidates/}. Figures~\ref{fig:odds}, \ref{fig:distinctfit}, and~\ref{fig:episodefit} are generated by \path{paper/fig/plot_olu_distribution.py}, \path{paper/fig/plot_grb220730659_fit.py}, and \path{paper/fig/plot_grb210812a.py}.
+\endgroup
+
+\appendix
+\section{Within-trigger analysis, multiband comparison, and injection tests}\label{app:episodes}
+\subsection{Pulse profiles, energy bands, and exact node-grid summation}
+We group time-tagged events using each detector's CTIME energy boundaries closest to the three photon-count bands in Fig.~7 of Zhao et al.~\citep{Zhao2025} (Set~E: CTIME channels $(2,3)$, $(4)$, and $(5)$, spanning approximately 12--50, 50--102, and 102--294~keV). We use the same NaI detectors for both episodes and assume a stable detector response across the delay. Table~\ref{tab:multi_setup} lists the observational setup and DoL episode localizations for all six bursts.
+
+\begin{table}[htbp]\centering
+\caption{Observational setup and DoL episode localizations for the six within-trigger candidates. Start times and nominal delays are relative to the GBM trigger. For GRB~210812A, mode selection retains 72.36\% of episode~2's probability mass, raising $\mathcal B_\Omega$ from $57.97$ to $80.11$; all other maps are unimodal.}
+\label{tab:multi_setup}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}\toprule
+Event & NaI detectors & Start (s) & $\Delta t_{\rm bin}$ (ms) & Nominal $\Delta t$ (s) & DoL $\chi^2_\nu$ (ep1 / ep2) & $\mathcal B_{\Omega,\rm full}$ & $\mathcal B_{\Omega,\rm used}$\\\midrule
+GRB~210812A & n8, na, nb & $-3.00$ & 64 & 33.100 & 95.66 / 325.47 & 57.97 & 80.11\\
+GRB~081126A & n0, n1, n3, n9 & $-4.20$ & 72 & 30.379 & 9.45 / 14.75 & 127.98 & 127.98\\
+GRB~081122A & n0, n1, n3 & $-2.70$ & 48 & 13.800 & 14.45 / 35.06 & 136.04 & 136.04\\
+GRB~200716C & n0, n1, n2, n3 & $-0.38$ & 8 & 1.910 & 7.98 / 24.65 & 31.17 & 31.17\\
+GRB~110517B & n6, n7, n8, nb & $-5.00$ & 72 & 15.952 & 24.72 / 16.78 & 129.07 & 129.07\\
+GRB~090717A & n0, n1, n2, n9, na & $-4.00$ & 140 & 42.300 & 12.92 / 15.56 & 332.56 & 332.56\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+For bin $k$ of episode $i$, with summed live exposure $E_{ik}$ (dead-time corrected by $2.6\,\mu\mathrm{s}$ per regular event and $10.4\,\mu\mathrm{s}$ per overflow event), linear off-source background rate $\beta_{ik}$, and per-detector source rate $s_i(t_k)$, the Poisson count expectation and log-likelihood ratio relative to background alone are
+\begin{equation}
+ \lambda_{ik}=E_{ik}[\beta_{ik}+s_i(t_k)],\qquad
+ \ln\frac{\mathcal L[s_i]}{\mathcal L[0]}=\sum_k\left[N_{ik}\ln\!\left(1+\frac{s_i(t_k)}{\beta_{ik}}\right)-E_{ik}s_i(t_k)\right].
+\end{equation}
+Each profile spans 192 source bins with 12-bin margins at either end so that episode~2 can shift by up to $\pm12$ bins around the nominal delay while keeping the data window fixed. A linear spline vanishes at both boundaries and connects $n$ equally spaced interior nodes at subinterval centres, with equal prior weights over $n\in\{6,8,12,16,24,32,48,96\}$. Writing node heights as $h_j=x_j^2$, we discretize $x_j$ onto 49 equally spaced grid points from $0$ to $72$ in square-root rate units ($h_{\max}=5{,}184\,\mathrm{counts\,s^{-1}\,det^{-1}}$), with normalized initial and Markov transition weights
+\begin{equation}
+ p(x_1)\propto e^{-x_1^2/200},\qquad
+ T_n(x'\mid x)\propto\exp\!\left[-\frac{n(x'-x)^2}{2(34)^2}-\frac{x'^2}{2(24)^2}\right].
+\end{equation}
+Because each inter-node segment likelihood $G_j(x_j,x_{j+1})$ depends only on adjacent heights, the exact grid marginal likelihood $\mathcal Z_n$ is obtained by forward summation:
+\begin{equation}
+ F_1(x)=p(x)G_0(x),\quad
+ F_{j+1}(x')=\sum_x F_j(x)T_n(x'\mid x)G_j(x,x'),\quad
+ \mathcal Z_n=\sum_x F_n(x)G_n(x),
+\end{equation}
+followed by uniform averaging over $n$. Under $\HL$, $G_j$ combines both episodes at trial $(\Delta t, r)$ on 41 equally spaced grid points in $y=\ln r$ for $0.1\leq r\leq2$; under $\HU$, the recursion runs separately for each episode. Displayed delays and ratios maximize the fixed-background shared posterior on the uniform $(\Delta t, y)$ grid, and Fig.~\ref{fig:episodefit} plots the conditional posterior mode of the heights for the node count maximizing $\mathcal Z_n$ at that alignment. Off-source background uncertainty is propagated by averaging the exact likelihood ratio via 9-point Gauss--Hermite quadrature over posterior profile draws (4,096 draws).
+
+\subsection{Joint fit to morphology and colour}
+For independent Poisson counts $N_{ikb}$ across bands $b\in\{1,2,3\}$ with summed counts $n_{ik}=\sum_b N_{ikb}$ and total mean $\lambda_{ik}=\sum_b\lambda_{ikb}$, the exact per-bin likelihood factorizes as
+\begin{equation}
+ \prod_b\mathrm{Pois}(N_{ikb}\mid\lambda_{ikb})
+ =\mathrm{Pois}(n_{ik}\mid\lambda_{ik})\,
+ \mathrm{Mult}\!\left(\{N_{ikb}\}_b\mid n_{ik},\{\lambda_{ikb}/\lambda_{ik}\}_b\right).
+\end{equation}
+We retain the summed Poisson factor in every time bin and approximate the multinomial colour term using the band count totals $M_{ib}$ and expected background counts $B_{ib}$ integrated over the aligned 192-bin source window. For each sampled profile with total expected source counts $S_i$, source band fractions $c_{ib}$ yield band probabilities
+\begin{equation}
+ p_{ib}=\frac{B_{ib}+S_i c_{ib}}{\sum_{b'}B_{ib'}+S_i},
+ \qquad c_{2b}=\frac{c_{1b}e^{\delta_b}}{\sum_{b'}c_{1b'}e^{\delta_{b'}}}.
+\end{equation}
+We place a uniform simplex prior on $\boldsymbol c_1$ and independent $\delta_b\sim\N(0,\sigma_X^2)$ with assumed widths $\sigma_{\rm L}=0.05$ (allowing minor systematic shifts) and $\sigma_{\rm U}=0.5$ (for independent bursts). In orthonormal log-ratio coordinates $\mathbf z=H\ln\mathbf c$ ($H\mathbf 1=0$), we evaluate the colour integral
+\begin{equation}
+ C_X=\int\pi(\mathbf z_1)L_{c,1}\,\N(\mathbf z_2\mid\mathbf z_1,\sigma_X^2 I)L_{c,2}\,\mathrm d^2z_1\,\mathrm d^2z_2
+\end{equation}
+on a $201\times201$ grid for each draw (1,000 draws). For either hypothesis $X\in\{\mathrm L,\mathrm U\}$, the joint evidence is
+\begin{equation}
+ Z_X=\int L_{\rm morph}(\theta_X) C_X(\theta_X)\,\mathrm d\pi_X(\theta_X)
+ =Z_{X,\rm morph}\langle C_X\rangle_{X,\rm morph},
+\end{equation}
+so Eq.~\eqref{eq:jointLC} factors cleanly into
+\begin{equation}
+ \mathcal B^{\rm L}_{\rm U,morph}=\frac{Z_{\rm L,morph}}{Z_{\rm U,morph}},
+ \qquad
+ \mathcal B^{\rm L}_{\rm U,colour}=\frac{\langle C_{\rm L}\rangle_{\rm L,morph}}{\langle C_{\rm U}\rangle_{\rm U,morph}}.
+\end{equation}
+This formulation uses all photons to constrain morphology, avoids double-counting total brightness, and isolates spectral consistency, while discarding intra-window spectral evolution and neglecting covariance between the separately averaged background and colour corrections.
+
+\subsection{Population weighting and episode localization}
+For the within-trigger analysis we use a saved \texttt{ler} sample containing 1,308 detectable two-image systems (extending the velocity-dispersion range to $60$--$600\,\mathrm{km\,s^{-1}}$), yielding $R_{\rm L,2}=1.455\times10^{-3}\,\mathrm{yr}^{-1}$ and $R_{\rm U}=35.52\,\mathrm{yr}^{-1}$. Over the simulated catalogue span $T=3.145\times10^7$~s, the all-pairs reference prior odds against unordered independent pairs are $\priorodds=2R_{\rm L,2}/(R_{\rm U}^2T)=2.314\times10^{-6}$ (distinct from the delay-window prior odds in Sec.~\ref{sec:odds}).
+
+We evaluate $p_{\rm L}(\Delta t,y)$ from the bivariate log-delay and log-ratio KDE with the $1/\Delta t$ Jacobian, and estimate $p_{\rm U}(\Delta t)$ from 5,000 simulated unlensed pairs reflected at zero. With $Q(\Delta t,y)$ and $U(\Delta t)$ denoting the profile-averaged likelihoods at fixed alignment (including colour for the primary fit), the full posterior odds are
+\begin{equation}
+ \oddsSTLC=\priorodds\,\mathcal B_\Omega
+ \frac{\int p_{\rm L}(\Delta t,y)Q(\Delta t,y)\,\mathrm d\Delta t\,\mathrm dy}
+      {\int p_{\rm U}(\Delta t)U(\Delta t)\,\mathrm d\Delta t}.
+ \label{eq:multiOLU}
+\end{equation}
+The delay enters once, and we retain the population probability mass within the fitted window.
+
+Episode sky maps are constructed from 50--300~keV TRIGDAT count rates using DoL with HITL systematics and Earth masking. Pixels are assigned to local maxima above $10^{-4}$ of the peak by steepest ascent; when multiple modes exist, we retain the pair contributing most to the unconditioned overlap and renormalize each map to unit probability. Only GRB~210812A is multi-modal (Table~\ref{tab:multi_setup}): retaining episode~2's overlapping mode (32.6--37.8~s, containing 72.36\% of the probability mass) raises $\mathcal B_\Omega$ from $57.97$ to $80.11$, whereas keeping the full maps gives primary odds of $62.6:1$. Its high normalized DoL $\chi^2=325.5$, a square-root warning in \texttt{legacy\_DoL}, and photon overlap between localization and light curves make this sky factor provisional.
+
+\subsection{Numerical limitations}
+For GRB~200716C the summed peak rate reaches the height-grid ceiling ($5{,}184\,\mathrm{counts\,s^{-1}\,det^{-1}}$), making its joint evidence sensitive to the upper boundary. For GRBs~081122A and 090717A, the minimum effective sample sizes in the population-weighted background averages are $12.7$ and $1.1$, respectively, limiting numerical precision for their very small odds.
+
+\subsection{Three-band comparison, band-splitting sensitivity, and injection tests}
+In the independent three-band cross-check, each band $b\in\{1,2,3\}$ has its own spline and node count, while sharing $(\Delta t, y)$ under $\HL$:
+\begin{equation}
+ \mathcal B^{\rm L}_{\rm U,LC,multi}
+ =\frac{\int\pi_{\rm L}(\Delta t,y)\prod_{b=1}^3 Q_b(\Delta t,y)\,\mathrm d\Delta t\,\mathrm dy}
+       {\int\pi_{\rm U}(\Delta t)\prod_{b=1}^3 U_b(\Delta t)\,\mathrm d\Delta t},
+\end{equation}
+with no additional colour term. Table~\ref{tab:multi_diag} summarizes the primary joint breakdown, three-band odds, and 10-donor paired-injection results for all six candidates.
+
+\begin{table}[htbp]\centering
+\caption{Within-trigger morphology--colour breakdown, three-band comparison, and 10-donor pilot injection results across all six candidates. Light-curve log Bayes factors use uniform $(\Delta t, y)$ priors; $\odds$ uses Eq.~\eqref{eq:multiOLU}. Pilot injections use 25 heights, 21 ratios, 512 background draws, and 128 colour draws (10 donors per target). Copy $>$ donor is $10/10$ for every burst in both methods.}
+\label{tab:multi_diag}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
+ & \multicolumn{4}{c}{Primary joint fit} & \multicolumn{2}{c}{Three-band fit} & \multicolumn{2}{c}{Pilot positive donors} & \multicolumn{2}{c}{Pilot false alarms}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+Event & $\ln\mathcal B_{\rm morph}$ & $\ln\mathcal B_{\rm col}$ & $\ln\mathcal B_{\rm LC}$ & $\odds$ & $\ln\mathcal B_{\rm LC}$ & $\odds$ & Joint & Multi & Joint & Multi\\\midrule
+GRB~210812A & $+6.34$ & $+1.41$ & $+7.76$ & $86.55$ & $+26.42$ & $\e{6.57}{9}$ & 2/10 & 6/10 & 0/10 & 0/10\\
+GRB~081126A & $-14.42$ & $+2.81$ & $-11.61$ & $\e{7.34}{-5}$ & $+4.48$ & $557.0$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~081122A & $-48.39$ & $+1.75$ & $-46.64$ & $\e{7.65}{-21}$ & $-33.39$ & $\e{1.53}{-15}$ & 0/10 & 0/10 & 1/10 & 1/10\\
+GRB~200716C & $-85.84$ & $+0.54$ & $-85.30$ & $\e{1.24}{-36}$ & $-96.79$ & $\e{1.10}{-41}$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~110517B & $-143.30$ & $+3.12$ & $-140.18$ & $\e{2.52}{-60}$ & $-159.22$ & $\e{1.24}{-68}$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~090717A & $-195.22$ & $+3.17$ & $-192.05$ & $\e{1.00}{-84}$ & $-185.44$ & $\e{1.92}{-80}$ & 0/10 & 0/10 & 1/10 & 0/10\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Splitting energy bands strongly alters the multiband evidence because each added band adds one profile prior under $\HL$ versus two under $\HU$. Across band definitions spanning 12--538~keV---Set~B (2 bands, edge at 102~keV), Set~C (3 bands, edges at 27 and 102~keV), Set~D (3 bands, edges at 50 and 102~keV), and Set~E (12--50--102--294~keV)---the background-averaged $\ln\mathcal B_{\rm LC,multi}$ increases from $-5.46$ (B) to $+2.49$ (C), $+0.71$ (D), and $+4.48$ (E) for GRB~081126A, and from $+17.75$ (B) to $+25.53$ (C), $+24.54$ (D), and $+26.42$ (E) for GRB~210812A. Moreover, for GRB~081126A in Set~E, background averaging alone shifts $\ln\mathcal B_{\rm LC,multi}$ from $-1.27$ (fixed background) to $+4.48$, whereas the primary joint fit gives $-11.61$ on identical photons.
+
+For the paired injection tests (Table~\ref{tab:multi_diag}), we fit each episode of all six bursts independently in each band. For each target, the lensed copy repeats episode~1 with a common delay and scale across bands, while each of the 10 unlensed controls replaces episode~2 with one of the 10 episodes from the other five bursts, peak-aligned in seconds and rescaled to match episode~2's expected net counts (keeping target exposure, backgrounds, and episode~1 identical within each pair). Note that for GRB~200716C's short 1.728~s window, long donors retain as little as 20.7\% of their flux before rescaling (77--100\% for the other five bursts). A false alarm is counted when a control reaches or exceeds the observed pilot $\ln\mathcal B_{\rm LC}$ ($6.90$ joint and $25.51$ multiband for GRB~210812A).
+
+We further re-evaluated the highest-scoring pilot donor on the full grid (49 heights, 41 ratios, 4,096 background draws, and 1,000 colour draws) for GRB~081126A and GRB~210812A. For GRB~210812A in the joint fit, the copy gives $\ln\mathcal B_{\rm LC}=9.93$ and the observed data give $7.73$ (separate colour seed from Table~\ref{tab:multi_diag}), while the unrelated donor GRB~081122A episode~2 reaches $7.29$---only $0.44$ below the observed score. In the full-grid multiband check, GRB~210812A gives $34.29$ (copy), $26.42$ (observed), and $21.18$ (donor GRB~081122A episode~1), with 14/20 unrelated donors scoring $\ln\mathcal B>0$ in a dedicated 20-pair (two-repeat) multiband pilot. For GRB~081126A on the full grid, the joint fit gives $13.65$ (copy), $-11.63$ (observed), and $-16.60$ (donor GRB~081122A episode~2; effective colour draws 11), whereas the multiband fit gives $51.85$ (copy), $+4.48$ (observed), and $-46.29$ (donor GRB~090717A episode~2; effective background draws 2). Finally, a dedicated faint-episode shape-mismatch null test on GRB~210812A (two bands, 27--102 and 102--538~keV, fixed background, observed $\ln\mathcal B=18.84$, three Poisson draws per scenario) shows that width-rescaled copies ($\times0.67$, $\times1.5$) and equivalent-width-matched FRED-X pulses from GRB~081122A episode~1 and GRB~090717A episode~1 each reach or exceed the observed score in $1/3$ draws. These conditional tests probe morphological discrimination at fixed brightness and timing and do not calibrate a catalogue false-alarm rate for the posterior odds.
+
+\section{Distinct-trigger fit, localization, and top-five diagnostics}\label{app:distinct}
+For the 61 screened distinct-trigger pairs we extract NaI time-tagged events in the pre-registered 10--50, 50--100, and 100--300~keV bands (using calibrated PHA midpoints). To avoid inflating the 192-bin spline window with empty background tails, the common bin width ($2$--$14$~ms across the 61 pairs) is set from the longer $\geq3\sigma$ active emission span (measured with a 24~ms rolling boxcar in 10--300~keV), and each window is centred on the peak of the three-bin smoothed rate. We apply the 192-bin spline and $\pm12$-bin shift margins of Appendix~\ref{app:episodes} with a uniform shift prior under both hypotheses, a height grid extending to $x_{\max}=120$ ($h_{\max}=14{,}400\,\mathrm{counts\,s^{-1}\,det^{-1}}$ to accommodate bright short bursts), conditional log-ratio prior $P(\ln r\mid\Delta t,\HL,\detc)$ normalized over $0.05\leq r\leq5$, 7-point Gauss--Hermite background quadrature, and a $161\times161$ colour grid. The peak centre and bin width are selected from the data. Figure~\ref{fig:distinctfit} plots the joint posterior mode of the heights for the best-scoring node count at the fixed-background summed-count MAP shift and ratio.
+
+All 61 pairs are first evaluated with 33 height points, 31 log-ratio points, 512 background draws, and 256 colour draws. Eight initial fits reach the $\pm12$-bin shift boundary and three have fewer than 10 effective colour draws (one pair meets both); neither issue occurs among the leading five pairs. We refit the top five pairs on refined grids of 41 heights, 35 log-ratios, 2,048 background draws, and 512 colour draws (Table~\ref{tab:isolated}); refinement shifts the top two pairs' odds only slightly, from $0.0195$ and $0.0181$ to $0.0223$ and $0.0209$, respectively.
+
+For multi-lobe localization maps, we identify connected components containing at least 1\% of the sky probability within each 90\% credible region. In 7 of the 61 pairs, only a subset of components overlaps the partner's 90\% region. We partition the sphere by nearest lobe peak (preserving lobe tails), retain the overlapping components, and renormalize each map to unit mass. None of the top five pairs requires lobe adjustment, and using full unconditioned maps leaves both the maximum odds and the null conclusion ($\odds<1$ for all 61 pairs) unchanged.
+
+Table~\ref{tab:top5_diag} reports the dedicated follow-up diagnostics for the five leading distinct-trigger pairs: the morphology--colour decomposition, the three-band independent-spline fit, the per-band median amplitude-ratio spread $\Delta\ln r=\ln(\max_b r_b/\min_b r_b)$, a prior-free 16-node three-band maximum-likelihood shape test ($2\Delta\ln\mathcal L$ with 47 degrees of freedom), and paired injections against 10 real short-GRB donors chosen across the $T_{90}$ deciles of the remaining catalogue bursts (evaluated on a pilot grid with 25 heights, 21 ratios, 512 background draws, and 128 colour draws). While both models consistently rank an injected lensed copy above its paired donor ($8$--$10/10$ joint, $9$--$10/10$ multiband), the multiband model yields frequent positive scores for unrelated short-GRB donors (up to $8/10$ and $9/10$ for the top two pairs) and non-zero false alarms ($1/10$ and $2/10$), confirming that the apparent multiband odds above unity are driven by prior-volume inflation rather than achromatic pulse identity.
+
+\begin{table}[htbp]\centering
+\caption{Follow-up diagnostics for the five highest-ranked distinct-trigger pairs: bin width, primary joint breakdown, three-band (multiband) fit, chromatic ratio spread $\Delta\ln r$, prior-free 16-node ML shape $p$-value, and 10-donor paired-injection summary (wins: copy $>$ donor; $U>0$: positive unrelated donors; FA: donors $\geq$ observed $\ln\mathcal B_{\rm LC}$).}
+\label{tab:top5_diag}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrrrrrr@{}}\toprule
+ & & \multicolumn{2}{c}{Joint $\ln\mathcal B$} & \multicolumn{4}{c}{Multiband diagnostics} & \multicolumn{3}{c}{Pilot joint (10)} & \multicolumn{3}{c}{Pilot multi (10)}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
+Event & $\Delta t_{\rm bin}$ (ms) & Morph & Col & $\ln\mathcal B$ & $\odds$ & $\Delta\ln r$ & $p_{\rm ML}$ & Wins & $U>0$ & FA & Wins & $U>0$ & FA\\\midrule
+220730659 / 220820998 & 4 & $+6.17$ & $-0.94$ & $13.15$ & $61.32$ & $1.08$ & $0.769$ & 10 & 5 & 0 & 10 & 8 & 1\\
+140511095 / 140619490 & 9 & $+6.16$ & $+0.67$ & $19.70$ & $8137$ & $0.80$ & $0.994$ & 9 & 6 & 1 & 10 & 9 & 2\\
+090819607 / 090924625 & 3 & $+1.22$ & $+1.24$ & $7.88$ & $0.589$ & $0.25$ & $0.866$ & 9 & 4 & 3 & 10 & 3 & 1\\
+081216531 / 090206620 & 10 & $+0.39$ & $+2.04$ & $10.45$ & $2.445$ & $0.15$ & $0.045$ & 10 & 0 & 0 & 10 & 0 & 0\\
+081105614 / 081204517 & 4 & $+2.96$ & $-0.18$ & $5.57$ & $\e{6.41}{-3}$ & $0.70$ & $0.430$ & 8 & 5 & 2 & 9 & 3 & 2\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{A check with GRB~251115A and GRB~251214B}\label{app:longpair}
+Veres et al.~\citep{Veres2026} reported GRB~251115A and GRB~251214B as a lensed pair. We use these long bursts to test the joint fit outside our short-GRB sample. We fit the 10--300~keV GBM light curves in 160~ms bins and use only the two GBM sky maps. At the GBM trigger separation of 29.238~days, we use the short-GRB distribution of magnification ratios conditional on the delay. We obtain
+\begin{equation}
+ \mathcal B^{\rm L}_{\rm U,LC}
+ =\exp(17.702+0.530)\simeq 8.28\times10^7,
+\end{equation}
+where the two log contributions come from morphology and colour, respectively. With the short-GRB delay distribution and distinct-trigger prior odds of $2.94\times10^{-5}$, we find $\oddsST=6.08\times10^{-5}$. Equation~\eqref{eq:skytimeLC} then gives $\oddsSTLC=5.04\times10^3$. The light curves thus reverse the preference from sky and time alone. These odds illustrate the response of our short-GRB model to this pair. A long-GRB lensing probability would require the corresponding population and detection rates.
+
+\begin{thebibliography}{99}
+\bibitem{GBMCatalogue} NASA HEASARC, Fermi GBM Burst Catalog (FERMIGBRST), snapshot 10 December 2026. \url{https://heasarc.gsfc.nasa.gov/W3Browse/all/fermigbrst.html}.
+\bibitem{LevanReview2025} Levan, A. J. et al. Gravitational lensing in gamma-ray bursts. \textit{Phil. Trans. R. Soc. A} \textbf{383} (2025). \url{https://arxiv.org/abs/2503.19977}.
+\bibitem{More2025} More, A. \& Phurailatpam, H. Gravitational lensing: towards combining the multi-messengers. \textit{Phil. Trans. R. Soc. A} (2025). \url{https://arxiv.org/abs/2502.02536}.
+\bibitem{Hurley2019} Hurley, K. et al. A search for gravitationally lensed gamma-ray bursts in the data of the Interplanetary Network and Konus-Wind. \textit{Astrophys. J.} \textbf{871}, 121 (2019).
+\bibitem{Ahlgren2020} Ahlgren, B. \& Larsson, J. A search for lensed gamma-ray bursts in 11 years of observations by Fermi GBM (2020). \url{https://arxiv.org/abs/2006.07095}.
+\bibitem{Paynter2021} Paynter, J., Webster, R. \& Thrane, E. Evidence for an intermediate-mass black hole from a gravitationally lensed gamma-ray burst. \textit{Nat. Astron.} \textbf{5}, 560--568 (2021). \url{https://doi.org/10.1038/s41550-021-01307-1}.
+\bibitem{Wang2021} Wang, Y. et al. GRB 200716C: Evidence for a short burst being lensed. \textit{Astrophys. J. Lett.} \textbf{918}, L34 (2021). \url{https://arxiv.org/abs/2107.10796}.
+\bibitem{Mukherjee2024a} Mukherjee, O. \& Nemiroff, R. J. Light curve and hardness tests for millilensing in GRB 950830, GRB 090717A, and GRB 200716C. \textit{Mon. Not. R. Astron. Soc.} \textbf{527}, L132 (2024). \url{https://arxiv.org/abs/2301.09436}.
+\bibitem{Mukherjee2024b} Mukherjee, O. \& Nemiroff, R. J. Light curve and hardness tests for millilensing in GRB 081122A, GRB 081126A, GRB 110517B, and GRB 210812A. \textit{Mon. Not. R. Astron. Soc.} \textbf{529}, L83 (2024).
+\bibitem{Haris2018} Haris, K. et al. Identifying strongly lensed gravitational wave signals from binary black hole mergers (2018). \url{https://arxiv.org/abs/1807.07062}.
+\bibitem{Hannuksela2026} Hannuksela, O. A. et al. Strong gravitational-wave lensing posterior odds. \textit{Astrophys. J.} \textbf{1002}, 42 (2026). \url{https://doi.org/10.3847/1538-4357/ae5816}.
+\bibitem{Pracchia2026} Pracchia, M. \& Salafia, O. S. Short gamma-ray burst progenitors have short delay times. \textit{Astron. Astrophys.} \textbf{710}, A267 (2026). \url{https://doi.org/10.1051/0004-6361/202558577}.
+\bibitem{Phurailatpam2024} Phurailatpam, H. et al. ler: LVK event rate calculator and simulator (2024). \url{https://arxiv.org/abs/2407.07526}.
+\bibitem{Wierda2021} Wierda, A. R. A. C., Wempe, E., Hannuksela, O. A., Koopmans, L. V. E. \& Van Den Broeck, C. Beyond the Detector Horizon: Forecasting Gravitational-Wave Strong Lensing. \textit{Astrophys. J.} \textbf{921}, 154 (2021). \url{https://arxiv.org/abs/2106.06303}.
+\bibitem{MoreMore2022} More, A. \& More, S. Improved statistic to identify strongly lensed gravitational wave events. \textit{Mon. Not. R. Astron. Soc.} \textbf{515}, 1044--1051 (2022). \url{https://doi.org/10.1093/mnras/stac1704}.
+\bibitem{Zhao2025} Zhao, Y., Peng, Z.-Y., Chen, J.-M., Yin, Y. \& Li, T. A re-identification of six candidate gravitationally lensed gamma-ray bursts (2025). \url{https://arxiv.org/abs/2508.21413}.
+\bibitem{Veres2026} Veres, P. et al. A Gravitationally Lensed Gamma-Ray Burst Pair Observed with Fermi and Swift (2026). \url{https://arxiv.org/abs/2612.45298v1}.
+\end{thebibliography}
+\end{document}

@@ -10,16 +10,7 @@ sky_df = sgl.compute_sky_table(pairs)
 H_GRID, R_GRID, BG_DRAWS, COL_DRAWS = 33, 31, 512, 256
 
 def run_one_pair(r):
-    d = sgl.build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], {}, idx, tte, dt=sgl.STANDARD_DT)
-    res = sgl.evaluate_joint(d, pop, H=H_GRID, R=R_GRID, bg_draws=BG_DRAWS, col_draws=COL_DRAWS, seed=967)
-    op = sgl.odds_and_probs(r['BLU_time_sky'], r['OLU_time_sky'], res['lnB_joint'])
-    return dict(window_s=d['window'], event=d['pair'], earlier_grb=r['earlier_grb'], later_grb=r['later_grb'],
-                delay_days=r['delay_days'], dt_ms=round(d['dt']*1000), lobe_adjusted=r['lobe_adjusted'],
-                B_sky_used=r['B_sky_used'], B_time=r['B_time'], prior_odds=r['prior_odds'],
-                BLU_time_sky=r['BLU_time_sky'], OLU_time_sky=r['OLU_time_sky'],
-                lnB_morph=res['lnB_morph'], lnB_col=res['lnB_col'], lnB_joint=res['lnB_joint'],
-                r_map_joint=res['r_map_joint'], shift_map_joint=res['shift_map_joint'],
-                ess_bg_joint=res['ess_bg_joint'], ess_col=res['ess_col'], **op)
+    return sgl.evaluate_pair_standard(r, idx, tte, pop, H_GRID, R_GRID, BG_DRAWS, COL_DRAWS)
 
 if __name__ == '__main__':
     t0 = time.time()

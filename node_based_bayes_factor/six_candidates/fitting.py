@@ -108,7 +108,10 @@ summed = lambda groups: [tuple(c for g in groups for c in g)]   # one band = all
 
 
 groups = [(2,3), (4,), (5,)]
-windows = json.loads((META/'wide_data/windows.json').read_text())
+# Use the two-pass 10% spline-threshold windows (consistent with short_grb_node_analysis).
+# Original manual windows remain preserved in META/'wide_data/windows.json' and results_manual_windows/.
+_spline_win = HERE / 'spline_windows.json'
+windows = json.loads((_spline_win if _spline_win.exists() else META/'wide_data/windows.json').read_text())
 EVENTS = {}
 for name, (start, delay, dt, off1, off2) in windows.items():
     event = 'GRB'+name

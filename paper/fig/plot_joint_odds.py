@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 
 here = Path(__file__).resolve().parent
 d = pd.read_csv(here.parents[1]/'short_grb_node_analysis/joint_odds_verified.csv',float_precision='round_trip')
-before = np.log10(2.9388687158732643e-5*d['BLU time']*d['BLU sky'])
+before = np.log10(d['OLU time-sky-light']/d['BLU light'])
 after = np.log10(d['OLU time-sky-light'])
 rank = np.arange(1,len(d)+1)
 fig, axes = plt.subplots(1,2,figsize=(8,3.05),gridspec_kw={'width_ratios':[1.52,1]},layout='constrained')

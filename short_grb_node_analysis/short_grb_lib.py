@@ -251,7 +251,11 @@ def load_bank_metadata():
 
 # Equal prior mass at each spacing. Match the old transition scale at W=768 ms.
 # Standard window around each peak (ms): fast rise, slow decay.
-WINDOW_PRE_MS, WINDOW_POST_MS = 384, 1152
+# Pass-1 (wide) window used only to locate the burst; the final window is data-driven.
+WINDOW_PRE_MS, WINDOW_POST_MS = 640, 1536
+ACTIVE_FRAC = 0.10      # contiguous region around the peak where profile > 10% of peak
+WINDOW_MARGIN_MS = 32   # padding either side of the active interval
+MIN_WINDOW_MS = 256
 STANDARD_DT = .004
 SPACING_MS = (8, 16, 32, 64, 128, 256)
 
@@ -321,7 +325,8 @@ def bin_trigger(trig_data: dict, edges: np.ndarray) -> tuple[np.ndarray, np.ndar
 
 def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
                     cache: dict, idx: pd.DataFrame, tte_files: pd.DataFrame,
-                    dt: float = .004, window: float | None = None) -> dict:
+                    dt: float = .004, window: float | None = None,
+                    bounds: tuple | None = None) -> dict:
     bns = ['bn' + ev1_name[3:], 'bn' + ev2_name[3:]]
     trigs = []
     for bn in bns:
@@ -361,6 +366,8 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
     intervals = np.array([[tr['t90_start'] - peak, tr['t90_start'] + tr['t90'] - peak]
                           for tr, peak in zip(trigs, peaks)])
     left, right = -WINDOW_PRE_MS, WINDOW_POST_MS
+    if bounds is not None:  # (left_ms, right_ms) from active_bounds(), peak-relative
+        left, right = bounds
     width_ms = right - left
     if window is not None:  # optional symmetric widening for robustness checks only
         requested = round(1000 * window)
@@ -992,3 +999,77 @@ def odds_and_probs(BLU_ts: float, OLU_ts: float, lnB_lc: float) -> dict:
         P_lens=float(expit(ln_OLU_tsl)),
         P_unlensed=float(expit(-ln_OLU_tsl)),
     )
+
+
+def conditional_profile(data: dict, ratio: float, shift: int, H: int = 33):
+    """Modal shared profile at fixed ratio/shift. Returns nodes, heights, node times (s, window-centre frame)."""
+    d = to_summed(data)
+    grid, dt = d['grid'], d['dt']
+    bg = backgrounds(d)[0]
+    x = x_grid(H)
+    best = None
+    for n in grid['nodes']:
+        prior = markov_prior(n, x, SMOOTH * grid['scale'], grid)
+        seg = [segment_loglik(on['N'][0], on['E'], bg[k], n, x*x, [1, ratio][k], [0, shift][k],
+                              grid['support'], grid) for k, on in enumerate(d['on'])]
+        joint = join(*seg)
+        lz = forward(joint, prior)
+        if best is None or lz > best[0]:
+            best = (lz, n, modal_heights(joint, prior, x*x))
+    _, n, heights = best
+    width = grid['support'] * dt
+    times = np.r_[-width/2, -width/2 + dt*node_centres(n, grid), width/2]
+    return n, heights, times
+
+
+def active_bounds(data: dict, ratio: float, shift: int, H: int = 33):
+    """Peak-relative (left_ms, right_ms): where the fitted profile leaves / returns to background.
+
+    Union over both events (the second profile is displaced by `shift` bins), padded by
+    WINDOW_MARGIN_MS and snapped to 8 ms with an even 16 ms-multiple width.
+    """
+    n, heights, times = conditional_profile(data, ratio, shift, H)
+    prof = np.r_[0., heights, 0.]
+    fine = np.arange(times[0], times[-1], 0.001)
+    f = np.interp(fine, times, prof)
+    above = f > ACTIVE_FRAC * f.max()
+    i0 = int(np.argmax(f)); i1 = i0
+    while i0 > 0 and above[i0 - 1]: i0 -= 1      # contiguous around the peak only,
+    while i1 < len(f) - 1 and above[i1 + 1]: i1 += 1  # so isolated noise wiggles are ignored
+    a, b = fine[i0], fine[i1]
+    centre = 0.5 * (data['left'] + data['right'])      # window-centre frame -> peak-relative
+    off = shift * data['dt']
+    lo = min(a, a + off) + centre
+    hi = max(b, b + off) + centre
+    left = int(np.floor((1000*lo - WINDOW_MARGIN_MS)/8))*8
+    right = int(np.ceil((1000*hi + WINDOW_MARGIN_MS)/8))*8
+    if right - left < MIN_WINDOW_MS:
+        c = (left + right)//2//8*8
+        left, right = c - MIN_WINDOW_MS//2, c + MIN_WINDOW_MS//2
+    if (right - left) % 16:
+        right += 8
+    return left, right
+
+
+def evaluate_pair_standard(r: dict, idx, tte, pop, H=33, R=31, bg_draws=512, col_draws=256, seed=967) -> dict:
+    """Two-pass standard analysis of one candidate pair (r is a row of the sky table).
+
+    Pass 1 fits a wide window only to locate the burst; pass 2 refits in the common window
+    set by where the fitted spline leaves and returns to the background (see active_bounds).
+    """
+    cache = {}
+    d0 = build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], cache, idx, tte, dt=STANDARD_DT)
+    z0 = evaluate_joint(d0, pop, H=H, R=R, bg_draws=64, col_draws=32, seed=seed)
+    left_ms, right_ms = active_bounds(d0, z0['r_map_joint'], z0['shift_map_joint'], H)
+    d = build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], cache, idx, tte,
+                        dt=STANDARD_DT, bounds=(left_ms, right_ms))
+    res = evaluate_joint(d, pop, H=H, R=R, bg_draws=bg_draws, col_draws=col_draws, seed=seed)
+    op = odds_and_probs(r['BLU_time_sky'], r['OLU_time_sky'], res['lnB_joint'])
+    return dict(left_ms=left_ms, right_ms=right_ms, window_s=d['window'], event=d['pair'],
+                earlier_grb=r['earlier_grb'], later_grb=r['later_grb'], delay_days=r['delay_days'],
+                dt_ms=round(d['dt']*1000), lobe_adjusted=r['lobe_adjusted'], B_sky_used=r['B_sky_used'],
+                B_time=r['B_time'], prior_odds=r['prior_odds'], BLU_time_sky=r['BLU_time_sky'],
+                OLU_time_sky=r['OLU_time_sky'], lnB_morph=res['lnB_morph'], lnB_col=res['lnB_col'],
+                lnB_joint=res['lnB_joint'], r_map_joint=res['r_map_joint'],
+                shift_map_joint=res['shift_map_joint'], ess_bg_joint=res['ess_bg_joint'],
+                ess_col=res['ess_col'], **op)

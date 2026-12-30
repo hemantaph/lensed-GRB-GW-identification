@@ -38,7 +38,7 @@ def plot_pair(data, cache, ratio, shift, H, filename, scores=None):
         offset = [0, shift][k] * dt
         left, right = offset - width/2, offset + width/2
         # Include context outside the padded data used in the fit.
-        half = grid['support'] // 2 + grid['pad'] + grid['support'] // 4
+        half = grid['support'] // 2 + grid['pad'] + max(grid['support'] // 4, 100)
         fine = dt / 2
         edges = np.arange(-2*half, 2*half+1) * fine
         absolute = d['peaks'][k] + d['left'] + (np.arange(-2*half,2*half+1) + grid['support'])*fine
@@ -46,7 +46,7 @@ def plot_pair(data, cache, ratio, shift, H, filename, scores=None):
         tr = cache[bn]
         exposure, rates = sgl.bin_trigger(tr, absolute)
         counts = rates.sum(0)
-        start = grid['support'] // 2
+        start = 2*half - grid['support'] - 2*grid['pad']
         original = counts[start:-start].reshape(-1,2).sum(1)
         np.testing.assert_array_equal(original, on['N'][0])
         background = np.polyfit(on['t'] - centre, bg[k], 1)
@@ -98,8 +98,8 @@ def plot_pair(data, cache, ratio, shift, H, filename, scores=None):
 
 def render(row, idx, tte, folder):
     cache = {}
-    d = sgl.build_pair_data(row.earlier_grb, row.later_grb, row.delay_days, cache, idx, tte, dt=sgl.STANDARD_DT)
-    np.testing.assert_allclose([d['left'], d['right']], [-sgl.WINDOW_PRE_MS/1000, sgl.WINDOW_POST_MS/1000])
+    d = sgl.build_pair_data(row.earlier_grb, row.later_grb, row.delay_days, cache, idx, tte, dt=sgl.STANDARD_DT,
+                            bounds=(int(row.left_ms), int(row.right_ms)))
     name = f'{row.earlier_grb}_{row.later_grb}'
     fig = plot_pair(d, cache, row.r_map_joint, int(row.shift_map_joint), 33, folder / f'{name}.png')
     plt.close(fig)
