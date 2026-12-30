@@ -26,7 +26,7 @@
 \maketitle
 \begin{center}\small Working outline, 30 December 2026\end{center}
 \begin{abstract}
-Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images with consistent sky positions and prompt emission but distinct arrival times and magnifications. Because detectable lensed systems are rare, observational similarity alone does not imply a high lensing probability. We present a Bayesian framework that combines population-informed prior odds, sky localization, time delays, and a joint non-parametric fit to light-curve morphology and three-band colour. Using \texttt{LeR} with an astrophysically motivated short-GRB population, we find detectable rates of $R_{\rm U}=35.5\ \mathrm{yr^{-1}}$ (unlensed) and $R_{\rm L,\geq2}=9.06\times10^{-3}\ \mathrm{yr^{-1}}$ (lensed, a $1:3921$ ratio). Screening 319 bright Fermi/GBM short GRBs yields 61 distinct-trigger pairs with overlapping 90\% sky regions; none favours lensing, with maximum posterior odds of $2.23\times10^{-2}$ ($P_{\rm lens}=2.18\%$ for GRB~220730659/220820998). Reanalysing six published within-trigger candidates, only GRB~210812A retains odds above unity ($\Delta t=33.292$~s, $r=0.265$, reference odds $86.6:1$ against two independent bursts, with $0/10$ false alarms in paired donor injections), though intrinsic single-burst repetition remains an unmodelled alternative. Finally, an out-of-sample check on the reported lensed long-GRB pair GRB~251115A/251214B yields $\mathcal B^{\rm L}_{\rm U,LC}\simeq 8.28\times10^{7}$, illustrating the method's sensitivity to strongly consistent light curves.
+Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images with consistent sky positions and prompt emission but distinct arrival times and magnifications. Because detectable lensed systems are rare, observational similarity alone does not imply a high lensing probability. We present a Bayesian framework that combines population-informed prior odds, sky localization, time delays, and a joint non-parametric fit to light-curve morphology and three-band colour. Using \texttt{ler} with an astrophysically motivated short-GRB population, we find detectable rates of $R_{\rm U}=35.5\ \mathrm{yr^{-1}}$ (unlensed) and $R_{\rm L,\geq2}=9.06\times10^{-3}\ \mathrm{yr^{-1}}$ (lensed, a $1:3921$ ratio). Screening 319 bright Fermi/GBM short GRBs yields 61 distinct-trigger pairs with overlapping 90\% sky regions; none favours lensing, with maximum posterior odds of $2.23\times10^{-2}$ ($P_{\rm lens}=2.18\%$ for GRB~220730659/220820998). Reanalysing six published within-trigger candidates, only GRB~210812A retains odds above unity ($\Delta t=33.292$~s, $r=0.265$, reference odds $86.6:1$ against two independent bursts, with $0/10$ false alarms in paired donor injections), though intrinsic single-burst repetition remains an unmodelled alternative. Finally, an out-of-sample check on the reported lensed long-GRB pair GRB~251115A/251214B yields $\mathcal B^{\rm L}_{\rm U,LC}\simeq 8.28\times10^{7}$, illustrating the method's sensitivity to strongly consistent light curves.
 \end{abstract}
 
 \section{Introduction}
@@ -52,7 +52,7 @@ Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images
 \begin{itemize}
 \item \textbf{Question:} How frequently are two images of short GRBs detectable, relative to unrelated GRBs?
 \item QUSJ + power-law progenitor delay distribution; Table~2 marginal medians of Pracchia and Salafia \citep{Pracchia2026}; matching bright-sample GBM selection.
-\item \texttt{LeR} \citep{Phurailatpam2024}: numerical EPL+shear multiple-imaging cross-sections; consistent optical depth and cross-section-weighted lens sampling; direct sampling of rare lensed systems; magnifications and delays from lens equation.
+\item \texttt{ler} \citep{Phurailatpam2024}: numerical EPL+shear multiple-imaging cross-sections; consistent optical depth and cross-section-weighted lens sampling; direct sampling of rare lensed systems; magnifications and delays from lens equation.
 \end{itemize}
 
 \paragraph{Rates and consistency check.}
@@ -228,7 +228,7 @@ In the small-optical-depth limit, the source-redshift distribution of lensed sys
  R_{\rm L,\geq2}&=\int\mathrm dz_s\,\frac{\mathrm dR_{\rm GRB}}{\mathrm dz_s}\tau\langle P(m\geq2\mid z_s,\mathrm{SL},\lambda)\rangle,
 \end{align}
 \begin{itemize}
-\item $m$: detected image multiplicity; averages over source, lens and detector selection. Numerical cross-section and image solver in \texttt{LeR}.
+\item $m$: detected image multiplicity; averages over source, lens and detector selection. Numerical cross-section and image solver in \texttt{ler}.
 \item Lens model: evolving velocity dispersion (100--400 km/s), Rayleigh axis ratio (0.2--1), uniform orientation, truncated normal density slope ($1.99\pm0.149$), shear components ($0\pm0.05$). Two to four physical images; odds for exactly two detected images.
 \end{itemize}
 
@@ -367,7 +367,7 @@ In Eq.~\eqref{eq:jointLC}, the two factors are therefore
 The colour factor conditions on the morphology fit. Here $\theta_X$ includes the profiles and their alignment. This approximation discards spectral evolution within the window. We fix the colour window at the fitted alignment and average the background correction and colour term separately using 4,096 and 1,000 draws, respectively. This neglects their covariance.
 
 \subsection{Population weighting and episode localization}
-For the episode analysis we use a separate saved \texttt{LeR} sample with 1,308 systems having exactly two detected images. Its rates are $R_{\rm L,2}=1.455\times10^{-3}\,\mathrm{yr}^{-1}$ and $R_{\rm U}=35.52\,\mathrm{yr}^{-1}$. For a catalogue span $T=3.145\times10^7$~s the ratio of expected lensed systems to unordered independent pairs is $\priorodds=2R_{\rm L,2}/(R_{\rm U}^2T)=2.314\times10^{-6}$, using consistent time units. This all-pairs reference differs from the distinct-trigger window in Sec.~\ref{sec:odds}.
+For the episode analysis we use a separate saved \texttt{ler} sample with 1,308 systems having exactly two detected images. Its rates are $R_{\rm L,2}=1.455\times10^{-3}\,\mathrm{yr}^{-1}$ and $R_{\rm U}=35.52\,\mathrm{yr}^{-1}$. For a catalogue span $T=3.145\times10^7$~s the ratio of expected lensed systems to unordered independent pairs is $\priorodds=2R_{\rm L,2}/(R_{\rm U}^2T)=2.314\times10^{-6}$, using consistent time units. This all-pairs reference differs from the distinct-trigger window in Sec.~\ref{sec:odds}.
 
 We estimate $p_{\rm L}(\Delta t,y)$ from the log-delay and log-ratio kernel density, including the $1/\Delta t$ Jacobian. For $p_{\rm U}(\Delta t)$ we use 5,000 pairs of simulated detections and reflect the delay density at zero. The sky--time Bayes factor is $\mathcal B_\Omega p_{\rm L}(\Delta t)/p_{\rm U}(\Delta t)$ at the fitted delay. With $Q$ and $U$ the profile-averaged likelihoods at fixed alignment, including colour for the primary fit, the full odds are
 \begin{equation}

@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1798635649.05385 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1798635649.76734 0
-  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1798635648.78821 40903 4434e4add512dbb2d7cd783f3374e92a ""
+["pdflatex"] 1798635713.40415 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1798635714.10173 0
+  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1798635713.19576 40903 22e90bea162a5e5147aaf9f1032d19b7 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1710106625 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/fontname/texfonts.map" 1710106625 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updmap/pdftex.map" 1710106625 5472554 f7861620179a71a79d4bd86251f559d0 ""
@@ -121,9 +121,9 @@
   "fig/grb220730659_fit.pdf" 1798634699.38275 21743 e45435eb277a2535b77e1f12f31d962e ""
   "fig/joint_olu_distribution.pdf" 1798635183.14643 18737 876cbc9ac0584b42542e0d0d6722dc8a ""
   "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1798453732.87938 373521 594874936df2aabdebd467b42b3773e4 ""
-  "main.aux" 1798635649.67397 10762 e60ba2bb781fc709647699c87a82dad2 "pdflatex"
-  "main.out" 1798635649.67502 5327 ad17fb2f10f7db64cb8a2aea79e27ef2 "pdflatex"
-  "main.tex" 1798635648.78821 40903 4434e4add512dbb2d7cd783f3374e92a ""
+  "main.aux" 1798635714.00862 10762 e60ba2bb781fc709647699c87a82dad2 "pdflatex"
+  "main.out" 1798635714.00961 5327 ad17fb2f10f7db64cb8a2aea79e27ef2 "pdflatex"
+  "main.tex" 1798635713.19576 40903 22e90bea162a5e5147aaf9f1032d19b7 ""
   (generated)
   "main.aux"
   "main.log"
