@@ -119,6 +119,12 @@ INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/latex/epstopd
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
+INPUT ./main.out
+INPUT ./main.out
+INPUT main.out
+INPUT main.out
+INPUT ./main.out
+INPUT ./main.out
 OUTPUT main.out
 OUTPUT main.pdf
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/tfm/public/cm/cmr17.tfm
@@ -173,6 +179,11 @@ INPUT ./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf
 INPUT ./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf
 INPUT ./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf
 INPUT ./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf
+INPUT ./fig/joint_olu_distribution.pdf
+INPUT ./fig/joint_olu_distribution.pdf
+INPUT ./fig/joint_olu_distribution.pdf
+INPUT ./fig/joint_olu_distribution.pdf
+INPUT ./fig/joint_olu_distribution.pdf
 INPUT ./fig/grb220730659_fit.pdf
 INPUT ./fig/grb220730659_fit.pdf
 INPUT ./fig/grb220730659_fit.pdf
@@ -201,6 +212,7 @@ INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/publi
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb
+INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb
 INPUT /opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb
