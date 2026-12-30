@@ -1,0 +1,32 @@
+**Yes, the energy-band choice materially affects the light-curve Bayes factor for GRB 081126A.** The two node notebooks agree at the same numerical resolution: both give \(\ln B^{\rm L}_{\rm U,LC}=-14.409\) for the observed two-band data with fixed, separately fitted backgrounds. The pipeline strongly favours lensing when either observed episode is used to generate a genuinely lensed pair.
+
+I created and executed the [episode-template injection notebook](/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/node_based_bayes_factor/GRB081126A_episode_template_injections.ipynb) in the `ler` environment.
+
+### Injection results
+
+I used the **independent node fit** to each episode as its source template, preserving its soft and hard profiles. Both experiments used the observed shared-fit delay \(\Delta t=30.523\) s and ratio \(r=0.70092\). For the episode-2 template, I shifted the profile backwards and divided by \(r\) to construct episode 1. Each image received fresh Poisson counts using its own measured exposure and fitted background.
+
+| Source template | \(\ln B_{\rm LC}\), seed 42 | \(\ln B_{\rm LC}\), seed 731 |
+|---|---:|---:|
+| Episode 1 fit | +36.07 | +31.27 |
+| Episode 2 fit | +30.35 | +29.92 |
+| Observed pair, same settings | −14.41 | −14.41 |
+
+Three injections recovered the exact delay grid point. The fourth recovered the adjacent point, 72 ms earlier. **Either episode’s morphology is recoverable as a lensed copy at this brightness.** These four draws establish that sanity check. Estimating the probability of obtaining \(-14.41\) under lensing would require an ensemble.
+
+### Energy bands and the FREDX comparison
+
+Your eight channel boundaries agree with Mukherjee & Nemiroff. For **this burst**, they selected **channels 2–6** and detectors **n0, n1, n3 and n9**. The quoted edges closely match n0. The calibrated edges vary slightly across detectors. The baseline node calculation uses the same four detectors but omits channel 2 and groups the remaining photons as \(3+4\) and \(5+6\). [Mukherjee & Nemiroff, Table 1](https://academic.oup.com/mnrasl/article/529/1/L83/7503939)
+
+Two comparisons show why the particular selection matters:
+
+- **Adding channel 2 as a third band** changes Gemini’s fine-grid, background-marginalised \(\ln B_{\rm LC}\) from **−7.22 to +2.63**. At fixed background it moves from **−13.83 to −3.83**. The soft \(3+4\) band contributes much of the disagreement, particularly in the aligned decay around 4–5 s. [Gemini notebook](/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/node_based_bayes_factor/GRB081126A_node_based_BLU_OLU_gemini.ipynb)
+- **Using channels \(4+5\) as one band**, approximately 50–295 keV, gives **−21.71** in my controlled rerun. The two-band result on the same grid is **−14.41**. Thus moving the node analysis close to the FREDX energy range does not, by itself, reproduce a high Bayes factor. [Injection notebook, observed-data checks](/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/node_based_bayes_factor/GRB081126A_episode_template_injections.ipynb)
+
+The saved **FREDX** output also clarifies the apparent discrepancy. For GRB 081126A it reports broad-prior **\(\ln B_{\rm LC}=-8.86\)** and population-weighted **\(\ln B_{\rm LC,pop}=-0.050\)**. The value **20.14** is the reference posterior odds after sky and timing information enter. Both light-curve integrals are flagged as unconverged. FREDX also uses three detectors, a single 50–300 keV band, 256 ms target bins and a Gaussian likelihood for background-subtracted data. [FREDX notebook](/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/data/multi_peak_grbs/grb_fredx_lightcurve_bayes_factor_olu_with_fits.ipynb)
+
+### Background and analysis window
+
+**I would retain separate linear backgrounds per episode and band for this burst.** I fitted one common line per band to the union of the off-source bins. Relative to two separate lines, the pooled fit raises the off-source AIC by **14.48 in soft** and **9.01 in hard**, including the parameter-count penalty. Pooling raises the observed \(\ln B_{\rm LC}\) to **−5.47**, but the off-source photons favour the separate fits. Both node notebooks handle subtraction correctly: they subtract the fitted mean for display and use raw counts with source plus background in the Poisson likelihood.
+
+For the **analysis window**, I would keep the full rise and decay, including the soft excess at aligned time 4–5 s. The current observed intervals are \([-5.064,10.488)\) s and \([25.315,40.867)\) s. Every trial delay should use those same observed bins. To isolate window sensitivity, widen the intervals at **fixed 72 ms binning**, keep the delay prior fixed, and retain the same off-source bins wherever they remain disjoint. The existing 64 ms check gives **−17.07** against **−14.41**, but it changes the bin width, spline support and background selection together. It establishes that the sign survives that combined change. [Gemini notebook](/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/node_based_bayes_factor/GRB081126A_node_based_BLU_OLU_gemini.ipynb)

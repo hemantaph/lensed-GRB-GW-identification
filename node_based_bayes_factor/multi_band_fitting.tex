@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,xcolor,fancyhdr,microtype}
+\definecolor{navy}{HTML}{193854}
+\definecolor{sea}{HTML}{006F70}
+\usepackage[colorlinks=true,allcolors=sea,pdftitle={Fitting GRB light curves in three energy bands}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy} Fermi GBM \quad / \quad Gravitational lensing of gamma-ray bursts}
+\fancyhead[R]{\small\sffamily\color{sea}Multiband check}
+\fancyfoot[L]{\small\sffamily\color{navy}Fitting GRB light curves in three energy bands}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.18}
+\renewcommand{\baselinestretch}{1.07}
+\raggedbottom
+\newcommand{\heading}[1]{\pdfbookmark[1]{#1}{page-\thepage}\par\medskip{\Large\sffamily\bfseries\color{navy}#1\par}}
+\newcommand{\sub}[1]{\par\smallskip{\large\sffamily\bfseries\color{sea}#1\par}}
+\newcommand{\Lh}{\mathcal H_{\rm L}}
+\newcommand{\Uh}{\mathcal H_{\rm U}}
+\newcommand{\B}{\mathcal B^{\rm L}_{\rm U,LC}}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\dt}{\Delta t}
+\newcommand{\dif}{\,\mathrm d}
+\newcommand{\like}{\mathcal L}
+\begin{document}
+{\huge\bfseries\sffamily\color{navy}Fitting GRB light curves in three energy bands\par}
+We use three light curves per episode to check whether the same delay and magnification ratio describe all three energy bands. This complements our primary fit to the summed light curve and integrated band fractions. In particular, it can reveal a change in pulse shape confined to one band.
+\sub{What would two lensed images look like?}
+Let $s_{ib}(t)$ be the source count rate per detector in episode $i$ and energy band $b$. For two images of one burst, lensing in the geometric-optics limit predicts
+\begin{equation}
+  \Lh:\qquad s_{2b}(t)=r\,s_{1b}(t-\dt),\quad
+  r=\frac{|\mu_2|}{|\mu_1|},\qquad b=1,2,3 .
+\end{equation}
+We order the images by arrival time. A soft pulse may peak later than a hard pulse. The same lag should then appear in the second image. Under $\Uh$ each episode has its own source profile. We assume a stable detector response over the two episodes and compare counts without converting them to energy flux.
+
+\sub{Energy bands and time windows}
+For the paired tests we group the Fermi GBM time-tagged events using each detector's CTIME energy boundaries. Set E uses channels $(2,3)$, $(4)$ and $(5)$, numbered from one. Their approximate ranges are \textbf{12--50, 50--102 and 102--294 keV}. These are close to the 10--50, 50--100 and 100--300 keV intervals used for the photon-count comparison in \href{https://arxiv.org/pdf/2508.21413#page=12}{Zhao et al., Fig.~7}. The exact edges vary between detectors.
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Target & NaI detectors & Start (s) & Bin (ms) & Nominal delay (s)\\
+\midrule
+GRB 081126A & n0, n1, n3, n9 & $-4.200$ & 72 & 30.379\\
+GRB 210812A & n8, na, nb & $-3.000$ & 64 & 33.100\\
+\bottomrule
+\end{tabular}
+\end{center}
+Start times refer to the first source interval relative to the trigger. We offset the second interval by the nominal delay. Each source profile spans 192 bins. We retain another 12 bins at each end so that the second profile can move by up to 12 bins in either direction while the data stay fixed.
+\textbf{Background intervals.} In seconds relative to the trigger, the off-source intervals for episodes 1 and 2 are
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+GRB & Episode 1 & Episode 2\\
+\midrule
+081126A & $[-24,-5.5]$, $[11,17]$ & $[17,24]$, $[55,85]$\\
+210812A & $[-25,-5]$, $[11,16]$ & $[16,24]$, $[49,78]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\sub{What the comparison measures}
+We report natural logarithms. The light-curve Bayes factor $\B$ compares how well the two hypotheses predict the counts after averaging over the allowed pulse shapes and alignment. Identification also depends on the expected rates, delay and magnification distributions, and any independent localisation information. We distinguish these posterior odds from the light-curve test throughout.
+\newpage
+\heading{From photon counts to a pulse profile}
+Within a single fitted light curve, let $N_k$ be the counts in bin $k$ and $E_k$ the live exposure summed over detectors, in detector seconds. We fit a linear background rate $\beta_k$ to the off-source counts separately for each episode. For source rate $s_k$ the bin mean and log likelihood relative to background alone are
+\begin{equation}
+ \lambda_k=E_k(\beta_k+s_k),\qquad
+ \ln\frac{\like[s]}{\like[0]}=
+ \sum_k\left[N_k\ln\!\left(1+\frac{s_k}{\beta_k}\right)-E_k s_k\right].
+\end{equation}
+This follows from $N_k\sim{\rm Poisson}(\lambda_k)$. A bin can fall below the fitted background through counting noise even when the underlying source rate is positive.
+\sub{How much structure can the counts support?}
+We divide the source interval into $n$ equal segments and place a node at each centre. A linear spline joins the heights $h_j=x_j^2$ and falls to zero at the interval boundaries. We average over $n\in\{6,8,12,16,24,32,48,96\}$ with equal prior weights.
+\begin{center}
+\includegraphics[width=.85\linewidth]{../data/GRB_Two_Band_Analysis/figs/nodes.pdf}
+\end{center}
+{\small\textbf{Example.} The grey points are the same simulated soft-band data in both panels. The blue curves show how increasing the number of nodes changes the fitted profile at fixed time binning.}
+\sub{Summing over the node heights}
+The first node has weight $p_1(x)\propto\exp[-x^2/(2\cdot10^2)]$. On an evenly spaced grid from 0 to 72 in square-root rate units, we normalise each transition over $x'$,
+\begin{equation}
+ T_n(x'|x)\propto
+ \exp\!\left[-\frac{(x'-x)^2}{2(34/\sqrt n)^2}-\frac{{x'}^2}{2\cdot24^2}\right].
+\end{equation}
+Let $G_j$ denote the likelihood on the interval between adjacent nodes. The two end intervals depend on just one height. Starting from $F_1(x)=p_1(x)G_0(x)$, we sum over the previous node at each step,
+\begin{equation}
+ F_{j+1}(x')=\sum_x F_j(x)T_n(x'|x)G_j(x,x'),\qquad
+ \Z_n=\sum_x F_n(x)G_n(x).
+\end{equation}
+For a shared curve, $G_j$ includes both episodes at the trial delay and ratio. For independent curves we run the recursion separately for each episode. This sum is exact on the chosen height grid.
+\newpage
+\heading{A common delay and ratio across three bands}
+A pulse can narrow with energy or contain a second peak visible only in the soft band. We allow each band to have its own spline and number of nodes. Lensing requires each of those profiles to reappear with the same delay $\dt$ and scale $r$.
+\sub{Evidence at a fixed alignment}
+Write $L_{ib}[f]$ for the likelihood of a profile in episode $i$ and band $b$, and $f_\tau(t)=f(t-\tau)$. Let $\int\pi(df)$ denote the average over node counts and heights on the previous page. With $y=\ln r$, one shared profile in band $b$ gives
+\begin{equation}
+ Q_b(\dt,y)=\int\pi(df_b)\,L_{1b}[f_b]\,L_{2b}[e^y f_{b,\dt}] .
+\end{equation}
+For independent pulses the two profile averages separate,
+\begin{equation}
+ U_b(\dt)=\left(\int\pi(df_{1b})\,L_{1b}[f_{1b}]\right)
+ \left(\int\pi(df_{2b})\,L_{2b}[f_{2b,\dt}]\right).
+\end{equation}
+Here $\dt$ locates the second episode's support. It imposes no relation between the two independent shapes. The shift of that support is common to all three bands.
+\sub{Combining the energy bands}
+At fixed alignment the disjoint bands give independent Poisson likelihoods. With independent profile priors across bands, the light-curve evidence ratio is
+\begin{equation}
+ \B=\frac{\displaystyle\int\pi_{\rm L}(\dt,y)
+                 \prod_{b=1}^3 Q_b(\dt,y)\dif\dt\dif y}
+               {\displaystyle\int\pi_{\rm U}(\dt)
+                 \prod_{b=1}^3 U_b(\dt)\dif\dt}.
+\end{equation}
+We multiply the band contributions before integrating. Multiplying three separately marginalised Bayes factors would allow each band to choose a different delay and ratio.
+\sub{What changes when a band is split?}
+A split changes both the measured pulse shapes and the prior volume. Each new band adds one profile under $\Lh$ and two under $\Uh$. As a result, a higher Bayes factor can arise even when the shared fit has a lower maximum likelihood.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & B & C & D & E\\
+GRB & 2 bands & 3 bands & 3 bands & 3 bands\\
+\midrule
+081126A & $-5.46$ & $2.49$ & $0.71$ & $4.48$\\
+210812A & $17.75$ & $25.53$ & $24.54$ & $26.42$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small Background-averaged $\ln\B$ from the two event notebooks. B, C and D span 12--538 keV with internal edges at 102, at 27 and 102, and at 50 and 102 keV, respectively. E keeps D's internal edges and lowers the upper bound to 294 keV.}
+\newpage
+\heading{From the light-curve fit to posterior odds}
+Define $Q=\prod_b Q_b$ and $U=\prod_b U_b$. The common delay and ratio link the three bands. Their joint posterior tells us which part of the lens population is compatible with the counts.
+\sub{Reference light-curve calculation}
+For the light-curve comparison we use uniform densities over the interval spanned by the 25 trial delays and in $y$ between $\ln 0.1$ and $\ln 2$. On the grid, let $w_p$ and $v_q$ be trapezoidal integration weights. For any chosen densities $p_{\rm L}$ and $p_{\rm U}$ we compute
+\begin{equation}
+ I_{\rm L}=\sum_{p,q}w_p v_q\,p_{\rm L}(\dt_p,y_q)Q(\dt_p,y_q),
+ \quad I_{\rm U}=\sum_p w_p\,p_{\rm U}(\dt_p)U(\dt_p).
+\end{equation}
+Using the off-source fit, we average the change in likelihood over its uncertainty using quadrature and posterior profile draws. The table shows the full-grid Set E results in natural logs.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+GRB & Fixed background & Averaged & Delay (s) & $r$\\
+\midrule
+081126A & $-1.27$ & $4.48$ & 30.523 & 0.701\\
+210812A & $25.95$ & $26.42$ & 33.228 & 0.228\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two columns give the joint grid maximum for the fixed-background fit. For GRB 081126A, background averaging alone changes the sign of the log Bayes factor. The primary joint fit gives $-11.63$ on the same bands. For GRB 210812A both methods favour the shared profile, with $+7.73$ in the primary fit.
+\sub{Astrophysical weighting}
+For two unrelated detections as the alternative, replace the uniform densities by the simulated lensed delay--ratio density and the unrelated-pair delay density. We retain their probability mass in the search window. With the background correction included, the odds are
+\begin{equation}
+ \mathcal O^{\rm L}_{\rm U}=
+ \frac{2R_{\rm L,2}}{R_{\rm U}^2 T}\,
+ \mathcal B_\Omega\,
+ \frac{I_{\rm L}^{\rm pop}}{I_{\rm U}^{\rm pop}}
+ .
+\end{equation}
+Here $R_{\rm L,2}$ is the rate of systems with exactly two detected images, $R_{\rm U}$ the unlensed detection rate and $T$ the catalogue duration in matching units. The rate factor compares $R_{\rm L,2}T$ systems with approximately $(R_{\rm U}T)^2/2$ unordered pairs. The lensed density is estimated in $(\ln\dt,\ln r)$ and divided by $\dt$ to obtain a density in $(\dt,y)$. For unrelated pairs we use a delay density reflected at zero.
+
+For independent localisations with common sky prior $\pi_\Omega$, the sky factor is
+\[\mathcal B_\Omega=\int p_1(\Omega)p_2(\Omega)/\pi_\Omega(\Omega)\dif\Omega .
+\]
+A single trigger supplies no second independent sky map. We therefore report light-curve results for these tests. The unrelated-pair odds do not describe two intrinsic pulses of one burst.
+\newpage
+\heading{Sanity check with injected episodes}
+Can the fit distinguish a delayed copy from a pulse of similar brightness taken from another burst? We use both episodes of GRBs 081122A, 081126A, 090717A, 110517B, 200716C and 210812A. We fit each episode independently in each band, choosing the node count and allowed shift by marginal likelihood and the heights by their conditional posterior mode.
+\sub{Two injections with the same first episode}
+\textbf{Lensed copy.} We inject the target's fitted first episode twice. We set the delay from the fitted broadband peak times and apply one scale factor to all three bands. The injected $(\dt,r)$ are $(30.379\,{\rm s},0.833)$ for GRB 081126A and $(33.420\,{\rm s},0.346)$ for GRB 210812A. These are input values, distinct from the shared fit to the real data.
+
+\textbf{Unlensed control.} We replace the second image with each of the ten episodes from the other five bursts. We align peaks and rebin in seconds, preserving each donor's time scale. Both cases match the expected net counts of the fitted second episode, about 7,285 and 1,711 counts respectively. The window retains 86--100\% of the donor counts before rescaling. We keep the target's exposure and off-source data and draw Poisson counts for source plus background.
+\sub{Recovery on the pilot grid}
+The dedicated multiband test uses two Poisson repeats per donor, giving 40 pairs. We use 25 height values, 21 ratios and 1,024 background draws. The table gives median $\ln\B$ and counts of paired outcomes.
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+GRB & Copy & Donor & Copy $>$ donor & Donor $\ln\B>0$\\
+\midrule
+081126A & $42.56$ & $-130.27$ & 20/20 & 0/20\\
+210812A & $30.84$ & $10.62$ & 20/20 & 14/20\\
+\bottomrule
+\end{tabular}
+\end{center}
+The median absolute delay errors for copies were 72 and 64 ms, with ratio errors of 0.018 and 0.015. In the separate comparison on identical counts, both methods ranked the copy higher in 20/20 pairs. Those trials use different settings and are reported separately.
+\sub{Full-grid check of the highest-scoring donor}
+We repeated the selected trials with 49 heights, 41 ratios and 4,096 background draws. The donors were GRB 090717A episode 2 and GRB 081122A episode 1, respectively.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Target & Copy $\ln\B$ & Observed $\ln\B$ & Donor $\ln\B$\\
+\midrule
+GRB 081126A & 51.85 & 4.48 & $-46.29$\\
+GRB 210812A & 34.29 & 26.42 & 21.18\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first donor's background correction had only two effective draws, so its magnitude is uncertain. The second donor scores positively despite being unrelated. These selected trials test the ranking at fixed brightness and timing. They cannot calibrate a false-alarm rate for posterior odds.
+
+{\footnotesize\textit{Results from} \texttt{GRB\_multiband\_sanity\_check.ipynb}.}
+\end{document}
