@@ -146,15 +146,15 @@ GRB & Fixed background & Averaged & Delay (s) & $r$\\
 \end{center}
 The last two columns give the joint grid maximum for the fixed-background fit. For GRB 081126A, background averaging alone changes the sign of the log Bayes factor. The primary joint fit gives $-11.63$ on the same bands. For GRB 210812A both methods favour the shared profile, with $+7.73$ in the primary fit.
 \sub{Astrophysical weighting}
-For two unrelated detections as the alternative, replace the uniform densities by the simulated lensed delay--ratio density and the unrelated-pair delay density. We retain their probability mass in the search window. With the background correction included, the odds are
+We use the \texttt{60\_600sigma} catalogue and its rates for both searches. In a year $T=365.25$ days, a pair with delay $t$ can start anywhere in $[0,T-t]$. For the simulated density $f_L(t,y)$ before this cut, let $A_L=\int_0^T (T-t) f_L(t)\,dt$ using its delay marginal, and $A_U=T^2/2$. The population integrals use $(T-t)f_L(t,y)/A_L$ and $(T-t)/A_U$ over the fitted range.
 \begin{equation}
  \mathcal O^{\rm L}_{\rm U}=
- \frac{2R_{\rm L,2}}{R_{\rm U}^2 T}\,
+ \frac{R_{\rm L,2} A_L}{R_{\rm U}^2 A_U}\,
  \mathcal B_\Omega\,
  \frac{I_{\rm L}^{\rm pop}}{I_{\rm U}^{\rm pop}}
  .
 \end{equation}
-Here $R_{\rm L,2}$ is the rate of systems with exactly two detected images, $R_{\rm U}$ the unlensed detection rate and $T$ the catalogue duration in matching units. The rate factor compares $R_{\rm L,2}T$ systems with approximately $(R_{\rm U}T)^2/2$ unordered pairs. The lensed density is estimated in $(\ln\dt,\ln r)$ and divided by $\dt$ to obtain a density in $(\dt,y)$. For unrelated pairs we use a delay density reflected at zero.
+The 1,308 systems with two detected images give $R_{\rm L,2}=1.455\times10^{-3}\,{\rm yr}^{-1}$. With $R_{\rm U}=35.52\,{\rm yr}^{-1}$, the prior odds are $2.071\times10^{-6}$. We convert rates to the time units of the integrals and divide the density in $(\ln t,y)$ by $t$.
 
 For independent localisations with common sky prior $\pi_\Omega$, the sky factor is
 \[\mathcal B_\Omega=\int p_1(\Omega)p_2(\Omega)/\pi_\Omega(\Omega)\dif\Omega .

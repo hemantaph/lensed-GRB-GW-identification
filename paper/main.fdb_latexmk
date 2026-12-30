@@ -1,10 +1,8 @@
 # Fdb version 4
-["pdflatex"] 1798637507.76163 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1798637508.49292 0
-  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1798637506.79259 41190 6de5152f083b7ac2e07840c204cb964d ""
-  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1710106625 2900 1537cc8184ad1792082cd229ecc269f4 ""
+["pdflatex"] 1798654680.51095 "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" "main.pdf" "main" 1798654681.46856 0
+  "/Users/phurailatpamhemantakumar/phd/mypackages/lensed-GRB-GW-identification/paper/main.tex" 1798654679.26588 63350 82e80155c80ad549ee12569f4ed2d4e3 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/fontname/texfonts.map" 1710106625 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updmap/pdftex.map" 1710106625 5472554 f7861620179a71a79d4bd86251f559d0 ""
-  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/tfm/jknappen/ec/tcrm1095.tfm" 1710106625 1536 02c06700a42be0f5a28664c7273f82e7 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmbsy6.tfm" 1710106625 1124 14ccf5552bc7f77ca02a8a402bea8bfb ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmbsy8.tfm" 1710106625 1120 200be8b775682cdf80acad4be5ef57e4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1710106625 1004 54797486969f23fa377b128694d548df ""
@@ -59,7 +57,6 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb" 1710106625 37944 359e864bd06cde3b1cf57bb20757fb06 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb" 1710106625 31099 c85edf1dd5b9e826d67c9c7293b6786c ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb" 1710106625 34694 ad62b13721ee8eda1dcc8993c8bd7041 ""
-  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb" 1710106625 145929 f25e56369a345c4ff583b067cd87ce8e ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/context/base/mkii/supp-pdf.mkii" 1710106625 71627 94eb9990bed73c364d7f53f960cc8c5b ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/generic/atbegshi/atbegshi.sty" 1710106625 24708 5584a51a7101caf7e6bbf1fc27d8f7b1 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty" 1710106625 40635 c40361e206be584d448876bba8a64a3b ""
@@ -120,9 +117,9 @@
   "fig/grb220730659_fit.pdf" 1798634699.38275 21743 e45435eb277a2535b77e1f12f31d962e ""
   "fig/joint_olu_distribution.pdf" 1798635183.14643 18737 876cbc9ac0584b42542e0d0d6722dc8a ""
   "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1798453732.87938 373521 594874936df2aabdebd467b42b3773e4 ""
-  "main.aux" 1798637508.39947 10764 cc1ba81baa471274e0e44736707e6e11 "pdflatex"
-  "main.out" 1798637508.40053 5327 ad17fb2f10f7db64cb8a2aea79e27ef2 "pdflatex"
-  "main.tex" 1798637506.79259 41190 6de5152f083b7ac2e07840c204cb964d ""
+  "main.aux" 1798654681.36446 14192 c76dc1e719100a35516bfd301bafe6b4 "pdflatex"
+  "main.out" 1798654681.36636 5777 672cb43f07a6a6234b6a1c3a1f372183 "pdflatex"
+  "main.tex" 1798654679.26588 63350 82e80155c80ad549ee12569f4ed2d4e3 ""
   (generated)
   "main.aux"
   "main.log"

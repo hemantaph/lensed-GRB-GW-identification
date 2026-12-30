@@ -75,10 +75,13 @@ def bin_events(events, edges):
             out[:,c-1] += np.histogram(t[keep][channel[keep]==c], edges)[0]
     return out
 
-def load_raw(event):
+def load_raw(event, refine=1):
+    """Subdivide bins without changing the selected windows or physical delay grid."""
+    if not isinstance(refine, int) or refine < 1:
+        raise ValueError("refine must be a positive integer")
     cfg, events, raw = EVENTS[event], read_events(event), {}
     for ep in range(2):
-        edges = cfg['start'] + ep*cfg['delay'] + cfg['dt']*np.arange(-12, 205)
+        edges = cfg['start'] + ep*cfg['delay'] + cfg['dt'] * (np.arange(-12*refine, 204*refine+1) / refine)
         raw['on', ep] = dict(t=.5*(edges[1:]+edges[:-1]), a=bin_events(events, edges))
         times, counts = [], []
         for a, b in cfg['off'][ep]:
@@ -89,7 +92,11 @@ def load_raw(event):
 
 def make_data(event, raw, groups):
     """Data object with one entry per band in `groups`."""
-    d = dict(dt=EVENTS[event]['dt'], delay0=EVENTS[event]['delay'], bands=[band_name(g) for g in groups], on=[], off=[])
+    refine, remainder = divmod(len(raw['on', 0]['t']), 216)
+    if remainder or refine < 1 or len(raw['on', 1]['t']) != 216*refine:
+        raise ValueError("Unexpected episode window")
+    grid = dict(support=192*refine, pad=12*refine, shifts=SHIFTS*refine, nodes=NODES)
+    d = dict(dt=EVENTS[event]['dt']/refine, window=192*EVENTS[event]['dt'], grid=grid, delay0=EVENTS[event]['delay'], bands=[band_name(g) for g in groups], on=[], off=[])
     for key in ('on', 'off'):
         for ep in range(2):
             a = raw[key, ep]['a']
@@ -144,9 +151,16 @@ def markov_prior(n, x, smooth=SMOOTH):
     logp1 = -.5*(x/10.)**2
     return logp1 - logsumexp(logp1), logT
 
-def segment_loglik(N, E, bg, n, h, r, shift):
+def segment_loglik(N, E, bg, n, h, r, shift, support=192):
     """Exact Poisson log-likelihood ratio of each spline segment: first[x], middle[j,x,x'], last[x]."""
-    m, H, start = 192//n, len(h), 12+int(shift)
+    m, rem = divmod(support, n)
+    H, start = len(h), (len(N) - support)//2 + int(shift)
+    if rem or m < 1 or (m > 1 and m % 2) or start < 0 or start + support > len(N):
+        raise ValueError("Invalid spline spacing or shift")
+    if m == 1:  # Each bin centre coincides with one node.
+        sl = slice(start, start + support)
+        ll = N[sl,None]*np.log1p(r*h/bg[sl,None]) - E[sl,None]*r*h
+        return ll[0], np.broadcast_to(ll[1:,None,:], (n-1,H,H)), np.zeros(H)
     def seg(starts, template):
         idx = np.asarray(starts)[:,None] + np.arange(len(template))
         lg = np.log1p(r*template[None]/bg[idx][:,:,None])
@@ -155,7 +169,7 @@ def segment_loglik(N, E, bg, n, h, r, shift):
     mid = seg(start + m//2 + m*np.arange(n-1), (1-u)*np.repeat(h,H) + u*np.tile(h,H))
     v = ((np.arange(m//2)+.5)/(m//2))[:,None]
     first = seg([start], v*h)[0]
-    last = seg([start+192-m//2], (1-v)*h)[0]
+    last = seg([start+support-m//2], (1-v)*h)[0]
     return first, mid.reshape(n-1,H,H), last
 
 def join(a, b):
@@ -196,10 +210,12 @@ def modal_heights(edges, prior, h):
         ids.append(int(bp[ids[-1]]))
     return h[ids[::-1]]
 
-def spline(heights, shift=0):
+def spline(heights, shift=0, grid=None):
+    size, pad = (192, 12) if grid is None else (grid['support'], grid['pad'])
     n = len(heights)
-    nodes = np.r_[0., (np.arange(n)+.5)*192/n, 192.] + 12 + shift
-    return np.interp(np.arange(216)+.5, nodes, np.r_[0., heights, 0.])
+    nodes = np.r_[0., (np.arange(n)+.5)*size/n, size] + pad + shift
+    return np.interp(np.arange(size+2*pad)+.5, nodes, np.r_[0., heights, 0.])
+
 
 def log_cell(x):
     """Log trapezoidal weights."""
@@ -208,16 +224,19 @@ def log_cell(x):
 
 SHIFTS = np.arange(-12, 13)
 
-def compute_band(on, bg, b, H, R, smooth):
+def compute_band(on, bg, b, H, R, smooth, grid=None):
+    if grid is None:
+        grid = dict(nodes=NODES, shifts=SHIFTS, support=192, pad=12)
+    nodes, shifts = grid['nodes'], grid['shifts']
     x = x_grid(H); h = x*x
     y = np.linspace(np.log(.1), np.log(2.), R)
-    Z1, Z2, ZL = np.empty(len(NODES)), np.empty((len(NODES),25)), np.empty((len(NODES),R,25))
-    for k, n in enumerate(NODES):
+    Z1, Z2, ZL = np.empty(len(nodes)), np.empty((len(nodes),len(shifts))), np.empty((len(nodes),R,len(shifts)))
+    for k, n in enumerate(nodes):
         prior = markov_prior(n, x, smooth)
-        edges = lambda ep, r, s: segment_loglik(on[ep]['N'][b], on[ep]['E'], bg[b][ep], n, h, r, s)
+        edges = lambda ep, r, s: segment_loglik(on[ep]['N'][b], on[ep]['E'], bg[b][ep], n, h, r, s, grid['support'])
         e1 = edges(0, 1., 0)
         Z1[k] = forward(e1, prior)
-        for j, s in enumerate(SHIFTS):
+        for j, s in enumerate(shifts):
             Z2[k,j] = forward(edges(1, 1., s), prior)
             for i, lny in enumerate(y):
                 ZL[k,i,j] = forward(join(e1, edges(1, np.exp(lny), s)), prior)
@@ -226,27 +245,31 @@ def compute_band(on, bg, b, H, R, smooth):
 
 def morphology(d, H, R):
     """Evidence grids and morphology Bayes factor for a one-band data object."""
+    grid = d.get('grid', dict(nodes=NODES, shifts=SHIFTS, support=192, pad=12))
+    nodes, shifts = grid['nodes'], grid['shifts']
     bg = backgrounds(d)
-    q = compute_band(d['on'], bg, 0, H, R, SMOOTH)
+    q = compute_band(d['on'], bg, 0, H, R, SMOOTH, grid)
     y = np.linspace(np.log(.1), np.log(2.), R)
-    z = dict(d=d, H=H, R=R, smooth=SMOOTH, bg=bg, bands=[q], shifts=SHIFTS, y=y, t=d['delay0']+SHIFTS*d['dt'])
-    avg = lambda a: logsumexp(a, axis=0) - np.log(len(NODES))
+    z = dict(d=d, H=H, R=R, smooth=SMOOTH, bg=bg, bands=[q], shifts=shifts, y=y, t=d['delay0']+shifts*d['dt'])
+    avg = lambda a: logsumexp(a, axis=0) - np.log(len(nodes))
     z['L'], z['U'] = avg(q['ZL']), avg(q['Z1']) + avg(q['Z2'])
     wt, wy = log_cell(z['t']), log_cell(y)
     z['wL'] = wy[:,None] + wt - np.log(np.ptp(y)) - np.log(np.ptp(z['t']))
     z['wU'] = wt - np.log(np.ptp(z['t']))
     z['lnB'] = logsumexp(z['L']+z['wL']) - logsumexp(z['U']+z['wU'])
     i, j = np.unravel_index((z['L']+z['wL']).argmax(), z['L'].shape)
-    z['dt_map'], z['r_map'], z['shift_map'] = z['t'][j], np.exp(y[i]), SHIFTS[j]
+    z['dt_map'], z['r_map'], z['shift_map'] = z['t'][j], np.exp(y[i]), shifts[j]
     return z
 
 def analyse(d, H, R):
     smooth = SMOOTH
+    grid = d.get('grid', dict(nodes=NODES, shifts=SHIFTS, support=192, pad=12))
+    nodes, shifts = grid['nodes'], grid['shifts']
     bg = backgrounds(d)
-    bands = [compute_band(d['on'], bg, b, H, R, smooth) for b in range(3)]
-    avg = lambda a: logsumexp(a, axis=0) - np.log(len(NODES))
+    bands = [compute_band(d['on'], bg, b, H, R, smooth, grid) for b in range(3)]
+    avg = lambda a: logsumexp(a, axis=0) - np.log(len(nodes))
     y = np.linspace(np.log(.1), np.log(2.), R)
-    z = dict(d=d, H=H, R=R, smooth=smooth, bg=bg, bands=bands, shifts=SHIFTS, y=y, t=d['delay0']+SHIFTS*d['dt'])
+    z = dict(d=d, H=H, R=R, smooth=smooth, bg=bg, bands=bands, shifts=shifts, y=y, t=d['delay0']+shifts*d['dt'])
     z['L_b'] = [avg(q['ZL']) for q in bands]
     z['U_b'] = [avg(q['Z1']) + avg(q['Z2']) for q in bands]
     z['L'], z['U'] = sum(z['L_b']), sum(z['U_b'])
@@ -256,7 +279,7 @@ def analyse(d, H, R):
     z['lnB'] = logsumexp(z['L']+z['wL']) - logsumexp(z['U']+z['wU'])
     z['post'] = np.exp(z['L'] + z['wL'] - logsumexp(z['L']+z['wL']))
     i, j = np.unravel_index(z['post'].argmax(), z['post'].shape)
-    z['r_map'], z['dt_map'], z['shift_map'] = np.exp(y[i]), z['t'][j], SHIFTS[j]
+    z['r_map'], z['dt_map'], z['shift_map'] = np.exp(y[i]), z['t'][j], shifts[j]
     return z
 
 def draw_profiles(z, model, logw, draws, rng):
@@ -265,12 +288,14 @@ def draw_profiles(z, model, logw, draws, rng):
     nb = len(d['bands'])
     mass = ((z['L'] if model=='L' else z['U']) + logw).ravel()
     idx = rng.choice(mass.size, draws, p=np.exp(mass-logsumexp(mass)))
-    out = np.empty((draws, 2, nb, 216))
+    grid = d.get('grid', dict(nodes=NODES, support=192, pad=12))
+    nodes = grid['nodes']
+    out = np.empty((draws, 2, nb, len(d['on'][0]['t'])))
     def edges(b, n, ep, r, s):
         on = d['on'][ep]
-        return segment_loglik(on['N'][b], on['E'], z['bg'][b][ep], n, h, r, s)
+        return segment_loglik(on['N'][b], on['E'], z['bg'][b][ep], n, h, r, s, grid['support'])
     def pick_nodes(logZ, size):
-        return rng.choice(len(NODES), size, p=np.exp(logZ-logsumexp(logZ)))
+        return rng.choice(len(nodes), size, p=np.exp(logZ-logsumexp(logZ)))
     for flat in np.unique(idx):
         who = np.flatnonzero(idx == flat)
         i, j = np.unravel_index(flat, z['L'].shape) if model=='L' else (None, flat)
@@ -281,17 +306,17 @@ def draw_profiles(z, model, logw, draws, rng):
                 ks = pick_nodes(q['ZL'][:,i,j], len(who))
                 r = np.exp(z['y'][i])
                 for k in np.unique(ks):
-                    w, n = who[ks==k], NODES[k]
+                    w, n = who[ks==k], nodes[k]
                     hs = sample_heights(join(edges(b,n,0,1.,0), edges(b,n,1,r,s)), markov_prior(n,x,z['smooth']), h, len(w), rng)
-                    out[w,0,b] = [spline(v) for v in hs]
-                    out[w,1,b] = [r*spline(v,s) for v in hs]
+                    out[w,0,b] = [spline(v, grid=grid) for v in hs]
+                    out[w,1,b] = [r*spline(v,s, grid=grid) for v in hs]
             else:
                 for ep, logZ, sh in ((0, q['Z1'], 0), (1, q['Z2'][:,j], s)):
                     ks = pick_nodes(logZ, len(who))
                     for k in np.unique(ks):
-                        w, n = who[ks==k], NODES[k]
+                        w, n = who[ks==k], nodes[k]
                         hs = sample_heights(edges(b,n,ep,1.,sh), markov_prior(n,x,z['smooth']), h, len(w), rng)
-                        out[w,ep,b] = [spline(v,sh) for v in hs]
+                        out[w,ep,b] = [spline(v,sh, grid=grid) for v in hs]
     return out
 
 def background_weights(z, profiles, points=9):
@@ -340,7 +365,10 @@ def window_counts(raw, groups, z):
     M, B, V, mask = np.empty((2,3)), np.empty((2,3)), np.empty((2,3)), []
     for ep in range(2):
         shift = z['shift_map'] if ep else 0
-        m = np.zeros(216, bool); m[12+shift:204+shift] = True
+        grid = d.get('grid', dict(pad=12, support=192))
+        start = grid['pad'] + shift
+        m = np.zeros(len(d['on'][ep]['t']), bool)
+        m[start:start+grid['support']] = True
         mask.append(m)
         on, off = d['on'][ep], d['off'][ep]
         a, c = off['t'].min(), off['t'].max()
@@ -424,22 +452,23 @@ def recover(event, raw, seed, heights, ratios, draws, colours):
                 ess_multi=min(b['ess'].values()), fixed=multi['lnB'], morph_fixed=z['lnB'])
 
 def independent_fit(event, ep, b, data, bg):
+    grid = data[event]['grid']
     on = data[event]['on'][ep]
     x = x_grid(49)
     best = -np.inf
-    for n in NODES:
+    for n in grid['nodes']:
         prior = markov_prior(n, x)
-        for shift in (SHIFTS if ep else [0]):
-            edges = segment_loglik(on['N'][b], on['E'], bg[event][b][ep], n, x*x, 1., shift)
+        for shift in (grid['shifts'] if ep else [0]):
+            edges = segment_loglik(on['N'][b], on['E'], bg[event][b][ep], n, x*x, 1., shift, grid['support'])
             score = forward(edges, prior)
             if score > best:
                 best = score
-                curve = spline(modal_heights(edges, prior, x*x), shift)
+                curve = spline(modal_heights(edges, prior, x*x), shift, grid)
     return curve
 
 
-def prepare():
-    raw = {e:load_raw(e) for e in EVENTS}
+def prepare(refine=1):
+    raw = {e:load_raw(e, refine=refine) for e in EVENTS}
     data = {e:make_data(e,raw[e],groups) for e in EVENTS}
     bg = {e:backgrounds(data[e]) for e in EVENTS}
     templates = {}
@@ -459,14 +488,17 @@ def source_pair(event, donor, data, templates):
     peak = lambda s: s.sum(0).argmax()
     shift = peak(second)-peak(first)
     # Different subpeaks dominate GRB110517B. Keep the copy inside the delay grid.
-    if shift not in SHIFTS:
+    shifts = data[event]['grid']['shifts']
+    if abs(shift) <= max(shifts):
+        shift = shifts[np.argmin(abs(shifts - shift))]
+    else:
         shift = 0
     pulse_event, ep = donor or (event,0)
     pulse = templates[pulse_event,ep]
-    width = EVENTS[pulse_event]['dt']
-    dt = EVENTS[event]['dt']
-    t = (np.arange(217)-peak(pulse)-.5)*width
-    edges = (np.arange(217)-peak(first)-shift-.5)*dt
+    width = data[pulse_event]['dt']
+    dt = data[event]['dt']
+    t = (np.arange(pulse.shape[1]+1)-peak(pulse)-.5)*width
+    edges = (np.arange(first.shape[1]+1)-peak(first)-shift-.5)*dt
     cumulative = np.c_[np.zeros(3),pulse.cumsum(1)]*width
     shifted = np.array([np.diff(np.interp(edges,t,row))/dt for row in cumulative])
     retained = shifted.sum()*dt/(pulse.sum()*width)
@@ -489,7 +521,7 @@ def trials(event, prepared):
             sim = raw[event].copy()
             for ep,curve in enumerate((first,second)):
                 on = data[event]['on'][ep]
-                a = np.zeros((216,6))
+                a = np.zeros((len(on['t']),6))
                 a[:,0] = on['E']
                 for b,g in enumerate(groups):
                     a[:,g[0]-1] = rng.poisson(on['E']*(bg[event][b][ep]+curve[b]))

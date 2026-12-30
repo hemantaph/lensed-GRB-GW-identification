@@ -13,8 +13,9 @@ def read(name):
     return json.loads((lib.LER_DIR / name).read_text())
 
 # Direct integration of each lognormal delay kernel over the survey window.
-ru, rl = [read('meta_'+k+'_powerlaw.json')['total_rate'][-1] for k in ('unlensed','lensed')]
-sim = read('n_lensed_param_detectable_powerlaw.json')
+ru = read('meta_unlensed_powerlaw.json')['total_rate'][-1]
+rl = read('meta_lensed_powerlaw_60_600sigma.json')['total_rate'][-1]
+sim = read('n_lensed_param_detectable_powerlaw_60_600sigma.json')
 det = np.array(sim['pdet_net']) == 1
 n = det.sum(1)
 rl2 = rl*(n == 2).sum()/(n >= 2).sum()
@@ -22,9 +23,9 @@ times = np.array(sim['time_delays'])[det & (n == 2)[:,None]].reshape(-1,2)
 days = np.abs(np.diff(times).ravel())/86400
 x = np.log(days)
 s = x.std(ddof=1)*2*len(x)**(-1/6)
-window = np.quantile(days,.9,method='inverted_cdf')
+T = 365.25  # Julian year in days
+window = T  # The catalogue selection cut does not enter the normalization.
 z = (np.log(window)-x)/s
-T = 10*365.25
 il = (T*ndtr(z)-np.exp(x+s*s/2)*ndtr(z-s)).mean()
 iu = T*window-window**2/2
 prior = 365.25*rl2/ru**2*il/iu
@@ -43,6 +44,9 @@ f = norm.pdf(np.log(d[:,None]),loc=x,scale=s).mean(1)/d
 bt = f*iu/il
 check(prior,a.prior_odds)
 check(bt,a.B_time)
+production_bt, production_prior = lib.one_year_timing(d)
+check(bt,production_bt)
+check(prior,production_prior)
 
 pairs = pd.read_csv(lib.CAT_DIR/'GRB_posterior_odds_sky_time.csv')
 sky = lib.compute_sky_table(pairs)

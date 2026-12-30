@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024/Homebrew) (preloaded format=pdflatex 2024.10.29)  30 DEC 2026 21:37
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024/Homebrew) (preloaded format=pdflatex 2024.10.29)  31 DEC 2026 02:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -476,57 +476,66 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) [1
 
 {/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updm
-ap/pdftex.map}{/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/e
-nc/dvips/cm-super/cm-super-ts1.enc}]
-<fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf, id=129, 438.15854p
+ap/pdftex.map}] [2]
+<fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf, id=145, 438.15854p
 t x 418.73814pt>
 File: fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf Graphic file (
 type pdf)
 <use fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf>
 Package pdftex.def Info: fig/lensed_unlensed_grb_time_delay_magnification_ratio
-.pdf  used on input line 91.
+.pdf  used on input line 67.
 (pdftex.def)             Requested size: 341.43307pt x 326.29497pt.
- [2] [3 <./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf>]
-<fig/joint_olu_distribution.pdf, id=184, 607.068pt x 238.49101pt>
+ [3 <./fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf>]
+<fig/joint_olu_distribution.pdf, id=192, 607.068pt x 238.49101pt>
 File: fig/joint_olu_distribution.pdf Graphic file (type pdf)
 <use fig/joint_olu_distribution.pdf>
-Package pdftex.def Info: fig/joint_olu_distribution.pdf  used on input line 123
-.
+Package pdftex.def Info: fig/joint_olu_distribution.pdf  used on input line 98.
+
 (pdftex.def)             Requested size: 400.61703pt x 157.3827pt.
-<fig/grb220730659_fit.pdf, id=185, 534.79799pt x 153.2124pt>
+<fig/grb220730659_fit.pdf, id=193, 534.79799pt x 153.2124pt>
 File: fig/grb220730659_fit.pdf Graphic file (type pdf)
 <use fig/grb220730659_fit.pdf>
-Package pdftex.def Info: fig/grb220730659_fit.pdf  used on input line 127.
+Package pdftex.def Info: fig/grb220730659_fit.pdf  used on input line 102.
 (pdftex.def)             Requested size: 432.48051pt x 123.90263pt.
  [4
 
 ] [5 <./fig/joint_olu_distribution.pdf> <./fig/grb220730659_fit.pdf>]
-<fig/grb210812a_fit.pdf, id=295, 448.07399pt x 263.78549pt>
+<fig/grb210812a_fit.pdf, id=307, 448.07399pt x 263.78549pt>
 File: fig/grb210812a_fit.pdf Graphic file (type pdf)
 <use fig/grb210812a_fit.pdf>
-Package pdftex.def Info: fig/grb210812a_fit.pdf  used on input line 154.
+Package pdftex.def Info: fig/grb210812a_fit.pdf  used on input line 129.
 (pdftex.def)             Requested size: 414.2738pt x 243.88907pt.
  [6
 
- <./fig/grb210812a_fit.pdf>] [7
+ <./fig/grb210812a_fit.pdf>] [7] [8] [9] [10]
+Underfull \hbox (badness 1163) in paragraph at lines 258--260
+\OT1/cmr/m/n/10.95 The anal-y-sis code and saved re-sults are avail-able at []$
+\OT1/cmtt/m/n/10.95 https : / / github . com / hemantaph /
+ []
 
-] [8] [9]
-[10] [11] [12] [13] [14] (./main.aux)
+
+Underfull \hbox (badness 2443) in paragraph at lines 258--260
+\OT1/cmr/m/n/10.95 re-side in $\OT1/cmtt/m/n/10.95 node _ based _ bayes _ facto
+r/$ \OT1/cmr/m/n/10.95 and $\OT1/cmtt/m/n/10.95 node _ based _ bayes _ factor /
+ six _ candidates/$\OT1/cmr/m/n/10.95 .
+ []
+
+[11] [12] [13] [14] [15] [16] [17] (./main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-02-20>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: AD17FB2F10F7DB64CB8A2AEA79E27EF2;5327.
+(rerunfilecheck)             Checksum: 672CB43F07A6A6234B6A1C3A1F372183;5777.
  ) 
 Here is how much of TeX's memory you used:
- 11029 strings out of 474116
- 170536 string characters out of 5732612
- 1946187 words of memory out of 5000000
- 33154 multiletter control sequences out of 15000+600000
- 571273 words of font info for 86 fonts, out of 8000000 for 9000
+ 11041 strings out of 474116
+ 170656 string characters out of 5732612
+ 1947187 words of memory out of 5000000
+ 33156 multiletter control sequences out of 15000+600000
+ 570932 words of font info for 85 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,16n,79p,1491b,563s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,16n,79p,2023b,557s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/
 amsfonts/cm/cmbx10.pfb></opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dis
 t/fonts/type1/public/amsfonts/cm/cmbx12.pfb></opt/homebrew/Cellar/texlive/20240
@@ -553,12 +562,11 @@ exmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></opt/homebrew/Cellar/texliv
 e/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></opt/h
 omebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/
 cm/cmtt10.pfb></opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/t
-ype1/public/amsfonts/symbols/msbm10.pfb></opt/homebrew/Cellar/texlive/20240312_
-3/share/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb>
-Output written on main.pdf (14 pages, 666151 bytes).
+ype1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (17 pages, 683452 bytes).
 PDF statistics:
- 557 PDF objects out of 1000 (max. 8388607)
- 403 compressed objects within 5 object streams
- 101 named destinations out of 1000 (max. 500000)
+ 599 PDF objects out of 1000 (max. 8388607)
+ 442 compressed objects within 5 object streams
+ 113 named destinations out of 1000 (max. 500000)
  197 words of extra memory for PDF output out of 10000 (max. 10000000)
 

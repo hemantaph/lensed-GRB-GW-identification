@@ -11,6 +11,7 @@ import healpy as hp
 import numpy as np
 import pandas as pd
 from astropy.io import fits
+from scipy.integrate import quad
 from scipy.optimize import minimize
 from scipy.special import expit, logsumexp
 from scipy.stats import chi2, gaussian_kde
@@ -31,6 +32,7 @@ OUT_DIR = REPO / 'short_grb_node_analysis'
 BANDS = [(10.0, 50.0), (50.0, 100.0), (100.0, 300.0)]
 BAND_NAMES = ['10-50 keV', '50-100 keV', '100-300 keV']
 
+# Defaults for the separate long-GRB fit, which supplies its own binned arrays.
 NODES = [6, 8, 12, 16, 24, 32, 48, 96]
 SHIFTS = np.arange(-12, 13)
 SMOOTH = 34.0
@@ -57,7 +59,7 @@ def _get_neigh():
 # ---------------------------------------------------------------------------
 
 def load_population():
-    with (LER_DIR / 'n_lensed_param_detectable_powerlaw.json').open() as f:
+    with (LER_DIR / 'n_lensed_param_detectable_powerlaw_60_600sigma.json').open() as f:
         sim = json.load(f)
     detected = np.asarray(sim['pdet_net']) == 1
     two = detected.sum(axis=1) == 2
@@ -73,6 +75,32 @@ def load_population():
     kde_joint = gaussian_kde(np.vstack([log_dt, log_r]), bw_method=lambda k: 2.0 * k.scotts_factor())
     kde_td = gaussian_kde(log_dt, bw_method=kde_joint.factor)
     return dict(kde_joint=kde_joint, kde_td=kde_td)
+
+
+# The 90th-percentile delay cut screens candidates only. Normalize both
+# hypotheses over the full one-year observing interval.
+OBSERVATION_DAYS = 365.25
+
+def one_year_timing(delay_days):
+    t = np.asarray(delay_days, dtype=float)
+    T = OBSERVATION_DAYS
+    if not np.all((t > 0) & (t < T)):
+        raise ValueError("Trigger separations must lie within one Julian year.")
+
+    sim = json.loads((LER_DIR / 'n_lensed_param_detectable_powerlaw_60_600sigma.json').read_text())
+    n = (np.asarray(sim['pdet_net']) == 1).sum(axis=1)
+    rate_l = json.loads((LER_DIR / 'meta_lensed_powerlaw_60_600sigma.json').read_text())['total_rate'][-1]
+    rate_u = json.loads((LER_DIR / 'meta_unlensed_powerlaw.json').read_text())['total_rate'][-1]
+    rate_l2 = rate_l * (n == 2).sum() / (n >= 2).sum()
+
+    kde = load_population()['kde_td']
+    # Integrate in log days. The common survey-edge factor cancels at fixed t.
+    I_L = quad(lambda x: (T - np.exp(x))*kde([x])[0], -np.inf, np.log(T))[0]
+    I_U = T**2 / 2
+    density = kde(np.log(t)) / t
+    B_time = density * I_U / I_L
+    prior = 365.25 * rate_l2 / rate_u**2 * I_L / I_U
+    return B_time, prior
 
 
 def cond_ratio_logprior(pop, delay_days: float, y: np.ndarray) -> np.ndarray:
@@ -186,6 +214,9 @@ def isolate_overlapping_lobe(p1: np.ndarray, p2: np.ndarray, level: float = 0.90
 
 
 def compute_sky_table(pairs: pd.DataFrame) -> pd.DataFrame:
+    # The upstream sky catalogue can carry timing columns from an older survey.
+    pairs = pairs.copy()
+    pairs['B_time'], prior = one_year_timing(pairs['delay_days'])
     manifest = pd.read_csv(CAT_DIR / 'sky_map_manifest.csv').set_index('event')
     uniq = sorted(set(pairs['earlier_grb']) | set(pairs['later_grb']))
     maps = {g: load_map_ring128(g, manifest)[0] for g in uniq}
@@ -194,11 +225,11 @@ def compute_sky_table(pairs: pd.DataFrame) -> pd.DataFrame:
         info = isolate_overlapping_lobe(maps[row.earlier_grb], maps[row.later_grb])
         B_sky = info['B_sky_lobe'] if info['lobe_adjusted'] else float(row.sky_bayes_factor)
         BLU_ts = float(row.B_time) * B_sky
-        OLU_ts = BLU_ts * float(row.prior_odds_delay_window)
+        OLU_ts = BLU_ts * prior
         rows.append(dict(
             earlier_grb=row.earlier_grb, later_grb=row.later_grb,
             delay_days=float(row.delay_days), B_time=float(row.B_time),
-            prior_odds=float(row.prior_odds_delay_window),
+            prior_odds=prior,
             B_sky_orig=float(row.sky_bayes_factor),
             B_sky_used=B_sky,
             BLU_time_sky=BLU_ts, OLU_time_sky=OLU_ts,
@@ -218,40 +249,23 @@ def load_bank_metadata():
     return pairs, idx, tte_files
 
 
-def active_pulse_span(tr: dict) -> float:
-    """Measure the >=3-sigma active emission span (10-300 keV, 24 ms rolling boxcar)
-    inside [t90_start - 0.15, t90_start + t90 + 0.15] so noisy T90 tails do not
-    inflate the 192-bin spline window with empty background."""
-    ivs = tr['bg_intervals'].reshape(-1, 2)
-    b_counts, b_exp = 0.0, 0.0
-    for lo, hi in ivs:
-        lo, hi = max(lo, -24.0), min(hi, 60.0)
-        if hi - lo >= 0.5:
-            e = np.linspace(lo, hi, 1 + max(2, int(np.ceil((hi - lo) / 0.25))))
-            Eo, No = bin_trigger(tr, e)
-            b_counts += float(No.sum())
-            b_exp += float(Eo.sum())
-    bg_rate = b_counts / max(b_exp, 1e-6)
-    lo, hi = tr['t90_start'] - 0.15, tr['t90_start'] + tr['t90'] + 0.15
-    edges = np.arange(lo, hi + 0.008, 0.008)
-    if len(edges) < 4:
-        return max(min(tr['t90'], 0.5), 0.048)
-    E, N = bin_trigger(tr, edges)
-    N3 = np.convolve(N.sum(0), np.ones(3), mode='same')
-    B3 = np.convolve(E * bg_rate, np.ones(3), mode='same')
-    snr = (N3 - B3) / np.sqrt(np.maximum(B3, 1.0))
-    t_mid = 0.5 * (edges[1:] + edges[:-1])
-    sig = snr >= 3.0
-    if sig.any():
-        return max(float(t_mid[sig][-1] - t_mid[sig][0]), 0.048)
-    return max(min(tr['t90'], 0.5), 0.048)
+# Equal prior mass at each spacing. Match the old transition scale at W=768 ms.
+# Standard window around each peak (ms): fast rise, slow decay.
+WINDOW_PRE_MS, WINDOW_POST_MS = 384, 1152
+STANDARD_DT = .004
+SPACING_MS = (8, 16, 32, 64, 128, 256)
 
 
-def choose_dt(tr1: dict, tr2: dict) -> float:
-    teff = max(active_pulse_span(tr1), active_pulse_span(tr2))
-    w_target = float(np.clip(1.6 * teff + 0.16, 0.256, 2.5))
-    dt_ms = max(2, int(np.ceil(1000.0 * w_target / 192.0)))
-    return dt_ms / 1000.0
+def physical_grid(width_ms, dt):
+    """Keep physical node spacings fixed. Split unused time between both ends."""
+    if dt not in (.002, .004, .008) or width_ms <= 0 or width_ms % 16:
+        raise ValueError("Use 2, 4 or 8 ms bins and a positive width divisible by 16 ms")
+    step = round(dt * 1000)
+    # A spacing larger than the window gives the same single central node.
+    nodes = [max(1, width_ms // spacing) for spacing in SPACING_MS]
+    spacing_bins = {n: spacing // step for n, spacing in zip(nodes, SPACING_MS)}
+    return dict(support=width_ms // step, pad=48 // step, shifts=np.arange(-48,49,8) // step,
+                nodes=nodes, spacing_bins=spacing_bins, scale=np.sqrt(width_ms / 768))
 
 
 def read_trigger_events(bn: str, idx: pd.DataFrame, tte_files: pd.DataFrame):
@@ -307,7 +321,7 @@ def bin_trigger(trig_data: dict, edges: np.ndarray) -> tuple[np.ndarray, np.ndar
 
 def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
                     cache: dict, idx: pd.DataFrame, tte_files: pd.DataFrame,
-                    dt: float | None = None) -> dict:
+                    dt: float = .004, window: float | None = None) -> dict:
     bns = ['bn' + ev1_name[3:], 'bn' + ev2_name[3:]]
     trigs = []
     for bn in bns:
@@ -315,18 +329,20 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
             cache[bn] = read_trigger_events(bn, idx, tte_files)
         trigs.append(cache[bn])
     if dt is None:
-        dt = choose_dt(trigs[0], trigs[1])
+        dt = .004
+    peaks = []
+    peak_dt = .004
 
     on_list, off_list = [], []
     for tr in trigs:
         # Center on the 10-300 keV peak within [t90_start - 0.25, t90_start + t90 + 0.25]
-        # so asymmetric pulses don't hit the +-12 bin shift boundary.
+        # so asymmetric pulses don't hit the alignment boundary.
         p_lo = tr['t90_start'] - 0.25
         p_hi = tr['t90_start'] + tr['t90'] + 0.25
-        p_edges = np.arange(p_lo, p_hi + dt, dt)
+        p_edges = np.arange(p_lo, p_hi + peak_dt, peak_dt)
         if len(p_edges) >= 3:
             Ep, Np = bin_trigger(tr, p_edges)
-            rate_tot = Np.sum(axis=0) / np.maximum(Ep, 1e-6 * dt)
+            rate_tot = Np.sum(axis=0) / np.maximum(Ep, 1e-6 * peak_dt)
             # 3-bin boxcar smoothing to avoid single-bin noise spikes
             if len(rate_tot) >= 3:
                 rate_sm = np.convolve(rate_tot, np.ones(3) / 3.0, mode='same')
@@ -335,8 +351,27 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
             center = float(0.5 * (p_edges[1:] + p_edges[:-1])[int(np.argmax(rate_sm))])
         else:
             center = tr['t90_start'] + 0.5 * tr['t90']
-        start = center - 96 * dt
-        edges = start + dt * np.arange(-12, 205)
+        # Stay within T90 so the unshifted support includes the catalogue interval.
+        center = np.clip(center, tr['t90_start'], tr['t90_start'] + tr['t90'])
+        peaks.append(float(center))
+
+    # Standard analysis window, identical for every event: fixed offsets from each
+    # trigger's own 10-300 keV peak. Short GRBs rise fast and decay slowly, so the
+    # window is asymmetric (short pre-peak, long post-peak).
+    intervals = np.array([[tr['t90_start'] - peak, tr['t90_start'] + tr['t90'] - peak]
+                          for tr, peak in zip(trigs, peaks)])
+    left, right = -WINDOW_PRE_MS, WINDOW_POST_MS
+    width_ms = right - left
+    if window is not None:  # optional symmetric widening for robustness checks only
+        requested = round(1000 * window)
+        if requested < width_ms or not np.isclose(window, requested/1000):
+            raise ValueError("Requested window must be >= the standard window")
+        left -= (requested - width_ms)//2
+        width_ms = requested
+    grid = physical_grid(width_ms, dt)
+    size, pad = grid['support'], grid['pad']
+    for tr, peak in zip(trigs, peaks):
+        edges = peak + left/1000 + dt * np.arange(-pad, size+pad+1)
         E_on, N_on = bin_trigger(tr, edges)
         # Guard against rare zero-exposure edge bins
         if np.any(E_on <= 0):
@@ -388,7 +423,8 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
     return dict(
         pair=f'{ev1_name} / {ev2_name}',
         earlier=ev1_name, later=ev2_name,
-        delay_days=delay_days, dt=dt,
+        delay_days=delay_days, dt=dt, grid=grid, window=size*dt,
+        peaks=peaks, intervals=intervals, left=left/1000, right=(left+width_ms)/1000,
         bands=list(BAND_NAMES),
         on=on_list, off=off_list,
     )
@@ -403,7 +439,7 @@ def to_summed(d: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Background fitting and node-based spline evidence (identical to PDFs)
+# Background fitting and node-based spline evidence
 # ---------------------------------------------------------------------------
 
 def fit_background(off: dict, on_t: np.ndarray, band: int, order: int = 1):
@@ -452,24 +488,36 @@ def x_grid(H: int) -> np.ndarray:
     return np.linspace(0.0, X_MAX, H)
 
 
-def markov_prior(n: int, x: np.ndarray, smooth: float = SMOOTH):
+def markov_prior(n: int, x: np.ndarray, smooth: float = SMOOTH, grid=None):
+    if grid and n > 1 and 'spacing_bins' in grid:
+        n = grid['support'] / grid['spacing_bins'][n]
     logT = -0.5 * ((x[:, None] - x[None, :]) / (smooth / np.sqrt(n)))**2 - 0.5 * (x[None, :] / 24.0)**2
     logT -= logsumexp(logT, axis=1, keepdims=True)
     logp1 = -0.5 * (x / 10.0)**2
     return logp1 - logsumexp(logp1), logT
 
 
-def segment_loglik(N, E, bg, n, h, r, shift):
-    m, H, start = 192 // n, len(h), 12 + int(shift)
+def segment_loglik(N, E, bg, n, h, r, shift, support=192, grid=None):
+    m, rem = divmod(support, n)
+    if grid and 'spacing_bins' in grid:
+        m, rem = grid['spacing_bins'][n], 0
+    edge = (support - (n-1)*m) // 2
+    H, start = len(h), (len(N) - support)//2 + int(shift)
+    if rem or m < 1 or (m > 1 and m % 2) or start < 0 or start + support > len(N):
+        raise ValueError("Invalid spline spacing or shift")
+    if m == 1:  # Each bin centre coincides with one node.
+        sl = slice(start, start + support)
+        ll = N[sl,None]*np.log1p(r*h/bg[sl,None]) - E[sl,None]*r*h
+        return ll[0], np.broadcast_to(ll[1:,None,:], (n-1,H,H)), np.zeros(H)
     def seg(starts, template):
         idx = np.asarray(starts)[:, None] + np.arange(len(template))
         lg = np.log1p(r * template[None] / bg[idx][:, :, None])
         return np.einsum('sk,skj->sj', N[idx], lg) - r * (E[idx] @ template)
     u = ((np.arange(m) + 0.5) / m)[:, None]
-    mid = seg(start + m // 2 + m * np.arange(n - 1), (1 - u) * np.repeat(h, H) + u * np.tile(h, H))
-    v = ((np.arange(m // 2) + 0.5) / (m // 2))[:, None]
+    mid = seg(start + edge + m * np.arange(n - 1), (1 - u) * np.repeat(h, H) + u * np.tile(h, H))
+    v = ((np.arange(edge) + 0.5) / edge)[:, None]
     first = seg([start], v * h)[0]
-    last = seg([start + 192 - m // 2], (1 - v) * h)[0]
+    last = seg([start + support - edge], (1 - v) * h)[0]
     return first, mid.reshape(n - 1, H, H), last
 
 
@@ -515,10 +563,17 @@ def modal_heights(edges, prior, h):
     return h[ids[::-1]]
 
 
-def spline(heights, shift: int = 0):
+def node_centres(n, grid):
+    size = grid['support']
+    spacing = grid.get('spacing_bins', {}).get(n, size/n)
+    return size/2 + (np.arange(n) - (n-1)/2)*spacing
+
+
+def spline(heights, shift=0, grid=None):
+    size, pad = (192, 12) if grid is None else (grid['support'], grid['pad'])
     n = len(heights)
-    nodes = np.r_[0.0, (np.arange(n) + 0.5) * 192 / n, 192.0] + 12 + shift
-    return np.interp(np.arange(216) + 0.5, nodes, np.r_[0.0, heights, 0.0])
+    nodes = np.r_[0., node_centres(n, grid or {'support': size}), size] + pad + shift
+    return np.interp(np.arange(size+2*pad)+.5, nodes, np.r_[0., heights, 0.])
 
 
 def log_cell(x: np.ndarray) -> np.ndarray:
@@ -526,19 +581,22 @@ def log_cell(x: np.ndarray) -> np.ndarray:
     return np.log(0.5 * (np.r_[0.0, d] + np.r_[d, 0.0]))
 
 
-def compute_band(on, bg, b, H, R, smooth=SMOOTH):
+def compute_band(on, bg, b, H, R, smooth=SMOOTH, grid=None):
+    if grid is None:
+        grid = dict(nodes=NODES, shifts=SHIFTS, support=192, pad=12)
+    nodes, shifts = grid['nodes'], grid['shifts']
     x = x_grid(H)
     h = x * x
     y = np.linspace(np.log(R_MIN), np.log(R_MAX), R)
-    Z1 = np.empty(len(NODES))
-    Z2 = np.empty((len(NODES), len(SHIFTS)))
-    ZL = np.empty((len(NODES), R, len(SHIFTS)))
-    for k, n in enumerate(NODES):
-        prior = markov_prior(n, x, smooth)
-        edges = lambda ep, r, s: segment_loglik(on[ep]['N'][b], on[ep]['E'], bg[b][ep], n, h, r, s)
+    Z1 = np.empty(len(nodes))
+    Z2 = np.empty((len(nodes), len(shifts)))
+    ZL = np.empty((len(nodes), R, len(shifts)))
+    for k, n in enumerate(nodes):
+        prior = markov_prior(n, x, smooth, grid)
+        edges = lambda ep, r, s: segment_loglik(on[ep]['N'][b], on[ep]['E'], bg[b][ep], n, h, r, s, grid['support'], grid)
         e1 = edges(0, 1.0, 0)
         Z1[k] = forward(e1, prior)
-        for j, s in enumerate(SHIFTS):
+        for j, s in enumerate(shifts):
             Z2[k, j] = forward(edges(1, 1.0, s), prior)
             for i, lny in enumerate(y):
                 ZL[k, i, j] = forward(join(e1, edges(1, np.exp(lny), s)), prior)
@@ -547,17 +605,20 @@ def compute_band(on, bg, b, H, R, smooth=SMOOTH):
 
 def analyse_bands(d: dict, pop: dict, H: int = 33, R: int = 31, smooth: float = SMOOTH) -> dict:
     """Compute evidence grids for 1-band (summed) or 3-band (multiband) data object."""
+    grid = d.get('grid', dict(nodes=NODES, shifts=SHIFTS, support=192, pad=12))
+    nodes, shifts = grid['nodes'], grid['shifts']
     bg = backgrounds(d)
+    smooth *= grid.get('scale', 1.)
     nb = len(d['bands'])
-    bands = [compute_band(d['on'], bg, b, H, R, smooth) for b in range(nb)]
-    avg = lambda a: logsumexp(a, axis=0) - np.log(len(NODES))
+    bands = [compute_band(d['on'], bg, b, H, R, smooth, grid) for b in range(nb)]
+    avg = lambda a: logsumexp(a, axis=0) - np.log(len(nodes))
     y = np.linspace(np.log(R_MIN), np.log(R_MAX), R)
     L_b = [avg(q['ZL']) for q in bands]
     U_b = [avg(q['Z1']) + avg(q['Z2']) for q in bands]
     L, U = sum(L_b), sum(U_b)
 
     # Uniform prior over shift (nuisance trigger alignment) and log-ratio (reference)
-    w_shift = np.full(len(SHIFTS), -np.log(len(SHIFTS)))
+    w_shift = np.full(len(shifts), -np.log(len(shifts)))
     wy_flat = log_cell(y) - np.log(np.ptp(y))
     wL_flat = wy_flat[:, None] + w_shift[None, :]
     wU = w_shift
@@ -571,11 +632,11 @@ def analyse_bands(d: dict, pop: dict, H: int = 33, R: int = 31, smooth: float = 
     post = np.exp(L + wL_pop - logsumexp(L + wL_pop))
     i, j = np.unravel_index(post.argmax(), post.shape)
     return dict(
-        d=d, H=H, R=R, smooth=smooth, bg=bg, bands=bands, shifts=SHIFTS, y=y,
+        d=d, H=H, R=R, smooth=smooth, bg=bg, bands=bands, shifts=shifts, y=y,
         L_b=L_b, U_b=U_b, L=L, U=U,
         wL_flat=wL_flat, wL_pop=wL_pop, wU=wU,
         lnB_flat=lnB_flat, lnB_pop=lnB_pop,
-        r_map=float(np.exp(y[i])), shift_map=int(SHIFTS[j]),
+        r_map=float(np.exp(y[i])), shift_map=int(shifts[j]),
     )
 
 
@@ -585,14 +646,16 @@ def draw_profiles(z: dict, model: str, logw: np.ndarray, draws: int, rng) -> np.
     nb = len(d['bands'])
     mass = ((z['L'] if model == 'L' else z['U']) + logw).ravel()
     idx = rng.choice(mass.size, draws, p=np.exp(mass - logsumexp(mass)))
-    out = np.empty((draws, 2, nb, 216))
+    grid = d.get('grid', dict(nodes=NODES, support=192, pad=12))
+    nodes = grid['nodes']
+    out = np.empty((draws, 2, nb, len(d['on'][0]['t'])))
 
     def edges(b, n, ep, r, s):
         on = d['on'][ep]
-        return segment_loglik(on['N'][b], on['E'], z['bg'][b][ep], n, h, r, s)
+        return segment_loglik(on['N'][b], on['E'], z['bg'][b][ep], n, h, r, s, grid['support'], grid)
 
     def pick_nodes(logZ, size):
-        return rng.choice(len(NODES), size, p=np.exp(logZ - logsumexp(logZ)))
+        return rng.choice(len(nodes), size, p=np.exp(logZ - logsumexp(logZ)))
 
     for flat in np.unique(idx):
         who = np.flatnonzero(idx == flat)
@@ -604,19 +667,19 @@ def draw_profiles(z: dict, model: str, logw: np.ndarray, draws: int, rng) -> np.
                 ks = pick_nodes(q['ZL'][:, i, j], len(who))
                 r = float(np.exp(z['y'][i]))
                 for k in np.unique(ks):
-                    w, n = who[ks == k], NODES[k]
+                    w, n = who[ks == k], nodes[k]
                     hs = sample_heights(join(edges(b, n, 0, 1.0, 0), edges(b, n, 1, r, s)),
-                                        markov_prior(n, x, z['smooth']), h, len(w), rng)
-                    out[w, 0, b] = [spline(v) for v in hs]
-                    out[w, 1, b] = [r * spline(v, s) for v in hs]
+                                        markov_prior(n, x, z['smooth'], grid), h, len(w), rng)
+                    out[w, 0, b] = [spline(v, grid=grid) for v in hs]
+                    out[w, 1, b] = [r * spline(v, s, grid=grid) for v in hs]
             else:
                 for ep, logZ, sh in ((0, q['Z1'], 0), (1, q['Z2'][:, j], s)):
                     ks = pick_nodes(logZ, len(who))
                     for k in np.unique(ks):
-                        w, n = who[ks == k], NODES[k]
+                        w, n = who[ks == k], nodes[k]
                         hs = sample_heights(edges(b, n, ep, 1.0, sh),
-                                            markov_prior(n, x, z['smooth']), h, len(w), rng)
-                        out[w, ep, b] = [spline(v, sh) for v in hs]
+                                            markov_prior(n, x, z['smooth'], grid), h, len(w), rng)
+                        out[w, ep, b] = [spline(v, sh, grid=grid) for v in hs]
     return out
 
 
@@ -675,8 +738,10 @@ def window_counts(d_3band: dict, shift_map: int):
     M, B, V = np.empty((2, 3)), np.empty((2, 3)), np.empty((2, 3))
     for ep in range(2):
         shift = shift_map if ep else 0
-        m = np.zeros(216, bool)
-        m[12 + shift:204 + shift] = True
+        grid = d_3band.get('grid', dict(pad=12, support=192))
+        start = grid['pad'] + shift
+        m = np.zeros(len(d_3band['on'][ep]['t']), bool)
+        m[start:start+grid['support']] = True
         on, off = d_3band['on'][ep], d_3band['off'][ep]
         a, c = float(off['t'].min()), float(off['t'].max())
         g1 = np.array([on['E'][m].sum(), (on['E'] * (2.0 * (on['t'] - a) / (c - a) - 1.0))[m].sum()])
@@ -768,7 +833,7 @@ def band_diagnostics(z_multi: dict) -> dict:
 def ml_test(z_multi: dict, n: int = 16, floor: bool = False):
     d, bg, shift = z_multi['d'], z_multi['bg'], z_multi['shift_map']
     nb = len(d['bands'])
-    P = [np.column_stack([spline(v, s) for v in np.eye(n)]) for s in (0, shift)]
+    P = [np.column_stack([spline(v, s, d.get("grid")) for v in np.eye(n)]) for s in (0, shift)]
     opt = dict(maxiter=15000, maxfun=40000, ftol=1e-12, gtol=1e-7)
 
     def shared(p):
@@ -862,6 +927,7 @@ def evaluate_multiband(d_3band: dict, pop: dict, H: int = 33, R: int = 31,
 # ---------------------------------------------------------------------------
 
 def fit_independent_3band(d_3band: dict, ep: int, H: int = 33) -> np.ndarray:
+    grid = d_3band['grid']
     bg = backgrounds(d_3band)
     on = d_3band['on'][ep]
     x = x_grid(H)
@@ -869,14 +935,14 @@ def fit_independent_3band(d_3band: dict, ep: int, H: int = 33) -> np.ndarray:
     curves = []
     for b in range(3):
         best, best_curve = -np.inf, None
-        for n in NODES:
-            prior = markov_prior(n, x)
-            for s in (SHIFTS if ep else [0]):
-                edges = segment_loglik(on['N'][b], on['E'], bg[b][ep], n, h, 1.0, s)
+        for n in grid['nodes']:
+            prior = markov_prior(n, x, SMOOTH * grid['scale'], grid)
+            for s in (grid['shifts'] if ep else [0]):
+                edges = segment_loglik(on['N'][b], on['E'], bg[b][ep], n, h, 1.0, s, grid['support'], grid)
                 sc = forward(edges, prior)
                 if sc > best:
                     best = sc
-                    best_curve = spline(modal_heights(edges, prior, h), s)
+                    best_curve = spline(modal_heights(edges, prior, h), s, grid)
         curves.append(best_curve)
     return np.asarray(curves)
 
@@ -897,8 +963,8 @@ def make_synthetic_pair(target_d: dict, ep1_tmpl: np.ndarray, ep2_target_tmpl: n
         pulse = donor_tmpl
         width = donor_dt
 
-    t_src = (np.arange(217) - peak(pulse) - 0.5) * width
-    edges = (np.arange(217) - p2 - 0.5) * dt
+    t_src = (np.arange(pulse.shape[1]+1) - peak(pulse) - 0.5) * width
+    edges = (np.arange(ep2_target_tmpl.shape[1]+1) - p2 - 0.5) * dt
     cum = np.c_[np.zeros(3), pulse.cumsum(1)] * width
     shifted = np.array([np.diff(np.interp(edges, t_src, row)) / dt for row in cum])
     E2 = target_d['on'][1]['E']
