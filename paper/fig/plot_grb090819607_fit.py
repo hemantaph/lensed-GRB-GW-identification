@@ -18,9 +18,9 @@ row = all_df[(all_df.earlier_grb == saved['earlier_grb']) & (all_df.later_grb ==
 
 names = [saved['earlier_grb'], saved['later_grb']]
 _, index, files = lib.load_bank_metadata()
-bounds = (int(row.left_ms), int(row.right_ms))
+bounds = (int(row.left_ms), int(row.right_ms), int(saved["dt_ms"]))
 data = lib.build_pair_data(*names, saved['delay_days'], {}, index, files,
-                           dt=lib.STANDARD_DT, bounds=bounds)
+                           bounds=bounds)
 fit = lib.evaluate_joint(data, lib.load_population(), H=41, R=35,
                          bg_draws=2048, col_draws=512, seed=967)
 for key in ['lnB_morph', 'lnB_col', 'lnB_joint']:

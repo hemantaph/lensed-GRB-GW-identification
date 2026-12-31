@@ -99,7 +99,7 @@ def one_year_timing(delay_days):
     I_U = T**2 / 2
     density = kde(np.log(t)) / t
     B_time = density * I_U / I_L
-    prior = 365.25 * rate_l2 / rate_u**2 * I_L / I_U
+    prior = 365.25 * rate_l2 / (rate_u + 2 * rate_l2)**2 * I_L / I_U
     return B_time, prior
 
 
@@ -217,6 +217,18 @@ def compute_sky_table(pairs: pd.DataFrame) -> pd.DataFrame:
     # The upstream sky catalogue can carry timing columns from an older survey.
     pairs = pairs.copy()
     pairs['B_time'], prior = one_year_timing(pairs['delay_days'])
+    if not (CAT_DIR/'sky_map_manifest.csv').exists():
+        # Reuse sky factors only. Always recompute the timing density and odds.
+        key = ['earlier_grb','later_grb']
+        sky = pd.read_csv(Path(__file__).with_name('sky_overlaps.csv'), float_precision='round_trip')
+        sky = sky[key + ['B_sky_orig','B_sky_used','B_sky_full','B_sky_lobe',
+                        'n_lobes_1','n_lobes_2','lobe_frac_1','lobe_frac_2','lobe_adjusted']]
+        table = pairs[key+['delay_days','B_time']].merge(sky,on=key,how='left',validate='one_to_one')
+        assert table.B_sky_used.notna().all()
+        table['prior_odds'] = prior
+        table['BLU_time_sky'] = table.B_time * table.B_sky_used
+        table['OLU_time_sky'] = table.BLU_time_sky * prior
+        return table
     manifest = pd.read_csv(CAT_DIR / 'sky_map_manifest.csv').set_index('event')
     uniq = sorted(set(pairs['earlier_grb']) | set(pairs['later_grb']))
     maps = {g: load_map_ring128(g, manifest)[0] for g in uniq}
@@ -250,26 +262,65 @@ def load_bank_metadata():
 
 
 # Equal prior mass at each spacing. Match the old transition scale at W=768 ms.
-# Standard window around each peak (ms): fast rise, slow decay.
-# Pass-1 (wide) window used only to locate the burst; the final window is data-driven.
-WINDOW_PRE_MS, WINDOW_POST_MS = 640, 1536
-ACTIVE_FRAC = 0.10      # contiguous region around the peak where profile > 10% of peak
-WINDOW_MARGIN_MS = 32   # padding either side of the active interval
-MIN_WINDOW_MS = 256
+# Physical spacing prior, restricted to scales resolved by each pair.
+SPACING_MS = (8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096)
 STANDARD_DT = .004
-SPACING_MS = (8, 16, 32, 64, 128, 256)
+ACTIVE_FRAC = .10
 
 
-def physical_grid(width_ms, dt):
-    """Keep physical node spacings fixed. Split unused time between both ends."""
-    if dt not in (.002, .004, .008) or width_ms <= 0 or width_ms % 16:
-        raise ValueError("Use 2, 4 or 8 ms bins and a positive width divisible by 16 ms")
+def physical_grid(width_ms, dt, base_dt=None):
+    """Changing the diagnostic bin width preserves all physical priors."""
     step = round(dt * 1000)
-    # A spacing larger than the window gives the same single central node.
-    nodes = [max(1, width_ms // spacing) for spacing in SPACING_MS]
-    spacing_bins = {n: spacing // step for n, spacing in zip(nodes, SPACING_MS)}
-    return dict(support=width_ms // step, pad=48 // step, shifts=np.arange(-48,49,8) // step,
-                nodes=nodes, spacing_bins=spacing_bins, scale=np.sqrt(width_ms / 768))
+    base = round(1000 * (base_dt or dt))
+    if width_ms % (4*base) or 2*base % step or step < 1:
+        raise ValueError("Window and resolution do not share a bin grid")
+    spacings = [m for m in SPACING_MS if 2*base <= m <= width_ms//2]
+    nodes = [width_ms // m for m in spacings]
+    assert len(nodes) == len(set(nodes)) and nodes
+    return dict(support=width_ms // step, pad=12*base // step,
+                shifts=np.arange(-12, 13, 2)*base // step, nodes=nodes,
+                spacing_bins=dict(zip(nodes, [m//step for m in spacings])),
+                scale=np.sqrt(width_ms / 768))
+
+
+def common_window(intervals):
+    """Union in seconds relative to the two reference times. Output in ms."""
+    lo, hi = np.min(intervals, axis=0)[0], np.max(intervals, axis=0)[1]
+    step = 4
+    while True:
+        margin = max(32, 12*step)
+        left = int(np.floor((lo*1000+1e-7)/(2*step)))*2*step - margin
+        right = int(np.ceil((hi*1000-1e-7)/(2*step)))*2*step + margin
+        right += (left-right) % (4*step)
+        if right - left <= 256*step:
+            return left, right, step
+        step *= 2
+
+
+def independent_interval(on, bg, grid, origin, dt, H=33):
+    """Select a single burst without using its partner, delay or flux ratio."""
+    x = x_grid(H)
+    best = -np.inf
+    for n in grid['nodes']:
+        prior = markov_prior(n, x, SMOOTH * grid['scale'], grid)
+        edges = segment_loglik(on['N'][0], on['E'], bg, n, x*x, 1., 0, grid['support'], grid)
+        score = forward(edges, prior)
+        if score > best:
+            best = score
+            profile = spline(modal_heights(edges, prior, x*x), grid=grid)
+    mask = profile > ACTIVE_FRAC * profile.max()
+    runs = np.flatnonzero(np.diff(np.r_[False,mask,False])).reshape(-1,2)
+    if not len(runs):
+        runs = [(grid['pad'],grid['pad']+grid['support'])]
+    # Reject isolated noise peaks. This is a selection cut, not a detection p-value.
+    background = bg * on['E']
+    snr = np.array([(on['N'][0,l:r].sum()-background[l:r].sum())
+                    / np.sqrt(max(background[l:r].sum(),1)) for l,r in runs])
+    keep = np.flatnonzero(snr >= 3.)
+    if not len(keep):
+        keep = [int(snr.argmax())]
+    first, last = runs[keep[0]][0], runs[keep[-1]][1]-1
+    return on['t'][first]-origin-dt/2, on['t'][last]-origin+dt/2
 
 
 def read_trigger_events(bn: str, idx: pd.DataFrame, tte_files: pd.DataFrame):
@@ -325,7 +376,7 @@ def bin_trigger(trig_data: dict, edges: np.ndarray) -> tuple[np.ndarray, np.ndar
 
 def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
                     cache: dict, idx: pd.DataFrame, tte_files: pd.DataFrame,
-                    dt: float = .004, window: float | None = None,
+                    dt: float | None = None, window: float | None = None,
                     bounds: tuple | None = None) -> dict:
     bns = ['bn' + ev1_name[3:], 'bn' + ev2_name[3:]]
     trigs = []
@@ -333,8 +384,6 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
         if bn not in cache:
             cache[bn] = read_trigger_events(bn, idx, tte_files)
         trigs.append(cache[bn])
-    if dt is None:
-        dt = .004
     peaks = []
     peak_dt = .004
 
@@ -360,22 +409,28 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
         center = np.clip(center, tr['t90_start'], tr['t90_start'] + tr['t90'])
         peaks.append(float(center))
 
-    # Standard analysis window, identical for every event: fixed offsets from each
-    # trigger's own 10-300 keV peak. Short GRBs rise fast and decay slowly, so the
-    # window is asymmetric (short pre-peak, long post-peak).
     intervals = np.array([[tr['t90_start'] - peak, tr['t90_start'] + tr['t90'] - peak]
                           for tr, peak in zip(trigs, peaks)])
-    left, right = -WINDOW_PRE_MS, WINDOW_POST_MS
-    if bounds is not None:  # (left_ms, right_ms) from active_bounds(), peak-relative
-        left, right = bounds
-    width_ms = right - left
-    if window is not None:  # optional symmetric widening for robustness checks only
-        requested = round(1000 * window)
-        if requested < width_ms or not np.isclose(window, requested/1000):
-            raise ValueError("Requested window must be >= the standard window")
-        left -= (requested - width_ms)//2
+    if bounds is None:
+        # Search the full catalogue intervals with 250 ms of context.
+        left = 8*int(np.floor((intervals[:,0].min()*1000-250)/8))
+        right = 8*int(np.ceil((intervals[:,1].max()*1000+250)/8))
+        right += (left-right) % 16
+        wide = build_pair_data(ev1_name, ev2_name, delay_days, cache, idx, tte_files,
+                               dt=.004, bounds=(left,right,4))
+        active = locate_pair(wide)
+        bounds = common_window(active)
+    left, right, base = bounds
+    if dt is None:
+        dt = base/1000
+    width_ms = right-left
+    if window is not None:
+        requested = round(1000*window)
+        if requested < width_ms:
+            raise ValueError("Diagnostic window must cover the selected window")
+        left -= (requested-width_ms)//2
         width_ms = requested
-    grid = physical_grid(width_ms, dt)
+    grid = physical_grid(width_ms, dt, base/1000)
     size, pad = grid['support'], grid['pad']
     for tr, peak in zip(trigs, peaks):
         edges = peak + left/1000 + dt * np.arange(-pad, size+pad+1)
@@ -431,7 +486,7 @@ def build_pair_data(ev1_name: str, ev2_name: str, delay_days: float,
         pair=f'{ev1_name} / {ev2_name}',
         earlier=ev1_name, later=ev2_name,
         delay_days=delay_days, dt=dt, grid=grid, window=size*dt,
-        peaks=peaks, intervals=intervals, left=left/1000, right=(left+width_ms)/1000,
+        base_ms=base, peaks=peaks, intervals=intervals, left=left/1000, right=(left+width_ms)/1000,
         bands=list(BAND_NAMES),
         on=on_list, off=off_list,
     )
@@ -1022,47 +1077,17 @@ def conditional_profile(data: dict, ratio: float, shift: int, H: int = 33):
     return n, heights, times
 
 
-def active_bounds(data: dict, ratio: float, shift: int, H: int = 33):
-    """Peak-relative (left_ms, right_ms): where the fitted profile leaves / returns to background.
-
-    Union over both events (the second profile is displaced by `shift` bins), padded by
-    WINDOW_MARGIN_MS and snapped to 8 ms with an even 16 ms-multiple width.
-    """
-    n, heights, times = conditional_profile(data, ratio, shift, H)
-    prof = np.r_[0., heights, 0.]
-    fine = np.arange(times[0], times[-1], 0.001)
-    f = np.interp(fine, times, prof)
-    above = f > ACTIVE_FRAC * f.max()
-    i0 = int(np.argmax(f)); i1 = i0
-    while i0 > 0 and above[i0 - 1]: i0 -= 1      # contiguous around the peak only,
-    while i1 < len(f) - 1 and above[i1 + 1]: i1 += 1  # so isolated noise wiggles are ignored
-    a, b = fine[i0], fine[i1]
-    centre = 0.5 * (data['left'] + data['right'])      # window-centre frame -> peak-relative
-    off = shift * data['dt']
-    lo = min(a, a + off) + centre
-    hi = max(b, b + off) + centre
-    left = int(np.floor((1000*lo - WINDOW_MARGIN_MS)/8))*8
-    right = int(np.ceil((1000*hi + WINDOW_MARGIN_MS)/8))*8
-    if right - left < MIN_WINDOW_MS:
-        c = (left + right)//2//8*8
-        left, right = c - MIN_WINDOW_MS//2, c + MIN_WINDOW_MS//2
-    if (right - left) % 16:
-        right += 8
-    return left, right
+def locate_pair(data):
+    d = to_summed(data)
+    bg = backgrounds(d)[0]
+    return [independent_interval(on, bg[k], d['grid'], d['peaks'][k], d['dt'])
+            for k,on in enumerate(d['on'])]
 
 
 def evaluate_pair_standard(r: dict, idx, tte, pop, H=33, R=31, bg_draws=512, col_draws=256, seed=967) -> dict:
-    """Two-pass standard analysis of one candidate pair (r is a row of the sky table).
-
-    Pass 1 fits a wide window only to locate the burst; pass 2 refits in the common window
-    set by where the fitted spline leaves and returns to the background (see active_bounds).
-    """
-    cache = {}
-    d0 = build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], cache, idx, tte, dt=STANDARD_DT)
-    z0 = evaluate_joint(d0, pop, H=H, R=R, bg_draws=64, col_draws=32, seed=seed)
-    left_ms, right_ms = active_bounds(d0, z0['r_map_joint'], z0['shift_map_joint'], H)
-    d = build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], cache, idx, tte,
-                        dt=STANDARD_DT, bounds=(left_ms, right_ms))
+    """Select each member independently and fit both on their common support."""
+    d = build_pair_data(r['earlier_grb'], r['later_grb'], r['delay_days'], {}, idx, tte)
+    left_ms, right_ms = round(d['left']*1000), round(d['right']*1000)
     res = evaluate_joint(d, pop, H=H, R=R, bg_draws=bg_draws, col_draws=col_draws, seed=seed)
     op = odds_and_probs(r['BLU_time_sky'], r['OLU_time_sky'], res['lnB_joint'])
     return dict(left_ms=left_ms, right_ms=right_ms, window_s=d['window'], event=d['pair'],

@@ -28,16 +28,20 @@ window = T  # The catalogue selection cut does not enter the normalization.
 z = (np.log(window)-x)/s
 il = (T*ndtr(z)-np.exp(x+s*s/2)*ndtr(z-s)).mean()
 iu = T*window-window**2/2
-prior = 365.25*rl2/ru**2*il/iu
+prior = 365.25*rl2/(ru+2*rl2)**2*il/iu
 
 def check(a,b):
     np.testing.assert_allclose(a,b,rtol=1e-9,atol=0)
 
 a = pd.read_csv(here/'all_candidates_joint_results.csv',float_precision='round_trip')
-cat = pd.read_csv(lib.CAT_DIR/'GBM_short_flux_limited.csv').set_index('name')
-t1 = Time(a.earlier_grb.map(cat.trigger_time).tolist())
-t2 = Time(a.later_grb.map(cat.trigger_time).tolist())
-d = (t2-t1).jd
+if (lib.CAT_DIR/'GBM_short_flux_limited.csv').exists():
+    cat = pd.read_csv(lib.CAT_DIR/'GBM_short_flux_limited.csv').set_index('name')
+    t1 = Time(a.earlier_grb.map(cat.trigger_time).tolist())
+    t2 = Time(a.later_grb.map(cat.trigger_time).tolist())
+    d = (t2-t1).jd
+else:
+    saved_sky = pd.read_csv(here/'sky_overlaps.csv',float_precision='round_trip')
+    d = a[['earlier_grb','later_grb']].merge(saved_sky,how='left',validate='one_to_one').delay_days.to_numpy()
 check(d,a.delay_days)
 assert np.all((d>0)&(d<window))
 f = norm.pdf(np.log(d[:,None]),loc=x,scale=s).mean(1)/d
@@ -73,7 +77,7 @@ for path in files:
 
 log_o = np.log(prior)+np.log(bt)+np.log(bs)+lc
 odds = np.exp(log_o)
-check(odds,365.25*rl2/ru**2*f*bs*np.exp(lc))
+check(odds,365.25*rl2/(ru+2*rl2)**2*f*bs*np.exp(lc))
 saved = pd.read_csv(here/'final_comparison_table.csv',float_precision='round_trip').set_index('event').loc[a.event]
 check(odds,saved['OLU time-sky-light'])
 check(expit(log_o),saved.P_lens)

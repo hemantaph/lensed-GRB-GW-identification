@@ -26,7 +26,7 @@
 \maketitle
 \begin{center}\small Working draft, 31 December 2026\end{center}
 \begin{abstract}
-Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images with consistent sky positions and prompt emission but distinct arrival times and magnifications. Because detectable lensed systems are rare, observational similarity alone does not imply a high lensing probability. We perform Bayesian hypothesis testing comparing the lensed ($\HL$) and unlensed ($\HU$, two unrelated bursts) hypotheses by combining population-informed prior odds, sky localization, time delays, and a joint non-parametric fit to light-curve morphology and three-band colour to compute posterior odds ($\odds$) and lensing probabilities ($P_{\rm lens}$). Using \texttt{ler} with an astrophysically motivated short-GRB population, we obtain detectable unlensed and multiply imaged rates of $35.5\ \mathrm{yr^{-1}}$ and $9.06\times10^{-3}\ \mathrm{yr^{-1}}$ (a $1:3921$ ratio). Screening 319 bright Fermi/GBM short GRBs yields 61 distinct-trigger pairs with overlapping 90\% sky regions; none favours lensing under our primary joint model using standardized 4~ms bins and spline-defined active windows, with the highest-ranked pair (GRB~090819607/090924625) giving $\odds=6.97\times10^{-4}$ ($P_{\rm lens}=0.070\%$). Because no distinct-trigger pair reaches posterior odds above unity on refined grids, none triggers the independent three-band spline or paired-donor follow-up threshold. Reanalysing six previously proposed within-trigger candidates under our short-GRB reference priors, only GRB~210812A favours lensing over $\HU$ in the primary joint fit, with $\odds=86.6$ ($P_{\rm lens}=98.9\%$; $0/10$ false alarms on the pilot injection grid, though the highest-scoring unrelated donor reaches within $\Delta\ln\mathcal B=0.44$ of the observed value on the full grid); a third hypothesis of intrinsic repetition within a single burst is excluded from our analysis.
+Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images with consistent sky positions and prompt emission but distinct arrival times and magnifications. Because detectable lensed systems are rare, observational similarity alone does not imply a high lensing probability. We perform Bayesian hypothesis testing comparing the lensed ($\HL$) and unlensed ($\HU$, two unrelated bursts) hypotheses by combining population-informed prior odds, sky localization, time delays, and a joint non-parametric fit to light-curve morphology and three-band colour to compute posterior odds ($\odds$) and lensing probabilities ($P_{\rm lens}$). Using \texttt{ler} with an astrophysically motivated short-GRB population and galaxy-scale lenses spanning $\sigma_v\in[60,600]\,\mathrm{km\,s^{-1}}$, we obtain detectable unlensed and multiply imaged rates of $35.5\ \mathrm{yr^{-1}}$ and $1.72\times10^{-3}\ \mathrm{yr^{-1}}$ (a $1:20{,}686$ ratio), corresponding to one-year two-image prior odds of $\priorodds=2.07\times10^{-6}$. Screening 319 bright Fermi/GBM short GRBs yields 61 distinct-trigger pairs with overlapping 90\% sky regions; none favours lensing under our primary joint model using standardized 4~ms bins and a two-pass 10\% spline-threshold active window, with the highest-ranked pair (GRB~090819607/090924625) giving $\odds=6.97\times10^{-4}$ ($P_{\rm lens}=0.070\%$). Because no distinct-trigger pair reaches posterior odds above unity on refined grids, none triggers the independent three-band spline or paired-donor follow-up threshold. Reanalysing six previously proposed within-trigger candidates under the same population priors and spline-defined active-window rule, only GRB~210812A favours lensing over $\HU$ in the primary joint fit, with $\odds=32.6$ ($P_{\rm lens}=97.0\%$; $0/10$ false alarms on the pilot injection grid, versus $\odds=81.9$ in a wider manual window); a third hypothesis of intrinsic repetition within a single burst is excluded from our analysis.
 \end{abstract}
 
 \section{Introduction}
@@ -68,19 +68,19 @@ Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images
 
 \paragraph{Rates and consistency check.}
 \begin{itemize}
-\item The simulation yields 506 detectable unlensed sources from $21\times10^6$ draws and 503 detectable strongly lensed systems ($\geq2$ detected images) from $85\times10^6$ lensed draws.
+\item The simulation yields 506 detectable unlensed sources from $21\times10^6$ draws and 1,544 detectable strongly lensed systems ($\geq2$ detected images) from $242\times10^6$ lensed draws spanning lens velocity dispersions $\sigma_v\in[60,600]\,\mathrm{km\,s^{-1}}$.
 \item Adopting the local rate normalization $\log_{10}(R_0/[\mathrm{Gpc^{-3}\,yr^{-1}}])=2.57^{+0.67}_{-0.63}$ \citep{Pracchia2026}, we obtain
 \end{itemize}
 \begin{align}
  R_0 &=371.5^{+1366.3}_{-284.4}\ \mathrm{Gpc^{-3}\,yr^{-1}},\\
  R_{\rm U}&=35.5^{+130.6}_{-27.2}\ \mathrm{yr^{-1}},\\
- R_{\rm L,\geq2}&=(9.06^{+33.31}_{-6.94})\times10^{-3}\ \mathrm{yr^{-1}},\\
- R_{\rm L,2}&=(7.56^{+27.82}_{-5.79})\times10^{-3}\ \mathrm{yr^{-1}}.\label{eq:rates}
+ R_{\rm L,\geq2}&=(1.72^{+6.31}_{-1.31})\times10^{-3}\ \mathrm{yr^{-1}},\\
+ R_{\rm L,2}&=(1.45^{+5.35}_{-1.11})\times10^{-3}\ \mathrm{yr^{-1}}.\label{eq:rates}
 \end{align}
 \begin{itemize}
-\item The quoted 90\% intervals propagate only the uncertainty in $R_0$, holding the population shape parameters and detected image-multiplicity fractions fixed; this normalization uncertainty greatly exceeds the $\sim4.5\%$ Monte Carlo counting uncertainty.
-\item The resulting ratio of detectable lensed systems ($\geq2$ images) to detectable unlensed short GRBs is $1:3921$.
-\item Exactly two images are detected in $420/503=83.50\%$ of detectable lensed systems, and we use $R_{\rm L,2}$ in the two-image posterior odds.
+\item The quoted 90\% intervals propagate only the uncertainty in $R_0$, holding the population shape parameters and detected image-multiplicity fractions fixed; this normalization uncertainty greatly exceeds the $\sim2.5\%$ Monte Carlo counting uncertainty.
+\item The resulting ratio of detectable lensed systems ($\geq2$ images) to detectable unlensed short GRBs is $1:20{,}686$.
+\item Exactly two images are detected in $1{,}308/1{,}544=84.72\%$ of detectable lensed systems, and we use $R_{\rm L,2}$ consistently in both the distinct-trigger and within-trigger two-image posterior odds.
 \end{itemize}
 
 \begin{itemize}
@@ -98,9 +98,8 @@ Strong gravitational lensing of gamma-ray bursts (GRBs) produces multiple images
 \paragraph{Time delays and relative magnifications.}
 \begin{itemize}
 \item Ordering the two detected images chronologically, we define the arrival-time delay $\Delta t=t_j-t_i>0$ and chronological relative magnification $r=|\mu_j/\mu_i|$ (not restricted to $r\geq1$).
-\item Across the 420 simulated systems with exactly two detected images, the sample Pearson correlation in $(\ln\Delta t,\ln r)$ is $-0.1672$.
-\item The one-sided empirical 90th-percentile screening bounds are $\Delta t\leq61.6648\,\mathrm{d}$ and $r\leq1.78536$.
-\item Their joint acceptance is $339/420=80.71\%$; these marginal bounds serve as a computational catalogue screen rather than a joint 90\% credible region.
+\item Across the 1,308 simulated systems with exactly two detected images, the sample Pearson correlation in $(\ln\Delta t,\ln r)$ is $-0.1281$, and the one-sided empirical 90th-percentile bounds are $\Delta t\leq45.09\,\mathrm{d}$ and $r\leq1.741$ (joint acceptance $81.04\%$).
+\item For candidate screening we retain the slightly wider bounds ($\Delta t\leq61.6648\,\mathrm{d}$, $r\leq1.78536$) from our earlier $100$--$400\,\mathrm{km\,s^{-1}}$ simulation as a purely computational catalogue screen; this screen does not enter the one-year odds normalization.
 \item Both the timing marginal $f_{\rm L}(\Delta t)$ and the conditional relative-magnification prior $P(r\mid\Delta t,\HL,\detc)$ are evaluated from the same bivariate kernel density estimate (KDE), with the light-curve fit restricting $r$ to the integration domain specified in Sec.~\ref{sec:template}.
 \end{itemize}
 
@@ -174,26 +173,27 @@ Event & $\Delta t$ (d) & $\mathcal B^{\rm L}_{\rm U,\Delta t}$ & $\mathcal B^{\r
 \clearpage
 \subsection{Multiple emission episodes within a single trigger}\label{sec:multiresults}
 \begin{itemize}
-\item We reanalyse the six Fermi/GBM multi-episode candidates examined by Zhao et al.~\citep{Zhao2025}.
+\item We reanalyse the six Fermi/GBM multi-episode candidates examined by Zhao et al.~\citep{Zhao2025} using the same lens population ($\sigma_v\in[60,600]\,\mathrm{km\,s^{-1}}$, one-year observing interval, $\priorodds=2.071\times10^{-6}$) and the same two-pass 10\% spline-threshold active-window rule (Appendix~\ref{app:episodes}).
 \item As compact-binary mergers can also produce bursts longer than 2~s (Sec.~\ref{sec:statistics}), we apply the same merger-population priors to these events.
 \item Sky position and time delay alone favour lensing over two unrelated bursts for all six pairs of episodes.
 \item Once we include the light curves in our primary joint morphology-and-colour model, only \textbf{GRB~210812A} retains odds above unity (Table~\ref{tab:multi}).
-\item Its second episode is consistent with a delayed, fainter copy of the first (Fig.~\ref{fig:episodefit}), with fitted delay $\Delta t=33.292$~s, count-rate ratio $r=0.265$, and positive support from both morphology ($\ln\mathcal B_{\rm morph}=+6.34$) and colour ($\ln\mathcal B_{\rm col}=+1.41$).
-\item By contrast, all five disfavoured bursts have positive integrated colour factors ($\ln\mathcal B_{\rm col}=+0.54$ to $+3.17$) but are overwhelmingly rejected by their summed pulse morphology ($\ln\mathcal B_{\rm morph}=-14.42$ to $-195.22$; Table~\ref{tab:multi_diag}).
+\item Its second episode is consistent with a delayed, fainter copy of the first within the spline-defined active window ($-0.741$ to $+4.635$~s, $W=5.376$~s, 28~ms bins; Fig.~\ref{fig:episodefit}), with fitted delay $\Delta t=33.264$~s, count-rate ratio $r=0.246$, and positive support from both morphology ($\ln\mathcal B_{\rm morph}=+5.78$) and colour ($\ln\mathcal B_{\rm col}=+1.22$), yielding $\odds=32.59$ ($P_{\rm lens}=97.02\%$).
+\item For comparison, retaining the wider hand-selected window ($-3.00$ to $+9.29$~s, 64~ms bins) raises GRB~210812A to $\odds=81.91$ ($P_{\rm lens}=98.79\%$) while leaving all five other bursts strongly disfavoured ($\odds\leq 6.95\times10^{-5}$).
+\item By contrast, all five disfavoured bursts have positive integrated colour factors ($\ln\mathcal B_{\rm col}=+0.85$ to $+3.39$) but are overwhelmingly rejected by their summed pulse morphology ($\ln\mathcal B_{\rm morph}=-15.15$ to $-213.81$; Table~\ref{tab:multi_diag}).
 \end{itemize}
 
 \begin{table}[htbp]\centering
-\caption{Primary joint fits to the six within-trigger pairs. The delay is in seconds. We evaluate the time factor at the fitted delay and the light-curve factor with uniform priors on delay and log ratio. The full odds use the joint population integral in Eq.~\eqref{eq:multiOLU} instead of the product of the three displayed factors.}
+\caption{Primary joint fits to the six within-trigger pairs using the standardized two-pass 10\% spline-threshold windows and the one-year \texttt{60\_600sigma} population prior. The delay is in seconds. We evaluate the time factor at the fitted delay and the light-curve factor with uniform priors on delay and log ratio. The full odds use the joint population integral in Eq.~\eqref{eq:multiOLU} instead of the product of the three displayed factors.}
 \label{tab:multi}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}\toprule
 Event & $\Delta t$ (s) & $\mathcal B^{\rm L}_{\rm U,\Delta t}$ & $\mathcal B^{\rm L}_{\rm U,\Omega}$ & $\mathcal B^{\rm L}_{\rm U,LC}$ & $\oddsSTLC$ & $P_{\rm lens}$ (\%) & $P_{\rm unlensed}$ (\%)\\\midrule
-GRB~210812A & 33.292 & $\e{1.366}{4}$ & 80.11 & $\e{2.336}{3}$ & 86.55 & 98.86 & 1.142\\
-GRB~081126A & 30.451 & $\e{1.460}{4}$ & 128.0 & $\e{9.045}{-6}$ & $\e{7.342}{-5}$ & $\e{7.342}{-3}$ & 99.99\\
-GRB~081122A & 13.752 & $\e{2.613}{4}$ & 136.0 & $\e{5.532}{-21}$ & $\e{7.652}{-21}$ & $\e{7.652}{-19}$ & $\simeq100$\\
-GRB~200716C & 1.910 & $\e{1.010}{5}$ & 31.17 & $\e{8.982}{-38}$ & $\e{1.236}{-36}$ & $\e{1.236}{-34}$ & $\simeq100$\\
-GRB~110517B & 16.528 & $\e{2.288}{4}$ & 129.1 & $\e{1.315}{-61}$ & $\e{2.520}{-60}$ & $\e{2.520}{-58}$ & $\simeq100$\\
-GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-85}$ & $\e{9.998}{-83}$ & $\simeq100$\\
+GRB~210812A & 33.264 & $\e{1.445}{4}$ & 80.11 & $\e{1.095}{3}$ & 32.59 & 97.02 & 2.977\\
+GRB~081126A & 30.535 & $\e{1.541}{4}$ & 128.0 & $\e{4.163}{-6}$ & $\e{2.910}{-5}$ & $\e{2.909}{-3}$ & 99.997\\
+GRB~081122A & 13.727 & $\e{2.767}{4}$ & 136.0 & $\e{5.782}{-20}$ & $\e{2.898}{-20}$ & $\e{2.898}{-18}$ & $\simeq100$\\
+GRB~200716C & 1.914 & $\e{1.066}{5}$ & 31.17 & $\e{6.485}{-26}$ & $\e{9.052}{-25}$ & $\e{9.052}{-23}$ & $\simeq100$\\
+GRB~110517B & 16.687 & $\e{2.402}{4}$ & 129.1 & $\e{1.183}{-57}$ & $\e{1.980}{-56}$ & $\e{1.980}{-54}$ & $\simeq100$\\
+GRB~090717A & 42.398 & $\e{1.205}{4}$ & 332.6 & $\e{4.137}{-92}$ & $\e{3.622}{-91}$ & $\e{3.622}{-89}$ & $\simeq100$\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -201,15 +201,15 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.91\linewidth]{fig/grb210812a_fit.pdf}
-\caption{GRB~210812A in the 12--294~keV band. The steps show the background-subtracted rates in 64~ms bins. We shift episode~2 back by 33.292~s and retain its measured amplitude. The curves show the same 12-node fit scaled by $r=0.265$ in the lower panel. The vertical scales differ.}
+\caption{GRB~210812A in the 12--294~keV band within its spline-defined active window ($-0.741$ to $+4.635$~s, dashed lines). The steps show the background-subtracted rates in 28~ms bins. We shift episode~2 back by 33.264~s and retain its measured amplitude. The curves show the same 6-node fit scaled by $r=0.246$ in the lower panel. The vertical scales differ.}
 \label{fig:episodefit}
 \end{figure}
 
 \begin{itemize}
 \item As a cross-check, we also applied the independent three-band spline model and paired 10-donor injection tests to all six bursts (Appendix~\ref{app:episodes}, Table~\ref{tab:multi_diag}).
-\item In the three-band fit, GRB~210812A increases to $\odds=6.57\times10^9$ and GRB~081126A reverses sign from strongly disfavoured ($\odds=7.34\times10^{-5}$) to favouring lensing ($\odds=557$, $P_{\rm lens}=99.82\%$), while the remaining four bursts stay overwhelmingly disfavoured ($\odds\leq 1.53\times10^{-15}$).
+\item In the three-band fit, GRB~210812A increases to $\odds=4.22\times10^6$ and GRB~081126A reverses sign from strongly disfavoured ($\odds=2.91\times10^{-5}$) to favouring lensing ($\odds=203.6$, $P_{\rm lens}=99.51\%$), while the remaining four bursts stay overwhelmingly disfavoured ($\odds\leq 1.13\times10^{-15}$).
 \item Because GRB~081126A's multiband sign depends sensitively on both band-splitting choice and background averaging (Appendix~\ref{app:episodes}), we adopt the joint morphology-and-colour fit for candidate selection.
-\item In paired donor injections, both methods rank an injected lensed copy above its paired unrelated donor in all 10/10 trials for every burst, and GRB~210812A records $0/10$ false alarms on the pilot grid; however, on the full grid its highest-scoring unrelated donor (GRB~081122A episode~2) reaches $\ln\mathcal B_{\rm LC}=7.29$, only $0.44$ below the observed value.
+\item In paired donor injections, both methods rank an injected lensed copy above its paired unrelated donor in all 10/10 trials for every burst, and GRB~210812A records $0/10$ false alarms on the pilot grid ($4/10$ positive unrelated donors in the joint fit and $6/10$ in the multiband fit); halving the bin width ($28\to14$~ms) shifts its light-curve log Bayes factor by only $0.06$.
 \item GRB~210812A is thus the only candidate in either search with primary odds above unity, yet its interpretation remains subject to both low-SNR shape degeneracy and unmodelled intrinsic recurrence.
 \end{itemize}
 
@@ -221,13 +221,14 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 \item This conclusion applies strictly to the screened subset; the 52 pairs lacking a usable sky map for at least one burst are excluded rather than assigned zero lensing evidence.
 \end{itemize}
 
-\paragraph{Why the distinct-trigger odds remain low.}
+\paragraph{Why $T_{\rm U}^{\rm L}$ is small and what Bayes factors are needed for $\odds>1$.}
 \begin{itemize}
-\item The prior odds require a combined Bayes factor above $4.83\times10^5$ to favour lensing.
-\item Even the leading pair reaches only $3.37\times10^2$.
-\item The delays span 2.90 to 59.70 days, with a median time factor of 0.432.
-\item Sky overlap often offsets part of this penalty, but the time and sky factors alone give odds of at most $2.09\times10^{-4}$.
-\item Relaxing the population priors does not alter this conclusion: for GRB~090819607/090924625, setting a flat time-delay prior ($\mathcal B_{\Delta t}=1$) raises the odds only from $6.97\times10^{-4}$ to $1.88\times10^{-3}$ ($P_{\rm lens}=0.19\%$), while adopting a flat log-ratio prior over $0.05\leq r\leq5$ reduces the morphology factor by $0.49\times$.
+\item In the Hannuksela et al.~\citep{Hannuksela2026} factorization $\odds=\widetilde{\mathcal B}_{\rm U}^{\rm L}\,T_{\rm U}^{\rm L}$ (Eq.~\eqref{eq:skytime}), the combined rate-and-timing factor $T_{\rm U}^{\rm L}=\priorodds\mathcal B_{\Delta t}=R_{\rm L,2}(R_{\rm U}+2R_{\rm L,2})^{-2}f_{\rm L}(\Delta t)$ is independent of the chosen observing duration $T$ or delay window $[a,b]$ (any change in $\priorodds$ is compensated identically by $\mathcal B_{\Delta t}$) and is intrinsically small for distinct-trigger short GRBs: across the 61 screened pairs ($\Delta t=2.90$--$59.70$~d), $T_{\rm U}^{\rm L}$ spans $4.16\times10^{-7}$ to $1.23\times10^{-5}$ (median $8.95\times10^{-7}$).
+\item Reaching $\odds>1$ therefore requires a combined non-timing Bayes factor $\widetilde{\mathcal B}_{\rm U}^{\rm L}=\mathcal B_\Omega\mathcal B_{\rm LC}>1/T_{\rm U}^{\rm L}\sim10^5$--$10^6$.
+\item In gravitational-wave lensing \citep{Hannuksela2026}, $T_{\rm U}^{\rm L}$ is similarly small, yet coherent phase-resolved waveform matching across mass, spin, and sky parameters can supply $\widetilde{\mathcal B}_{\rm U}^{\rm L}\gtrsim10^5$--$10^7$ to overcome lensing rarity.
+\item For distinct-trigger Fermi/GBM short GRBs, by contrast, broad sky maps typically give $\mathcal B_\Omega\sim1$--$50$ and noisy sub-second light curves give $\mathcal B_{\rm LC}\lesssim10^2$ (the leading pair reaches only $\mathcal B_\Omega\mathcal B_{\rm LC}\approx9.06\times10^2$, and sky--time odds alone never exceed $2.09\times10^{-4}$).
+\item Confident GRB lensing identification ($\odds>1$) therefore requires either much larger $\mathcal B_\Omega$ from arcminute-scale localizations (e.g., \textit{Swift}/BAT, X-ray, or optical afterglows, $\mathcal B_\Omega\gtrsim10^4$--$10^6$), highly structured multi-second light curves yielding $\mathcal B_{\rm LC}\gtrsim10^4$--$10^7$ (as illustrated by the long-GRB pair in Appendix~\ref{app:longpair}), or short second-scale delays where $f_{\rm L}(\Delta t)$ is orders of magnitude larger (e.g., GRB~210812A, where $T_{\rm U}^{\rm L}\approx3.0\times10^{-2}$).
+\item Relaxing the population priors does not alter our distinct-trigger null result: for GRB~090819607/090924625, setting a flat time-delay prior ($\mathcal B_{\Delta t}=1$) raises the odds only from $6.97\times10^{-4}$ to $1.88\times10^{-3}$ ($P_{\rm lens}=0.19\%$), while adopting a flat log-ratio prior over $0.05\leq r\leq5$ reduces the morphology factor by $0.49\times$.
 \end{itemize}
 
 \paragraph{Joint morphology--colour integral versus independent multi-band splines.}
@@ -249,7 +250,7 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 
 \paragraph{Interpretation of GRB~210812A.}
 \begin{itemize}
-\item GRB~210812A is the sole candidate with primary odds above unity ($\odds=86.6$), and its two episodes display consistent morphology and colour.
+\item GRB~210812A is the sole candidate with primary odds above unity ($\odds=32.6$ in the spline-defined active window, or $81.9$ in the wider manual window), and its two episodes display consistent morphology and colour.
 \item However, three caveats prevent a definitive lensing claim.
 \item First, our reference odds compare lensing against two independent short GRBs ($\HU$); two emission episodes from the same central engine ($\HR$) would naturally share a sky position, and our rate model describes independently triggered short bursts rather than episode selection within a single trigger.
 \item Evaluating $\HL$ against $\HR$ requires a calibrated joint distribution of intrinsic waiting times, pulse-shape correlations, and amplitude ratios.
@@ -321,7 +322,7 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 \end{align}
 \begin{itemize}
 \item where $m$ is the detected image multiplicity and angle brackets denote averages over source, lens, and detector-selection variables computed with the numerical cross-section and image solver in \texttt{ler}.
-\item The galaxy-scale lens model combines an evolving velocity-dispersion distribution ($100$--$400\,\mathrm{km\,s^{-1}}$), Rayleigh axis ratio ($0.2$--$1$), uniform orientation, truncated normal density slope ($1.99\pm0.149$), and Gaussian external shear components ($0\pm0.05$).
+\item The galaxy-scale lens model combines an evolving velocity-dispersion distribution ($60$--$600\,\mathrm{km\,s^{-1}}$), Rayleigh axis ratio ($0.2$--$1$), uniform orientation, truncated normal density slope ($1.99\pm0.149$), and Gaussian external shear components ($0\pm0.05$).
 \item Although the lens model produces two to four physical images, our posterior odds restrict to systems with exactly two detected images.
 \end{itemize}
 
@@ -343,24 +344,28 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
  P_{\rm lens}=\frac{\odds}{1+\odds},\qquad P_{\rm U}=\frac{1}{1+\odds}.\label{eq:prob}
 \end{equation}
 \begin{itemize}
-\item Here $\Lambda_{H,2}$ is the expected number of chronological pairs within a common survey duration $T$ and delay window $[a,b]$ ($a=0<b<T$), and $f_{\rm L}(t)=P(t\mid\HL,\detc)$ is the pre-survey-edge arrival-time delay density.
-\item Assuming stationary independent Poisson unlensed triggers and stationary lensed-source arrivals,
+\item Here $\Lambda_{H,2}$ is the expected number of chronological pairs within a common survey duration $T$ and delay window $[a,b]$ ($a=0<b<T$), $R=R_{\rm U}+2R_{\rm L,2}$ is the total single-image detection rate, and $f_{\rm L}(t)=P(t\mid\HL,\detc)$ is the pre-survey-edge arrival-time delay density.
+\item Assuming stationary independent Poisson triggers and stationary lensed-source arrivals,
 \end{itemize}
 \begin{align}
  I_{\rm U}&=T(b-a)-(b^2-a^2)/2, & I_{\rm L}&=\int_a^b(T-t)f_{\rm L}(t)\,\mathrm dt,\\
- \Lambda_{\rm U,2}&=R_{\rm U}^2 I_{\rm U}, & \Lambda_{\rm L,2}&=R_{\rm L,2}I_{\rm L},\\
+ \Lambda_{\rm U,2}&=(R_{\rm U}+2R_{\rm L,2})^2 I_{\rm U}, & \Lambda_{\rm L,2}&=R_{\rm L,2}I_{\rm L},\\
  \mathcal B_{\Delta t}&=\frac{(T-\Delta t)f_{\rm L}(\Delta t)/I_{\rm L}}{(T-\Delta t)/I_{\rm U}}
  =f_{\rm L}(\Delta t)\frac{I_{\rm U}}{I_{\rm L}}.
 \end{align}
 \begin{itemize}
-\item Chronological ordering removes any factor of two; for a nominal ten-year survey and our 90th-percentile delay window ($b=61.6648\,\mathrm{d}$), the delay-window prior odds are $\priorodds=2.939\times10^{-5}$.
-\item Survey-edge factors cancel identically in the product $\priorodds\mathcal B_{\Delta t}$, so under approximate sky--time factorization the sky--time posterior odds reduce to
+\item Chronological ordering removes any factor of two; normalizing both hypotheses over one Julian year ($T=b=365.25\,\mathrm{d}$, $a=0$) gives identical two-image prior odds $\priorodds=2.071\times10^{-6}$ for both the distinct-trigger and within-trigger searches.
+\item Survey-edge factors and the observing duration $T$ cancel identically in the product $T_{\rm U}^{\rm L}\equiv\priorodds\mathcal B_{\Delta t}$ \citep{Hannuksela2026}, so under approximate sky--time factorization the posterior odds take the form
 \end{itemize}
 \begin{equation}
- \boxed{\oddsST=\mathcal B_\Omega\frac{R_{\rm L,2}}{R_{\rm U}^2}f_{\rm L}(\Delta t).}\label{eq:skytime}
+ \boxed{\odds=\widetilde{\mathcal B}_{\rm U}^{\rm L}\,T_{\rm U}^{\rm L},\qquad
+ T_{\rm U}^{\rm L}=\langle N\rangle\frac{f_{\rm L}(\Delta t)}{2R}
+ =\frac{R_{\rm L,2}}{(R_{\rm U}+2R_{\rm L,2})^2}\,f_{\rm L}(\Delta t),}\label{eq:skytime}
 \end{equation}
 \begin{itemize}
-\item When $f_{\rm L}(\Delta t)$ is expressed per day, the rate prefactor is $R_{\rm L,2}/R_{\rm U}^2=2.1901\times10^{-3}\,\mathrm{d}$.
+\item where $\widetilde{\mathcal B}_{\rm U}^{\rm L}=\mathcal B_\Omega\mathcal B_{\rm LC}$ is the combined non-timing Bayes factor (or $\widetilde{\mathcal B}_{\rm U}^{\rm L}=\mathcal B_\Omega$ for sky--time odds $\oddsST$) and $\langle N\rangle=2R_{\rm L,2}/R$.
+\item Consequently, the choice of observing duration $T$ or delay window $[a,b]$ in the prior--timing split does not affect the posterior odds: widening or narrowing the window rescales $\priorodds\propto I_{\rm L}/I_{\rm U}$ and $\mathcal B_{\Delta t}\propto I_{\rm U}/I_{\rm L}$ by exact reciprocals, so their product $T_{\rm U}^{\rm L}$ and $\odds$ remain strictly invariant.
+\item When $f_{\rm L}(\Delta t)$ is expressed per day, the rate prefactor is $R_{\rm L,2}/(R_{\rm U}+2R_{\rm L,2})^2=4.211\times10^{-4}\,\mathrm{d}$ (for the $60$--$600\,\mathrm{km\,s^{-1}}$ lens population).
 \item For fixed population shapes, $\oddsST\propto R_0^{-1}$; all reported odds evaluate Eq.~\eqref{eq:skytime} at the fiducial rates rather than marginalizing over the uncertainty in $R_0$.
 \end{itemize}
 
@@ -380,7 +385,7 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 \end{itemize}
 
 \begin{itemize}
-\item Using the 420 simulated exactly-two-image systems, we construct a bivariate Gaussian KDE in $x=\ln(\Delta t/\mathrm{day})$ and $y=\ln r$ with bandwidth $2n^{-1/6}$ (twice Scott's factor) and evaluate the timing marginal with the same bandwidth.
+\item Using the 1,308 simulated exactly-two-image systems, we construct a bivariate Gaussian KDE in $x=\ln(\Delta t/\mathrm{day})$ and $y=\ln r$ with bandwidth $2n^{-1/6}$ (twice Scott's factor) and evaluate the timing marginal with the same bandwidth.
 \item Transforming to physical coordinates gives
 \end{itemize}
 \begin{align}
@@ -462,17 +467,17 @@ GRB~090717A & 42.300 & $\e{1.141}{4}$ & 332.6 & $\e{3.931}{-84}$ & $\e{9.998}{-8
 \end{itemize}
 
 \begin{table}[htbp]\centering
-\caption{Observational setup and DoL episode localizations for the six within-trigger candidates. Start times and nominal delays are relative to the GBM trigger. For GRB~210812A, mode selection retains 72.36\% of episode~2's probability mass, raising $\mathcal B_\Omega$ from $57.97$ to $80.11$; all other maps are unimodal.}
+\caption{Observational setup (two-pass 10\% spline-threshold active windows, 192 bins per episode) and DoL episode localizations for the six within-trigger candidates. Start times and pass-2 nominal delays are relative to the GBM trigger. For GRB~210812A, mode selection retains 72.36\% of episode~2's probability mass, raising $\mathcal B_\Omega$ from $57.97$ to $80.11$; all other maps are unimodal.}
 \label{tab:multi_setup}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}llrrrrrr@{}}\toprule
 Event & NaI detectors & Start (s) & $\Delta t_{\rm bin}$ (ms) & Nominal $\Delta t$ (s) & DoL $\chi^2_\nu$ (ep1 / ep2) & $\mathcal B_{\Omega,\rm full}$ & $\mathcal B_{\Omega,\rm used}$\\\midrule
-GRB~210812A & n8, na, nb & $-3.00$ & 64 & 33.100 & 95.66 / 325.47 & 57.97 & 80.11\\
-GRB~081126A & n0, n1, n3, n9 & $-4.20$ & 72 & 30.379 & 9.45 / 14.75 & 127.98 & 127.98\\
-GRB~081122A & n0, n1, n3 & $-2.70$ & 48 & 13.800 & 14.45 / 35.06 & 136.04 & 136.04\\
-GRB~200716C & n0, n1, n2, n3 & $-0.38$ & 8 & 1.910 & 7.98 / 24.65 & 31.17 & 31.17\\
-GRB~110517B & n6, n7, n8, nb & $-5.00$ & 72 & 15.952 & 24.72 / 16.78 & 129.07 & 129.07\\
-GRB~090717A & n0, n1, n2, n9, na & $-4.00$ & 140 & 42.300 & 12.92 / 15.56 & 332.56 & 332.56\\
+GRB~210812A & n8, na, nb & $-0.741$ & 28 & 33.292 & 95.66 / 325.47 & 57.97 & 80.11\\
+GRB~081126A & n0, n1, n3, n9 & $-1.925$ & 42 & 30.451 & 9.45 / 14.75 & 127.98 & 127.98\\
+GRB~081122A & n0, n1, n3 & $-0.702$ & 25 & 13.752 & 14.45 / 35.06 & 136.04 & 136.04\\
+GRB~200716C & n0, n1, n2, n3 & $-0.044$ & 4 & 1.910 & 7.98 / 24.65 & 31.17 & 31.17\\
+GRB~110517B & n6, n7, n8, nb & $-1.883$ & 53 & 16.528 & 24.72 / 16.78 & 129.07 & 129.07\\
+GRB~090717A & n0, n1, n2, n9, na & $-1.194$ & 98 & 42.300 & 12.92 / 15.56 & 332.56 & 332.56\\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -554,12 +559,12 @@ GRB~090717A & n0, n1, n2, n9, na & $-4.00$ & 140 & 42.300 & 12.92 / 15.56 & 332.
 
 \subsection{Population weighting and episode localization}
 \begin{itemize}
-\item For the within-trigger analysis we use a saved \texttt{ler} sample containing 1,308 detectable two-image systems (extending the velocity-dispersion range to $60$--$600\,\mathrm{km\,s^{-1}}$), yielding $R_{\rm L,2}=1.455\times10^{-3}\,\mathrm{yr}^{-1}$ and $R_{\rm U}=35.52\,\mathrm{yr}^{-1}$.
-\item Over the simulated catalogue span $T=3.145\times10^7$~s, the all-pairs reference prior odds against unordered independent pairs are $\priorodds=2R_{\rm L,2}/(R_{\rm U}^2T)=2.314\times10^{-6}$ (distinct from the delay-window prior odds in Sec.~\ref{sec:odds}).
+\item To ensure full consistency with the distinct-trigger search, the within-trigger analysis uses the same \texttt{60\_600sigma} \texttt{ler} sample (1,308 detectable two-image systems, $R_{\rm L,2}=1.455\times10^{-3}\,\mathrm{yr}^{-1}$, $R_{\rm U}=35.52\,\mathrm{yr}^{-1}$) and the same one-year observing interval ($T=365.25$~d), giving identical two-image prior odds $\priorodds=2.071\times10^{-6}$.
+\item Each candidate's active window is determined by the same two-pass 10\% spline-threshold rule used for distinct triggers: from the pass-1 modal shared spline (on the initial wide window), we take the contiguous interval around the peak exceeding 10\% of its maximum, pad each side by $\max(5\%, 32\,\mathrm{ms})$ (capped at $0.85\Delta t$ so episode~1 does not overlap episode~2), and bin into 192 source bins ($\Delta t_{\rm bin}=4$--$98$~ms across the six bursts, Table~\ref{tab:multi_setup}). The wider manual-window results are retained for comparison.
 \end{itemize}
 
 \begin{itemize}
-\item We evaluate $p_{\rm L}(\Delta t,y)$ from the bivariate log-delay and log-ratio KDE with the $1/\Delta t$ Jacobian, and estimate $p_{\rm U}(\Delta t)$ from 5,000 simulated unlensed pairs reflected at zero.
+\item We evaluate $p_{\rm L}(\Delta t,y)$ from the bivariate log-delay and log-ratio KDE with the $1/\Delta t$ Jacobian and survey-edge factor $(T-\Delta t)/I_{\rm L}$, and use the analytical chronological uniform-arrival density $p_{\rm U}(\Delta t)=(T-\Delta t)/I_{\rm U}$ over $0\leq\Delta t<T$.
 \item With $Q(\Delta t,y)$ and $U(\Delta t)$ denoting the profile-averaged likelihoods at fixed alignment (including colour for the primary fit), the full posterior odds are
 \end{itemize}
 \begin{equation}
@@ -575,7 +580,7 @@ GRB~090717A & n0, n1, n2, n9, na & $-4.00$ & 140 & 42.300 & 12.92 / 15.56 & 332.
 \begin{itemize}
 \item Episode sky maps are constructed from 50--300~keV TRIGDAT count rates using DoL with HITL systematics and Earth masking.
 \item Pixels are assigned to local maxima above $10^{-4}$ of the peak by steepest ascent; when multiple modes exist, we retain the pair contributing most to the unconditioned overlap and renormalize each map to unit probability.
-\item Only GRB~210812A is multi-modal (Table~\ref{tab:multi_setup}): retaining episode~2's overlapping mode (32.6--37.8~s, containing 72.36\% of the probability mass) raises $\mathcal B_\Omega$ from $57.97$ to $80.11$, whereas keeping the full maps gives primary odds of $62.6:1$.
+\item Only GRB~210812A is multi-modal (Table~\ref{tab:multi_setup}): retaining episode~2's overlapping mode (32.6--37.8~s, containing 72.36\% of the probability mass) raises $\mathcal B_\Omega$ from $57.97$ to $80.11$, whereas keeping the full maps gives primary odds of $23.6:1$.
 \item Its high normalized DoL $\chi^2=325.5$, a square-root warning in \texttt{legacy\_DoL}, and photon overlap between localization and light curves make this sky factor provisional.
 \end{itemize}
 
@@ -600,19 +605,19 @@ GRB~090717A & n0, n1, n2, n9, na & $-4.00$ & 140 & 42.300 & 12.92 / 15.56 & 332.
 \end{itemize}
 
 \begin{table}[htbp]\centering
-\caption{Within-trigger morphology--colour breakdown, three-band comparison, and 10-donor pilot injection results across all six candidates. Light-curve log Bayes factors use uniform $(\Delta t, y)$ priors; $\odds$ uses Eq.~\eqref{eq:multiOLU}. Pilot injections use 25 heights, 21 ratios, 512 background draws, and 128 colour draws (10 donors per target). Copy $>$ donor is $10/10$ for every burst in both methods.}
+\caption{Within-trigger morphology--colour breakdown, three-band comparison, and 10-donor pilot injection results across all six candidates (two-pass 10\% spline-threshold windows). Light-curve log Bayes factors use uniform $(\Delta t, y)$ priors; $\odds$ uses Eq.~\eqref{eq:multiOLU}. Pilot injections use 25 heights, 21 ratios, 512 background draws, and 128 colour draws (10 donors per target). Copy $>$ donor is $10/10$ for every burst in both methods.}
 \label{tab:multi_diag}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule
  & \multicolumn{4}{c}{Primary joint fit} & \multicolumn{2}{c}{Three-band fit} & \multicolumn{2}{c}{Pilot positive donors} & \multicolumn{2}{c}{Pilot false alarms}\\
 \cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
 Event & $\ln\mathcal B_{\rm morph}$ & $\ln\mathcal B_{\rm col}$ & $\ln\mathcal B_{\rm LC}$ & $\odds$ & $\ln\mathcal B_{\rm LC}$ & $\odds$ & Joint & Multi & Joint & Multi\\\midrule
-GRB~210812A & $+6.34$ & $+1.41$ & $+7.76$ & $86.55$ & $+26.42$ & $\e{6.57}{9}$ & 2/10 & 6/10 & 0/10 & 0/10\\
-GRB~081126A & $-14.42$ & $+2.81$ & $-11.61$ & $\e{7.34}{-5}$ & $+4.48$ & $557.0$ & 0/10 & 0/10 & 0/10 & 0/10\\
-GRB~081122A & $-48.39$ & $+1.75$ & $-46.64$ & $\e{7.65}{-21}$ & $-33.39$ & $\e{1.53}{-15}$ & 0/10 & 0/10 & 1/10 & 1/10\\
-GRB~200716C & $-85.84$ & $+0.54$ & $-85.30$ & $\e{1.24}{-36}$ & $-96.79$ & $\e{1.10}{-41}$ & 0/10 & 0/10 & 0/10 & 0/10\\
-GRB~110517B & $-143.30$ & $+3.12$ & $-140.18$ & $\e{2.52}{-60}$ & $-159.22$ & $\e{1.24}{-68}$ & 0/10 & 0/10 & 0/10 & 0/10\\
-GRB~090717A & $-195.22$ & $+3.17$ & $-192.05$ & $\e{1.00}{-84}$ & $-185.44$ & $\e{1.92}{-80}$ & 0/10 & 0/10 & 1/10 & 0/10\\
+GRB~210812A & $+5.78$ & $+1.22$ & $+7.00$ & $32.59$ & $+19.16$ & $\e{4.22}{6}$ & 4/10 & 6/10 & 0/10 & 0/10\\
+GRB~081126A & $-15.15$ & $+2.76$ & $-12.39$ & $\e{2.91}{-5}$ & $+3.34$ & $203.6$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~081122A & $-45.34$ & $+1.05$ & $-44.30$ & $\e{2.90}{-20}$ & $-33.29$ & $\e{1.13}{-15}$ & 0/10 & 0/10 & 3/10 & 2/10\\
+GRB~200716C & $-58.85$ & $+0.85$ & $-58.00$ & $\e{9.05}{-25}$ & $-77.20$ & $\e{3.92}{-33}$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~110517B & $-134.06$ & $+2.98$ & $-131.08$ & $\e{1.98}{-56}$ & $-170.71$ & $\e{1.35}{-73}$ & 0/10 & 0/10 & 0/10 & 0/10\\
+GRB~090717A & $-213.81$ & $+3.39$ & $-210.42$ & $\e{3.62}{-91}$ & $-186.98$ & $\e{3.92}{-81}$ & 0/10 & 0/10 & 0/10 & 0/10\\
 \bottomrule
 \end{tabular}}
 \end{table}

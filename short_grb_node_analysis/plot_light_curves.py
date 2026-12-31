@@ -98,10 +98,17 @@ def plot_pair(data, cache, ratio, shift, H, filename, scores=None):
 
 def render(row, idx, tte, folder):
     cache = {}
-    d = sgl.build_pair_data(row.earlier_grb, row.later_grb, row.delay_days, cache, idx, tte, dt=sgl.STANDARD_DT,
-                            bounds=(int(row.left_ms), int(row.right_ms)))
+    d = sgl.build_pair_data(row.earlier_grb, row.later_grb, row.delay_days, cache, idx, tte)
+    np.testing.assert_allclose([1000*d['left'],1000*d['right'],1000*d['dt']],
+                               [row.left_ms,row.right_ms,row.dt_ms])
     name = f'{row.earlier_grb}_{row.later_grb}'
-    fig = plot_pair(d, cache, row.r_map_joint, int(row.shift_map_joint), 33, folder / f'{name}.png')
+    ratio, shift, H = row.r_map_joint, int(row.shift_map_joint), 33
+    refined = folder.parent / f'top{row.rank}_{name}_summary.json'
+    if refined.exists():
+        values = json.loads(refined.read_text())
+        np.testing.assert_allclose([values['left_ms'],values['right_ms']],[row.left_ms,row.right_ms])
+        ratio,shift,H = values['r_map_joint'],values['shift_map_joint'],41
+    fig = plot_pair(d,cache,ratio,shift,H,folder/f'{name}.png')
     plt.close(fig)
 
 

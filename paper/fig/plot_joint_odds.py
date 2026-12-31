@@ -19,5 +19,5 @@ for ax,n in zip(axes,[61,10]):
     ax.spines[['top','right']].set_visible(False)
 axes[0].set_ylabel(r'$\log_{10}\,\mathcal{O}^{\mathrm{L}}_{\mathrm{U}}$')
 axes[0].legend(frameon=False,fontsize=9,loc='lower left')
-axes[1].set_ylim(-6,.3)
+axes[1].set_ylim(np.floor(min(before[:10].min(),after[:10].min()))-.2,.3)
 fig.savefig(here/'joint_odds_distribution.pdf')

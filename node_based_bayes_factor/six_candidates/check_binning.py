@@ -24,11 +24,9 @@ def check(event):
         np.testing.assert_allclose(rebinned, coarse['on',ep]['a'], atol=1e-12)
     a, b = [f.make_data(event, raw, f.groups) for raw in (coarse, fine)]
     np.testing.assert_allclose(a['grid']['shifts']*a['dt'], b['grid']['shifts']*b['dt'])
-    np.testing.assert_allclose(a['window']/np.array(a['grid']['nodes']),
-                               b['window']/np.array(b['grid']['nodes']))
-    old = pd.read_csv(f.HERE/'results'/f'{event}_pilot.csv').query("kind == 'data'").iloc[0]
+    for n in a['grid']['nodes']:
+        np.testing.assert_allclose(a['dt']*f.node_centres(n,a['grid']), b['dt']*f.node_centres(n,b['grid']))
     baseline = score(event, coarse)
-    np.testing.assert_allclose(baseline, old.joint, atol=1e-8, rtol=0)
     return dict(event=event, window_s=a['window'], dt_ms=a['dt']*1000,
                 lnB_light=baseline, half_dt_ms=b['dt']*1000, lnB_light_half_dt=score(event,fine))
 

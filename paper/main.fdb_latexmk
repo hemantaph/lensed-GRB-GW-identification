@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1798664152.06466 "main.tex" "main.pdf" "main" 1798664153.10473 0
+["pdflatex"] 1798706258.24119 "main.tex" "main.pdf" "main" 1798706259.41961 0
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1710106625 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/fontname/texfonts.map" 1710106625 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/map/pdftex/updmap/pdftex.map" 1710106625 5472554 f7861620179a71a79d4bd86251f559d0 ""
@@ -43,6 +43,7 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1710106625 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb" 1710106625 36741 fa121aac0049305630cf160b86157ee4 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi6.pfb" 1710106625 37166 8ab3487cbe3ab49ebce74c29ea2418db ""
+  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi7.pfb" 1710106625 36281 c355509802a035cadc5f15869451dcee ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb" 1710106625 35469 70d41d2b9ea31d5d813066df7c99281c ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmib10.pfb" 1710106625 36912 b448ef9ad9d7228ec3c6e71005136d55 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1710106625 35752 024fb6c41858982481f6968b5fc26508 ""
@@ -57,6 +58,7 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb" 1710106625 32626 4f5c1b83753b1dd3a97d1b399a005b4b ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb" 1710106625 37944 359e864bd06cde3b1cf57bb20757fb06 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb" 1710106625 31099 c85edf1dd5b9e826d67c9c7293b6786c ""
+  "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb" 1710106625 31764 459c573c03a4949a528c2cc7f557e217 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb" 1710106625 34694 ad62b13721ee8eda1dcc8993c8bd7041 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/fonts/type1/public/cm-super/sfrm1095.pfb" 1710106625 145929 f25e56369a345c4ff583b067cd87ce8e ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/tex/context/base/mkii/supp-pdf.mkii" 1710106625 71627 94eb9990bed73c364d7f53f960cc8c5b ""
@@ -116,12 +118,12 @@
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-dist/web2c/texmf.cnf" 1710106625 41652 e14926ab86fde7902cad99d9eeaa5ca5 ""
   "/opt/homebrew/Cellar/texlive/20240312_3/share/texmf-var/web2c/pdftex/pdflatex.fmt" 1710106625 8221880 586024644079ee3bb0c221d6d52d1611 ""
   "fig/grb090819607_fit.pdf" 1798664063.17664 18725 c86df290570f3a6fac2f3512e26ab8ac ""
-  "fig/grb210812a_fit.pdf" 1798630836.07707 23424 88e38f324df2d8eecb90a209764dbdd2 ""
+  "fig/grb210812a_fit.pdf" 1798673639.61175 23069 b7bca204e7b602e8b16542f38734d1b1 ""
   "fig/joint_olu_distribution.pdf" 1798664040.74199 19127 9b01d7f6cf966bb2cbeeaaa60f5522c4 ""
   "fig/lensed_unlensed_grb_time_delay_magnification_ratio.pdf" 1798453732.87938 373521 594874936df2aabdebd467b42b3773e4 ""
-  "main.aux" 1798664152.95208 14906 800a3c1360919d6d0d6d39eb6253ba64 "pdflatex"
-  "main.out" 1798664152.95408 5777 672cb43f07a6a6234b6a1c3a1f372183 "pdflatex"
-  "main.tex" 1798664143.39565 68490 416752390b1e3d8a28cdff959e0df6e2 ""
+  "main.aux" 1798706259.24885 15682 43471a23ac1cdebb99f5386d56581418 "pdflatex"
+  "main.out" 1798706259.25149 5777 672cb43f07a6a6234b6a1c3a1f372183 "pdflatex"
+  "main.tex" 1798706256.87446 73245 c72cb8d409b7081b48356ca8bfea0d19 ""
   (generated)
   "main.aux"
   "main.log"

@@ -51,7 +51,7 @@ def p_U_delay(t):
 
 R_L2 = float(read('meta_lensed_powerlaw_60_600sigma.json')['total_rate'][-1])*FRAC_TWO
 R_U = float(read('meta_unlensed_powerlaw.json')['total_rate'][-1])
-PRIOR_ODDS = (R_L2/YEAR)/(R_U/YEAR)**2 * I_L/I_U
+PRIOR_ODDS = (R_L2/YEAR)/((R_U+2*R_L2)/YEAR)**2 * I_L/I_U
 
 def population_weights(z, logpdf=logp_L):
     tt, yy = np.meshgrid(z['t'], z['y'])

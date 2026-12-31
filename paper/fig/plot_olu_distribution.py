@@ -20,13 +20,13 @@ fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.3), layout='constrained')
 
 # (a) Full range
 ax = axes[0]
-bins_full = np.linspace(-88, 0, 45)
+bins_full = np.arange(2*np.floor(min(before.min(),after.min())/2)-2, 2, 2)
 ax.hist(before, bins=bins_full, histtype='step', lw=1.8, color='#145577',
         label='Sky + time')
 ax.hist(after, bins=bins_full, histtype='step', lw=1.8, ls='--', color='#cc571d',
         label='Sky + time + light curve')
 ax.axvline(0, color='0.35', ls=':', lw=1.0)
-ax.set_xlim(-88, 1.5)
+ax.set_xlim(bins_full[0], 1.5)
 ax.set_xlabel(r'$\log_{10}\,\mathcal{O}^{\mathrm{L}}_{\mathrm{U}}$')
 ax.set_ylabel('Number of pairs')
 ax.set_title('(a) Full range')
