@@ -77,7 +77,7 @@ def bin_events(events, edges):
 
 # Share the physical spline grid and independent selection with the trigger analysis.
 import sys
-sys.path.insert(0, str(REPO/'short_grb_node_analysis'))
+sys.path.append(str(REPO/'short_grb_node_analysis'))
 import short_grb_lib as shared
 from short_grb_lib import (markov_prior, segment_loglik, join, forward, sample_heights,
                            modal_heights, spline, node_centres)
@@ -217,8 +217,10 @@ def backgrounds(d, order=1):
     return [[fit_background(d['off'][ep], d['on'][ep]['t'], b, order)[0]
              for ep in range(2)] for b in range(len(d['bands']))]
 
+X_MAX = 72.0
+
 def x_grid(H):
-    return np.linspace(0., 72., H)
+    return np.linspace(0., X_MAX, H)
 
 def log_cell(x):
     """Log trapezoidal weights."""
@@ -455,6 +457,12 @@ def recover(event, raw, seed, heights, ratios, draws, colours):
                 ess_bg=min(a['ess'].values()), ess_col=min(v['ess'] for v in c.values()),
                 ess_multi=min(b['ess'].values()), fixed=multi['lnB'], morph_fixed=z['lnB'])
 
+def observed(event,raw):
+    joint = morphology(make_data(event,raw,summed(groups)), H, R)
+    joint['event'] = event
+    multi = analyse(make_data(event,raw,groups), H, R)
+    return joint,multi
+
 def independent_fit(event, ep, b, data, bg):
     grid = data[event]['grid']
     on = data[event]['on'][ep]
@@ -462,12 +470,12 @@ def independent_fit(event, ep, b, data, bg):
     best = -np.inf
     for n in grid['nodes']:
         prior = markov_prior(n, x, SMOOTH * grid['scale'],grid)
-        for shift in [0]:
-            edges = segment_loglik(on['N'][b], on['E'], bg[event][b][ep], n, x*x, 1., shift, grid['support'],grid)
-            score = forward(edges, prior)
-            if score > best:
-                best = score
-                curve = spline(modal_heights(edges, prior, x*x), shift, grid)
+        shift = 0
+        edges = segment_loglik(on['N'][b], on['E'], bg[event][b][ep], n, x*x, 1., shift, grid['support'],grid)
+        score = forward(edges, prior)
+        if score > best:
+            best = score
+            curve = spline(modal_heights(edges, prior, x*x), shift, grid)
     return curve
 
 

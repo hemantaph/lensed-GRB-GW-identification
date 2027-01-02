@@ -1,0 +1,9 @@
+category,event,dt_days,role,name,ra,dec,grading,zl,B_sky_L,ref,fov_arcsec,B_zl,B_assoc_lens,survey,cutout_file
+Multi-trigger #1,GRB090819607 / 090924625,36.017668,Best Overall (ov90),J0404-5949,61.1909,-59.8194,probable,1.1,242.74,Moustakas et al. (2012),30.0,4.163486506129567,1010.6447144978912,DESI Legacy DR10,cutouts/01_J0404-5949.jpg
+Multi-trigger #1,GRB090819607 / 090924625,36.017668,Best Confident (ov90),DESI-058.3305-62.4336,58.3305,-62.4336,confident,0.628,304.49,Storfer+22 / Stein+21,30.0,0.7760275698851271,236.29263475432236,DESI Legacy DR10,cutouts/02_DESI-058.3305-62.4336.jpg
+Multi-trigger #3,GRB150901924 / 150923297,21.372821,Best Overall (ov90),MS2134.0+0028,324.1611,0.6981,probable,1.936,19.54,Gioia et al. (1990),30.0,42.65345103504851,833.4484332248479,DESI Legacy DR10,cutouts/03_MS2134.0p0028.jpg
+Multi-trigger #3,GRB150901924 / 150923297,21.372821,Best Confident (ov90),224842+052217,342.1774,5.3716,confident,0.904,101.96,arXiv:2312.07333,30.0,1.5771844627865277,160.80972782571436,DESI Legacy DR10,cutouts/04_224842p052217.jpg
+Multi-trigger #2,GRB231012231 / 231024556,12.32516,Best Overall (ov90),NSCS J013043+070253,22.6802,7.0478,probable,,94.85,Lopes et al. (2004),30.0,1.0,94.85,DESI Legacy DR10,cutouts/05_NSCS_J013043p070253.jpg
+Multi-trigger #2,GRB231012231 / 231024556,12.32516,Best Confident (joint90),J0152+1825,28.2221,18.4211,confident,0.218,228.88,Talbot+20 / Moustakas+12,30.0,1.0042915375756578,229.86224712031657,DESI Legacy DR10,cutouts/06_J0152p1825.jpg
+Single-trigger,GRB 210812A (33.3 s),0.0003853240740740741,Best Overall (ov90),J0122+7838,20.7333,78.6486,probable,,30.37,Moustakas et al. (2012),30.0,1.0,30.37,Pan-STARRS1 DR1,cutouts/07_J0122p7838.jpg
+Single-trigger,GRB 210812A (33.3 s),0.0003853240740740741,Best in Full-Trig 90%,430 (Talbot+22),56.6673,68.0516,probable,,25.46,Talbot et al. (2022),30.0,1.0,25.46,Pan-STARRS1 DR1,cutouts/08_430_Talbotp22.jpg

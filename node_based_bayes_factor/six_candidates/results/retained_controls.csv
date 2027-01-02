@@ -1,0 +1,13 @@
+event,method,used,exceedances
+GRB081122A,joint,8,0
+GRB081122A,multiband,8,0
+GRB081126A,joint,10,0
+GRB081126A,multiband,10,0
+GRB090717A,joint,10,1
+GRB090717A,multiband,10,1
+GRB110517B,joint,10,3
+GRB110517B,multiband,10,1
+GRB200716C,joint,0,0
+GRB200716C,multiband,0,0
+GRB210812A,joint,9,0
+GRB210812A,multiband,9,0

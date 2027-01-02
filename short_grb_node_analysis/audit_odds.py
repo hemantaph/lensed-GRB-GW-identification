@@ -52,12 +52,16 @@ production_bt, production_prior = lib.one_year_timing(d)
 check(bt,production_bt)
 check(prior,production_prior)
 
-pairs = pd.read_csv(lib.CAT_DIR/'GRB_posterior_odds_sky_time.csv')
-sky = lib.compute_sky_table(pairs)
+if (lib.CAT_DIR/'GRB_posterior_odds_sky_time.csv').exists():
+    pairs = pd.read_csv(lib.CAT_DIR/'GRB_posterior_odds_sky_time.csv')
+    sky = lib.compute_sky_table(pairs)
+    assert len(a)==len(pairs)==61
+else:
+    sky = pd.read_csv(here/'sky_overlaps.csv',float_precision='round_trip')
+    assert len(a)==len(sky)==61
 check(sky.B_sky_full,sky.B_sky_orig)
 a = a.merge(sky[['earlier_grb','later_grb','B_sky_full','B_sky_lobe']],
             on=['earlier_grb','later_grb'],validate='one_to_one',how='left')
-assert len(a)==len(pairs)==61
 bs = a.B_sky_lobe
 check(bs,a.B_sky_used)
 check(prior*bt*bs,a.OLU_time_sky)
@@ -81,7 +85,7 @@ check(odds,365.25*rl2/(ru+2*rl2)**2*f*bs*np.exp(lc))
 saved = pd.read_csv(here/'final_comparison_table.csv',float_precision='round_trip').set_index('event').loc[a.event]
 check(odds,saved['OLU time-sky-light'])
 check(expit(log_o),saved.P_lens)
-check(expit(-log_o),saved.Punlensed)
+check(expit(-log_o),saved.P_unlensed)
 table = pd.DataFrame({'event':a.event,'time delay (days)':d,'BLU time':bt,'BLU sky':bs,
                       'BLU light':np.exp(lc),'OLU time-sky-light':odds,
                       'P_lens':expit(log_o),'P_unlensed':expit(-log_o)})

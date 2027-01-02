@@ -112,6 +112,18 @@ def render(row, idx, tte, folder):
     plt.close(fig)
 
 
+def write_index(pairs, folder):
+    lines = ['# Joint light-curve fits', '',
+             'The middle row shows the fitted bins. The other rows rebin the same photons with the fit held fixed. Dashed lines mark the shifted source interval. Dotted lines mark the padded likelihood limits. The grey background outside those limits provides context only.', '',
+             'Independent broadband fits select a common interval for each pair. The first five plots use refined fits. Times below are relative to the reference peaks before the fitted shift.', '']
+    for r in pairs.itertuples():
+        name = f'{r.earlier_grb}_{r.later_grb}.png'
+        lines.extend([f'## {r.rank}. {r.event}', '',
+                      f'{r.left_ms:+g} to {r.right_ms:+g} ms, {r.dt_ms:g} ms bins', '',
+                      f'![{r.event}]({name})', ''])
+    (folder/'README.md').write_text(chr(10).join(lines))
+
+
 if __name__ == '__main__':
     from joblib import Parallel, delayed, parallel_config
     _, idx, tte = sgl.load_bank_metadata()
@@ -119,3 +131,4 @@ if __name__ == '__main__':
     folder = Path('light_curves')
     with parallel_config(backend='loky', inner_max_num_threads=1):
         Parallel(n_jobs=3)(delayed(render)(row, idx, tte, folder) for row in pairs.itertuples())
+    write_index(pairs, folder)

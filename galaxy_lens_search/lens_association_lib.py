@@ -46,18 +46,22 @@ VDF_SIGMA_MAX = 600.0
 
 
 def parse_zlens(val) -> float:
-    """Parse numeric redshift from lenscat zlens string; return np.nan if unavailable."""
+    """Parse numeric redshift from lenscat zlens string (including '|'-merged values)."""
     s = str(val).strip()
     if not s or s in {"-", "nan", "None", "measured", "observed", "not measured"}:
         return np.nan
-    s_clean = s.rstrip("?").strip()
-    try:
-        v = float(s_clean)
-        if np.isfinite(v) and v > 0.0:
-            return v
-    except ValueError:
-        pass
-    return np.nan
+    vals = []
+    for part in s.split("|"):
+        p = part.strip().rstrip("?").strip()
+        if not p or p in {"-", "nan", "None", "measured", "observed", "not measured"}:
+            continue
+        try:
+            v = float(p)
+            if np.isfinite(v) and v > 0.0:
+                vals.append(v)
+        except ValueError:
+            pass
+    return float(np.mean(vals)) if vals else np.nan
 
 
 def load_gbm_healpix_map(path: Path) -> Dict[str, np.ndarray]:

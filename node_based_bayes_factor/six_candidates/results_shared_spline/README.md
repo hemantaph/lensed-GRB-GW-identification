@@ -1,0 +1,1 @@
+Historical shared-profile selection only. The original joint_odds_verified.csv duplicated the manual results and is preserved as manual_table_as_received.csv. The replacement table uses the per-event fits and odds in this folder. Current results are in ../results/.
