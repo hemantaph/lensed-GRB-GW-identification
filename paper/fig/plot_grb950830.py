@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE), str(ADD_DIR)]
 
 import common
 import run_batse_grb950830 as bat
-from plot_aligned_light_curves import node_scores, plot_aligned
+from plot_aligned_light_curves import pooled_annotation, node_scores, plot_aligned
 from plot_multiband_followup import plot_bands
 
 
@@ -29,9 +29,6 @@ def main():
     fit_df = pd.read_csv(ADD_DIR / 'results' / 'GRB950830_fit.csv').set_index('method')
     jrow = fit_df.loc['joint']
     mrow = fit_df.loc['multiband']
-    fa_df = pd.read_csv(ADD_DIR / 'results' / 'GRB950830_false_alarms.csv')
-    fa_row = fa_df[(fa_df['suite'] == 'NaIeq16x_auto_natural') & (fa_df['method'] == 'joint')].iloc[0]
-
     bg_sum = common.backgrounds(d_sum, order=1)[0]
     x = np.linspace(0.0, 72.0, 49)
     h = x * x
@@ -54,7 +51,7 @@ def main():
         ['Episode 1', 'Episode 2, scaled'],
         'GRB950830', '25–320', 'main_aligned_grb950830.pdf',
         scores=scores,
-        annotation=(float(np.exp(jrow['lnB_LC'])), int(fa_row['false_alarms_ge_obs']), int(fa_row['trials'])),
+        annotation=pooled_annotation('GRB950830', np.exp(jrow['lnB_LC'])),
     )
 
     bg_multi = common.backgrounds(d_multi, order=1)

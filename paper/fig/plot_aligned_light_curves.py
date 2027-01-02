@@ -132,11 +132,18 @@ def distinct_pairs(main_only=False):
             annotation = None
             if scores is not None:
                 followup = pd.read_csv(HERE.parent/f'distinct_{row["rank"]}_catalogue_followup.csv').iloc[0]
-                annotation = (followup.joint_B,int(followup.exceeds_joint),int(followup.trials))
+                candidate = ' / '.join(name.removeprefix('GRB') for name in names)
+                annotation = pooled_annotation(candidate, followup.joint_B)
             plot_aligned(summed, bg, heights, shift, ratio, origins,
                          ['Earlier burst', 'Later burst, scaled'],
                          ' / '.join(names), '10–300', filename, scores=scores, annotation=annotation)
         print(names, len(heights), flush=True)
+
+
+def pooled_annotation(candidate, bayes_factor):
+    counts = pd.read_csv(HERE.parent / 'pooled_donor_fractions.csv')
+    row = counts[(counts.candidate == candidate) & (counts.method == 'joint')].iloc[0]
+    return bayes_factor, int(row.false_alarms), int(row.donors)
 
 
 def trigger_episodes(main_only=False):
@@ -161,10 +168,7 @@ def trigger_episodes(main_only=False):
                       if filename.startswith('main_') else None)
             annotation = None
             if scores is not None:
-                expanded = EPISODES.parent/'additional_candidates'/'results'
-                counts = pd.read_csv(expanded/'GRB210812A_expanded_false_alarms.csv')
-                control = counts[(counts.pool=='GBM')&(counts.method=='joint')].iloc[0]
-                annotation = (np.exp(row.lnB_LC),int(control.false_alarms),int(control.trials))
+                annotation = pooled_annotation(event, np.exp(row.lnB_LC))
             plot_aligned(data, bg, heights, shift, row.ratio, [0., row.delay],
                          ['Episode 1', 'Episode 2, scaled'], event, '12–294', filename,
                          scores=scores, annotation=annotation)

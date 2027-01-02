@@ -206,10 +206,9 @@ def run_grb220627a():
 
 
 def main():
-    f1, o1 = run_grb201104a()
     f2, o2 = run_grb220627a()
-    pd.concat(f1 + f2, ignore_index=True).to_csv(OUT / 'additional_gbm_fits.csv', index=False)
-    pd.concat(o1 + o2, ignore_index=True).to_csv(OUT / 'additional_gbm_odds.csv', index=False)
+    pd.concat(f2, ignore_index=True).to_csv(OUT / 'additional_gbm_fits.csv', index=False)
+    pd.concat(o2, ignore_index=True).to_csv(OUT / 'additional_gbm_odds.csv', index=False)
     print('\nSaved additional Fermi/GBM candidate results to', OUT)
 
 

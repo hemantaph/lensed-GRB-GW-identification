@@ -108,6 +108,57 @@ def load_gbm_healpix_map(path: Path) -> Dict[str, np.ndarray]:
     }
 
 
+def build_fisher_healpix_map(
+    ra_deg: float,
+    dec_deg: float,
+    r68_deg: float,
+    nside: int = 128,
+) -> Dict[str, np.ndarray]:
+    """
+    Build a circular von Mises-Fisher / 2D Gaussian HEALPix sky map in NESTED
+    ordering centered at (ra_deg, dec_deg) with 68.27% containment radius r68_deg.
+
+    For a 2D circular Gaussian (Rayleigh radial distribution),
+    P(theta <= r68) = 1 - exp(-r68^2 / (2 * sigma_1d^2)) = 0.6827, so
+    sigma_1d = r68 / sqrt(-2 * ln(1 - 0.6827)) = r68 / 1.51517.
+    """
+    npix = hp.nside2npix(nside)
+    theta, phi = hp.pix2ang(nside, np.arange(npix), nest=True)
+    ra_pix = phi
+    dec_pix = 0.5 * math.pi - theta
+    ra0 = math.radians(ra_deg)
+    dec0 = math.radians(dec_deg)
+    cos_sep = np.clip(
+        np.sin(dec_pix) * math.sin(dec0)
+        + np.cos(dec_pix) * math.cos(dec0) * np.cos(ra_pix - ra0),
+        -1.0,
+        1.0,
+    )
+    sigma_1d_rad = math.radians(r68_deg) / math.sqrt(-2.0 * math.log(1.0 - 0.682689492137086))
+    kappa = 1.0 / (sigma_1d_rad ** 2)
+    log_p = kappa * (cos_sep - 1.0)
+    prob = np.exp(log_p - np.max(log_p))
+    prob /= prob.sum()
+    density = prob * npix
+
+    idx = np.argsort(prob)[::-1]
+    csum = np.cumsum(prob[idx])
+    searched_prob = np.empty_like(prob)
+    searched_prob[idx] = csum
+
+    cutoff = prob[idx[np.searchsorted(csum, 0.90)]]
+    reg90 = prob >= cutoff
+    area90_deg2 = float(reg90.mean() * FULL_SKY_DEG2)
+    return {
+        "nside": nside,
+        "prob": prob,
+        "density": density,
+        "searched_prob": searched_prob,
+        "reg90": reg90,
+        "area90_deg2": area90_deg2,
+    }
+
+
 def compute_pair_sky_products(map1: Dict[str, np.ndarray], map2: Dict[str, np.ndarray]) -> Dict[str, object]:
     """Compute overlap 90% CR, B_sky, and joint lensed-hypothesis sky posterior."""
     assert map1["nside"] == map2["nside"]
@@ -396,6 +447,148 @@ class LerLensPriorKDE:
         valid = np.isfinite(z) & (z > 0) & (den > 0)
         out[valid] = num[valid] / den[valid]
         return out
+
+    # --- 3D joint conditional PDFs & Bayes factors for (zl, sigma | dt) and (zs | zl, dt) ---
+
+    def _marginal_dt_3d(self, kde_3d: gaussian_kde, dt_days: float) -> float:
+        var_dt = float(kde_3d.covariance[2, 2])
+        diff = math.log(dt_days) - kde_3d.dataset[2, :]
+        return float(np.mean(np.exp(-0.5 * diff * diff / var_dt)) / math.sqrt(2.0 * math.pi * var_dt))
+
+    def pdf_zl_sigma_lensed(
+        self,
+        zl: np.ndarray,
+        sigma: np.ndarray,
+        dt_days: float,
+    ) -> np.ndarray:
+        """Exact 3D-KDE conditional density p_ler(zl, sigma | dt_days, H_L)."""
+        z_arr = np.atleast_1d(np.asarray(zl, dtype=float))
+        s_arr = np.atleast_1d(np.asarray(sigma, dtype=float))
+        z_arr, s_arr = np.broadcast_arrays(z_arr, s_arr)
+        out = np.zeros_like(z_arr, dtype=float)
+        ok = np.isfinite(z_arr) & (z_arr > 0) & np.isfinite(s_arr) & (s_arr > 0)
+        if not np.any(ok):
+            return out
+        lz = np.log(z_arr[ok])
+        ls = np.log(s_arr[ok])
+        ldt = np.full_like(lz, math.log(dt_days))
+        p_ldt = self._marginal_dt_3d(self.kde_zl_sigma_dt, dt_days)
+        p_joint = self.kde_zl_sigma_dt(np.vstack([lz, ls, ldt]))
+        out[ok] = p_joint / (z_arr[ok] * s_arr[ok] * p_ldt)
+        return out
+
+    def B_zl_sigma(
+        self,
+        zl: float,
+        sigma: float,
+        dt_days: float,
+        mode: str = "vs_lenscat",
+        sigma_err: Optional[float] = None,
+    ) -> float:
+        """
+        Joint (zl, sigma) Bayes factor given observed time delay dt_days.
+
+        mode='vs_lenscat':
+            p_ler(zl, sigma | dt, H_L) / [p_lenscat(zl) * p_ler(sigma | H_L)]
+        mode='vs_field':
+            p_ler(zl, sigma | dt, H_L) / [p_lenscat(zl) * p_field_VDF(sigma)]
+
+        When sigma_err > 0, marginalizes numerator and denominator over a truncated
+        Gaussian N(sigma | sigma_obs, sigma_err^2) on [60, 600] km/s so noisy
+        spectroscopic dispersions do not produce extreme tail artifacts.
+        """
+        has_z = np.isfinite(zl) and (zl > 0)
+        has_s = np.isfinite(sigma) and (sigma > 0)
+        if not has_z and not has_s:
+            return 1.0
+        if has_z and (zl < 0.02 or zl > 3.5):
+            return 0.0
+        if not has_s:
+            return float(self.B_zl(zl, dt_days=dt_days)[0])
+
+        if sigma_err is not None and np.isfinite(sigma_err) and sigma_err > 0:
+            s_grid = np.linspace(VDF_SIGMA_MIN, VDF_SIGMA_MAX, 400)
+            w = np.exp(-0.5 * ((s_grid - sigma) / sigma_err) ** 2)
+            if np.sum(w) <= 0:
+                return 0.0
+            w /= np.trapz(w, s_grid)
+            if has_z:
+                num_grid = self.pdf_zl_sigma_lensed(np.full_like(s_grid, zl), s_grid, dt_days)
+                den_z = float(self.pdf_zl_lenscat_bg(zl)[0])
+            else:
+                num_grid = self.pdf_sigma_lensed(s_grid, dt_days=dt_days)
+                den_z = 1.0
+            den_s_grid = (
+                field_vdf_pdf(s_grid)
+                if mode == "vs_field"
+                else self.pdf_sigma_lensed(s_grid, dt_days=None)
+            )
+            num = float(np.trapz(w * num_grid, s_grid))
+            den = float(den_z * np.trapz(w * den_s_grid, s_grid))
+            return float(num / den) if den > 1e-15 else 0.0
+
+        # Point evaluation (no measurement error)
+        if sigma < VDF_SIGMA_MIN or sigma > VDF_SIGMA_MAX:
+            return 0.0
+        if has_z:
+            num = float(self.pdf_zl_sigma_lensed(zl, sigma, dt_days)[0])
+            den_z = float(self.pdf_zl_lenscat_bg(zl)[0])
+        else:
+            num = float(self.pdf_sigma_lensed(sigma, dt_days=dt_days)[0])
+            den_z = 1.0
+        den_s = (
+            float(field_vdf_pdf(sigma)[0])
+            if mode == "vs_field"
+            else float(self.pdf_sigma_lensed(sigma, dt_days=None)[0])
+        )
+        den = den_z * den_s
+        return float(num / den) if den > 1e-15 else 0.0
+
+    def conditional_quantiles(
+        self,
+        dt_days: float,
+        zl: Optional[float] = None,
+    ) -> Dict[str, Tuple[float, float, float]]:
+        """
+        Return (p16, p50, p84) conditional quantiles under H_L given dt_days
+        (and optionally fixed lens redshift zl) for zl, sigma, theta_E, and zs.
+        """
+        def _q(grid: np.ndarray, pdf: np.ndarray) -> Tuple[float, float, float]:
+            p = np.maximum(pdf, 0.0)
+            cdf = np.cumsum(0.5 * (p[:-1] + p[1:]) * np.diff(grid))
+            cdf = np.concatenate([[0.0], cdf])
+            if cdf[-1] <= 0:
+                return (np.nan, np.nan, np.nan)
+            cdf /= cdf[-1]
+            return tuple(float(np.interp(q, cdf, grid)) for q in (0.16, 0.50, 0.84))
+
+        z_grid = np.linspace(0.02, 3.5, 800)
+        s_grid = np.linspace(VDF_SIGMA_MIN, VDF_SIGMA_MAX, 800)
+        t_grid = np.linspace(0.005, 5.0, 800)
+        zs_grid = np.linspace(0.05, 6.0, 800)
+
+        res: Dict[str, Tuple[float, float, float]] = {
+            "zl": _q(z_grid, self.pdf_zl_lensed(z_grid, dt_days=dt_days)),
+            "sigma": _q(s_grid, self.pdf_sigma_lensed(s_grid, dt_days=dt_days)),
+            "theta_E": _q(t_grid, self.pdf_thetaE_lensed(t_grid, dt_days=dt_days)),
+            "zs": _q(zs_grid, self.pdf_zs_lensed(zs_grid, dt_days=dt_days)),
+            "zs_unlensed": _q(zs_grid, self.pdf_zs_unlensed(zs_grid)),
+        }
+        if zl is not None and np.isfinite(zl) and 0.02 <= zl <= 3.5:
+            # p(sigma | zl, dt) propto p(zl, sigma | dt)
+            ps = self.pdf_zl_sigma_lensed(np.full_like(s_grid, zl), s_grid, dt_days)
+            res["sigma_given_zl"] = _q(s_grid, ps)
+            # p(zs | zl, dt) propto p(zl, zs, dt) with physical cut zs > zl
+            zs_gt = zs_grid[zs_grid > zl + 0.02]
+            if len(zs_gt) >= 5:
+                lz = np.full_like(zs_gt, math.log(zl))
+                lzs = np.log(zs_gt)
+                ldt = np.full_like(zs_gt, math.log(dt_days))
+                p_zs = self.kde_zl_zs_dt(np.vstack([lz, lzs, ldt])) / zs_gt
+                res["zs_given_zl"] = _q(zs_gt, p_zs)
+            else:
+                res["zs_given_zl"] = (np.nan, np.nan, np.nan)
+        return res
 
 
 def flag_angular_duplicates(ra_deg: np.ndarray, dec_deg: np.ndarray, tol_arcsec: float = 30.0) -> np.ndarray:

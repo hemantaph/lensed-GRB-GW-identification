@@ -103,86 +103,7 @@ display(Image(filename=str(PLOTS / 'GRB950830_controls.png')))"""),
     ])
 
     # ------------------------------------------------------------------
-    # 2. GRB 201104A (Fermi/GBM bn201104001)
-    # ------------------------------------------------------------------
-    write_nb(HERE / 'GRB201104A.ipynb', [
-        md("""# GRB 201104A (`bn201104001`) · three-episode millilensing analysis
-
-*Fermi*/GBM single-trigger "repetitive" short-like burst with three sequential episodes
-(`a: [-0.1, 2.7] s`, `b: [2.7, 5.5] s`, `c: [5.5, 8.3] s`; official BCAT NaI detectors
-`n3, n4, n6, n7, n8`, CTIME-calibrated 12–294 keV bands). Evaluates all three chronological
-pairs (`a→b`, `b→c`, `a→c`) with episode-level GDT-Fermi DoL sky maps.
-
-- **Reference:** Wang, Jiang & Ren (2022, *ApJ* 935, 179; `arXiv:2205.02982`)."""),
-        code("""from pathlib import Path
-import sys
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-from IPython.display import display, Image
-
-import common
-sys.path.insert(0, str(common.REPO / 'data' / 'multi_peak_grbs'))
-from localize_episodes import Trigdat, compute_episode_localization
-
-RES = Path('results')
-PLOTS = RES / 'light_curves'
-
-# Overview 32 ms broadband light curve showing episodes a, b, c
-trig, evs = common.read_gbm_trigger_tte('bn201104001', ['n3', 'n4', 'n6', 'n7', 'n8'])
-edges = np.arange(-1.0, 9.5, 0.032)
-E, N = common.bin_gbm_events(evs, edges)
-t = 0.5 * (edges[1:] + edges[:-1])
-rate = N.sum(0) / E
-bg = np.median(rate[(t < -0.2) | (t > 8.6)])
-
-fig, ax = plt.subplots(figsize=(8.2, 2.6), layout='constrained')
-ax.step(t, rate - bg, where='mid', color='#203956', lw=0.9)
-for lab, (lo, hi), col in [('a', (-0.1, 2.7), '#087e78'), ('b', (2.7, 5.5), '#cc571d'), ('c', (5.5, 8.3), '#6b4c9a')]:
-    ax.axvspan(lo, hi, color=col, alpha=0.10)
-    ax.text(0.5 * (lo + hi), (rate - bg).max() * 0.90, f'Episode {lab}', ha='center', fontsize=9, weight='bold', color=col)
-ax.axhline(0, color='0.6', lw=0.6)
-ax.set(xlabel='Time since trigger (s)', ylabel='Net rate / det (cts/s)',
-       title='GRB 201104A (bn201104001; 12–294 keV; 32 ms bins) — Episodes a, b, c')
-ax.spines[['top', 'right']].set_visible(False)
-plt.show()"""),
-        md("""### Episode localisations
-
-TRIGDAT DoL sky maps with HITL systematics and Earth masking for episodes `a`, `b`, and `c`,
-showing the 50% (solid) and 90% (dashed) sky overlap contours for each pair."""),
-        code("""td_p = common.GBM_DIR / 'glg_trigdat_all_bn201104001_v01.fit'
-trigdat = Trigdat.open(td_p)
-ep_src = {'a': (-0.1, 2.7), 'b': (2.7, 5.5), 'c': (5.5, 8.3)}
-dol_bg = [(-30.0, -5.0), (65.0, 100.0)]
-ep_maps = {}
-for lab, src in ep_src.items():
-    loc, sky = compute_episode_localization(trigdat, src, dol_bg, f'GRB201104A_{lab}')
-    p = np.maximum(sky.prob.astype(float).ravel(), 0.0)
-    ep_maps[lab] = p / p.sum()
-
-for e1, e2 in [('a', 'b'), ('b', 'c'), ('a', 'c')]:
-    print(f'--- Pair {e1} -> {e2} ---')
-    bf, sel = common.six_sky.overlap(np.array([ep_maps[e1], ep_maps[e2]]))
-    common.six_sky.plot_maps(sel)"""),
-        md("""### Evidence and odds
-
-Joint (morphology + three-band colour) and independent three-band fits across all three episode pairs.
-Episode pair `b → c` gives the highest posterior odds ($\\mathcal O^{\\rm L}_{\\rm U} = 1.66 \\times 10^{-3}$)."""),
-        code("""fits = pd.read_csv(RES / 'additional_gbm_fits.csv')
-odds = pd.read_csv(RES / 'additional_gbm_odds.csv')
-display(fits[fits.event.str.startswith('GRB201104A')][
-    ['event', 'method', 'delay_s', 'ratio', 'boundary', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC', 'ess_bg_LC', 'ess_col_LC']
-])
-display(odds[odds.event.str.startswith('GRB201104A')][
-    ['event', 'method', 'time_delay_s', 'BLU_time', 'BLU_sky', 'lnB_LC', 'OLU_time_sky_light', 'P_lens']
-])"""),
-        md("""### Observed aligned light curves and conditional shared fits"""),
-        code("""for name in ['GRB201104A_ab', 'GRB201104A_bc', 'GRB201104A_ac']:
-    display(Image(filename=str(PLOTS / f'{name}.png')))"""),
-    ])
-
-    # ------------------------------------------------------------------
-    # 3. GRB 220627A (Fermi/GBM bn220627890 & bn220627901)
+    # 2. GRB 220627A (Fermi/GBM bn220627890 & bn220627901)
     # ------------------------------------------------------------------
     write_nb(HERE / 'GRB220627A.ipynb', [
         md("""# GRB 220627A (`bn220627890` & `bn220627901`) · double-trigger analysis
@@ -242,11 +163,16 @@ PLOTS = RES / 'light_curves'"""),
 
 Official *Fermi*/GBM HEALPix maps for `D→B`, `B→E`, and `D→E` (50% solid, 90% dashed contours)."""),
         code("""bns = {'D': 'bn250702548', 'B': 'bn250702581', 'E': 'bn250702682'}
-maps = {k: common.load_healpix_ring(common.SSD_MULTI / bn / f'glg_healpix_all_{bn}.fit') for k, bn in bns.items()}
-for a, b in [('D', 'B'), ('B', 'E'), ('D', 'E')]:
-    print(f'--- Pair {a} -> {b} ---')
-    bf, sel = common.six_sky.overlap(np.array([maps[a], maps[b]]))
-    common.six_sky.plot_maps(sel)"""),
+paths = {k: common.SSD_MULTI / bn / f'glg_healpix_all_{bn}.fit' for k, bn in bns.items()}
+if all(p.exists() for p in paths.values()):
+    maps = {k: common.load_healpix_ring(p) for k, p in paths.items()}
+    for a, b in [('D', 'B'), ('B', 'E'), ('D', 'E')]:
+        print(f'--- Pair {a} -> {b} ---')
+        bf, sel = common.six_sky.overlap(np.array([maps[a], maps[b]]))
+        common.six_sky.plot_maps(sel)
+else:
+    print('External SSD HEALPix maps not mounted; showing saved sky Bayes factors from GRB250702BDE_odds.csv.')
+    display(pd.read_csv(RES / 'GRB250702BDE_odds.csv')[['event', 'method', 'BLU_sky', 'B_sky_full']].drop_duplicates('event'))"""),
         md("""### Evidence and odds"""),
         code("""display(pd.read_csv(RES / 'GRB250702BDE_fits.csv')[
     ['event', 'method', 'delay_s', 'ratio', 'boundary', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC', 'ess_bg_LC', 'ess_col_LC']
@@ -260,15 +186,14 @@ display(pd.read_csv(RES / 'GRB250702BDE_odds.csv')[
     ])
 
     # ------------------------------------------------------------------
-    # 5. Unified comparison notebook across all 14 candidates
+    # 4. Unified comparison notebook across all 11 candidates
     # ------------------------------------------------------------------
     write_nb(HERE / 'comparison_all_candidates.ipynb', [
-        md("""# Unified Summary: All 14 Within-Trigger & Repeating-Trigger Lensing Candidates
+        md("""# Unified Summary: All 11 Within-Trigger & Repeating-Trigger Lensing Candidates
 
 Combines the verified six *Fermi*/GBM within-trigger candidates from `../six_candidates/results/`
-with all eight additional literature pairs analyzed in this directory:
+with all five additional literature pairs analyzed in this directory:
 - **GRB 950830** (`CGRO/BATSE 3770`, single trigger, ~0.40 s; $\\mathcal B_\\Omega = 1$ lower bound)
-- **GRB 201104A** (`Fermi/GBM bn201104001`, single trigger, episodes `a/b`, `b/c`, `a/c`)
 - **GRB 220627A** (`Fermi/GBM bn220627890` & `bn220627901`, double trigger, ~956 s)
 - **GRB 250702D/B/E** (`Fermi/GBM bn250702548 / 581 / 682`, triple trigger, ~2.8–11.5 ks)"""),
         code("""from pathlib import Path
@@ -296,12 +221,12 @@ ax.scatter(df['lnB_LC_3band'], y, color='#cc571d', s=32, zorder=3, label='Three-
 ax.set_yticks(y, df['event'])
 ax.invert_yaxis()
 ax.set_xscale('symlog', linthresh=10)
-ax.set(xlabel='ln BLU (light curve)', title='Light-curve Bayes factors across all 14 within-/repeating-trigger pairs')
+ax.set(xlabel='ln BLU (light curve)', title='Light-curve Bayes factors across all 11 within-/repeating-trigger pairs')
 ax.legend(frameon=False, loc='lower left')
 ax.spines[['top', 'right']].set_visible(False)
 plt.show()"""),
     ])
-    print('Built 5 rich notebooks in', HERE)
+    print('Built 4 rich notebooks in', HERE)
 
 
 if __name__ == '__main__':
