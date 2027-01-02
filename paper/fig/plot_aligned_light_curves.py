@@ -35,7 +35,7 @@ def node_scores(data, bg, shift, ratio, x, smooth):
 
 
 def plot_aligned(data, bg, heights, shift, ratio, origins, labels, title, band, output,
-                 scores=None):
+                 scores=None, annotation=None):
     dt, grid = data['dt'], data['grid']
     local_start = data['on'][0]['t'][grid['pad']] - dt/2 - origins[0]
     local_end = local_start + dt*grid['support']
@@ -87,8 +87,18 @@ def plot_aligned(data, bg, heights, shift, ratio, origins, labels, title, band, 
         evidence.set_xlabel('Node count')
         evidence.set_ylabel(r'$\ln Z_n-\max_n\ln Z_n$')
         evidence.set_title(f'Selected nodes: {nodes[best]}', fontsize=8)
-        evidence.set_xticks(np.unique([nodes.min(),nodes[best],nodes.max()]))
+        evidence.set_xscale('log', base=2)
+        ticks = np.unique([nodes.min(),nodes[best],nodes.max()])
+        evidence.set_xticks(ticks, labels=[str(n) for n in ticks])
+        evidence.minorticks_off()
         evidence.tick_params(labelsize=8,direction='in')
+        if annotation is not None:
+            note = fig.add_subplot(layout[1,1])
+            note.axis('off')
+            bayes, false_alarms, trials = annotation
+            note.text(.5,.9,rf'$\mathcal{{B}}_{{\rm LC}}={bayes:.2f}$'
+                      + f'\nDonor false alarms\n{false_alarms}/{trials}',
+                      ha='center',va='top',fontsize=8,transform=note.transAxes)
     ax.legend(ncol=3, fontsize=8, frameon=False, loc='upper center',
               handlelength=1.5, columnspacing=1.1)
     lo, hi = ax.get_ylim()
@@ -119,9 +129,13 @@ def distinct_pairs(main_only=False):
         for filename in outputs:
             scores = (node_scores(summed,bg,shift,ratio,lib.x_grid(41),lib.SMOOTH)
                       if filename.startswith('main_') else None)
+            annotation = None
+            if scores is not None:
+                followup = pd.read_csv(HERE.parent/f'distinct_{row["rank"]}_catalogue_followup.csv').iloc[0]
+                annotation = (followup.joint_B,int(followup.exceeds_joint),int(followup.trials))
             plot_aligned(summed, bg, heights, shift, ratio, origins,
                          ['Earlier burst', 'Later burst, scaled'],
-                         ' / '.join(names), '10–300', filename, scores=scores)
+                         ' / '.join(names), '10–300', filename, scores=scores, annotation=annotation)
         print(names, len(heights), flush=True)
 
 
@@ -145,9 +159,15 @@ def trigger_episodes(main_only=False):
         for filename in outputs:
             scores = (node_scores(data,bg,shift,row.ratio,f.x_grid(f.H),f.SMOOTH)
                       if filename.startswith('main_') else None)
+            annotation = None
+            if scores is not None:
+                expanded = EPISODES.parent/'additional_candidates'/'results'
+                counts = pd.read_csv(expanded/'GRB210812A_expanded_false_alarms.csv')
+                control = counts[(counts.pool=='GBM')&(counts.method=='joint')].iloc[0]
+                annotation = (np.exp(row.lnB_LC),int(control.false_alarms),int(control.trials))
             plot_aligned(data, bg, heights, shift, row.ratio, [0., row.delay],
                          ['Episode 1', 'Episode 2, scaled'], event, '12–294', filename,
-                         scores=scores)
+                         scores=scores, annotation=annotation)
         print(event, len(heights), flush=True)
 
 

@@ -39,12 +39,12 @@ TRIGGERS = {
     'E': dict(bn='bn250702682', bg_ivs=[(-170.0, -30.0), (220.0, 420.0)]),
 }
 
-# Pair definitions: (earlier, later, start1_s, start2_s, width_ms, dt_ms)
+# Pair definitions: (earlier, later, start1_s, start2_s, width_ms, dt_ms, max_shift_steps)
 # All on-source padded windows stay strictly inside TTE [-132, +477] s.
 PAIR_CONFIGS = [
-    ('D', 'B', -102.0, -52.0, 393216, 2048),  # support=192, pad=12 (+/-24.6 s), covers all of D and B
-    ('B', 'E', -52.0, -30.0, 393216, 2048),   # support=192, pad=12 (+/-24.6 s), covers all of B and E
-    ('D', 'E', -102.0, -30.0, 262144, 2048),  # support=128, pad=12 (+/-24.6 s), covers all of D and E
+    ('D', 'B', -102.0, -52.0, 393216, 2048, 12),  # support=192, pad=12 (+/-24.6 s), covers all of D and B
+    ('B', 'E', -52.0, -54.0, 393216, 2048, 16),   # support=192, pad=16 (+/-32.8 s), centered so boundary=False
+    ('D', 'E', -102.0, -30.0, 262144, 2048, 12),  # support=128, pad=12 (+/-24.6 s), covers all of D and E
 ]
 
 
@@ -93,12 +93,12 @@ def main():
     all_fits, all_odds = [], []
     meta = {}
 
-    for a, b, start1, start2, width_ms, dt_ms in PAIR_CONFIGS:
+    for a, b, start1, start2, width_ms, dt_ms, max_sh in PAIR_CONFIGS:
         name = f'GRB250702{a}_{b}'
         trig_diff = data_cache[b]['trig'] - data_cache[a]['trig']
         delay0 = trig_diff + (start2 - start1)
         dt = dt_ms / 1000.0
-        grid = common.physical_grid_ext(width_ms, dt, dt, max_shift_steps=12)
+        grid = common.physical_grid_ext(width_ms, dt, dt, max_shift_steps=max_sh)
         pad, support = grid['pad'], grid['support']
 
         on_list = []

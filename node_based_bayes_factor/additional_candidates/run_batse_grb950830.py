@@ -131,61 +131,87 @@ def build_batse_dataset(raw_batse: dict, include_ch4: bool = False,
 def main():
     raw_batse = load_batse_3770_photons()
 
-    # 1. Primary fit: Ch1-3 (25-320 keV), exact NaI-equivalent collecting area (16.07x), X_MAX=72
+    # 1. Primary fit: Ch1-3 (25-320 keV), NaI-equivalent collecting area (16.07x), X_MAX=72,
+    #    using the exact automatic `select_window` (independent_interval + common_window,
+    #    clipped to TTE coverage and disjoint episodes -> [-0.080, +0.208] s, width=288 ms).
     d_prim = build_batse_dataset(raw_batse, include_ch4=False, dt_ms=4, ep1_start=-0.080,
-                                 width_ms=224, delay0=0.400, area_scale=LAD_TO_NAI_AREA)
+                                 width_ms=288, delay0=0.400, area_scale=LAD_TO_NAI_AREA)
     fit_prim, odds_prim, zj_prim, zm_prim = common.evaluate_candidate(
         'GRB950830', d_prim, sky_bf=None, H=49, R=41, x_max=72.0,
         r_min=0.1, r_max=2.0, bg_order=1, draws=4096, n_col=1000, compute_pop=True,
     )
-    print('=== GRB 950830 Primary (BATSE Ch1-3, 25-320 keV, NaI-eq area 16.07x, X_MAX=72) ===')
-    print(fit_prim[['event', 'method', 'delay_s', 'ratio', 'boundary', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC', 'ess_bg_LC', 'ess_col_LC']].to_string(index=False))
+    print('=== GRB 950830 Primary (auto select_window 288 ms, BATSE Ch1-3, NaI-eq 16.07x, X_MAX=72) ===')
+    print(fit_prim[['event', 'method', 'delay_s', 'ratio', 'boundary', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC', 'lnB_pop', 'ess_bg_LC', 'ess_col_LC']].to_string(index=False))
+
+    # Compute OLU vs B_sky reference table (B_sky=1 lower bound through BATSE 4B ~4.1 deg overlap)
+    from scipy.special import expit
+    olu_rows = []
+    for _, r in fit_prim.iterrows():
+        for bsky, note in [
+            (1.0, 'No sky-overlap credit (lower bound)'),
+            (10.0, 'Conservative BATSE overlap'),
+            (50.0, 'Moderate BATSE overlap'),
+            (100.0, 'Typical 4.1 deg BATSE overlap (sigma=4.1 deg)'),
+            (200.0, 'Tight BATSE overlap (r68=4.1 deg -> sigma=2.7 deg)'),
+        ]:
+            lnO = float(np.log(bsky) + r['lnB_pop'] + np.log(common.six_odds.PRIOR_ODDS))
+            olu_rows.append(dict(
+                method=r['method'], B_sky=bsky, note=note,
+                B_time=float(r['B_time']), lnB_LC=float(r['lnB_LC']),
+                lnB_pop=float(r['lnB_pop']),
+                lnO_ref=lnO, OLU_ref=float(np.exp(np.clip(lnO, -700, 700))),
+                P_lens_ref=float(expit(lnO)),
+            ))
+    olu_df = pd.DataFrame(olu_rows)
+    print('\n=== GRB 950830 Reference OLU vs B_sky (1-yr LeR short-GRB model) ===')
+    print(olu_df[['method', 'B_sky', 'lnB_LC', 'lnB_pop', 'OLU_ref', 'P_lens_ref', 'note']].to_string(index=False))
 
     common.plot_aligned_fit(
-        'GRB 950830 (BATSE 3770; LADs 5,6,7; 25–320 keV; NaI-eq rate scale)',
+        'GRB 950830 (BATSE 3770; LADs 5,6,7; 25–320 keV; auto 288 ms; NaI-eq rate scale)',
         d_prim, zj_prim, fit_prim, PLOTS / 'GRB950830.png',
         ep_labels=('Pulse 1', 'Pulse 2 (shifted & scaled)'),
     )
 
+    # Save primary fit, odds, and OLU table immediately before sensitivity checks
+    fit_prim.to_csv(OUT / 'GRB950830_fit.csv', index=False)
+    odds_prim.to_csv(OUT / 'GRB950830_odds.csv', index=False)
+    olu_df.to_csv(OUT / 'GRB950830_olu_vs_bsky.csv', index=False)
+
     checks = []
     for _, r in fit_prim.iterrows():
-        checks.append(dict(variant='primary_ch123_4ms_NaIeq16x', **r.to_dict()))
+        checks.append(dict(variant='primary_auto288ms_ch123_4ms_NaIeq16x', **r.to_dict()))
 
-    # 2. All 4 channels (Ch1, Ch2, Ch3+4, >25 keV) at NaI-eq area
-    d_4ch = build_batse_dataset(raw_batse, include_ch4=True, dt_ms=4, ep1_start=-0.080,
-                                width_ms=224, delay0=0.400, area_scale=LAD_TO_NAI_AREA)
-    fit_4ch, _, zj_4ch, _ = common.evaluate_candidate(
-        'GRB950830_all4ch', d_4ch, sky_bf=None, H=49, R=41, x_max=72.0,
-        r_min=0.1, r_max=2.0, bg_order=1, draws=4096, n_col=1000, compute_pop=False,
-    )
-    print('\n=== GRB 950830 All 4 Channels (Ch1, Ch2, Ch3+4, NaI-eq 16.07x) ===')
-    print(fit_4ch[['event', 'method', 'delay_s', 'ratio', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC']].to_string(index=False))
-    for _, r in fit_4ch.iterrows():
-        checks.append(dict(variant='all4ch_4ms_NaIeq16x', **r.to_dict()))
+    # Run sensitivity checks in parallel across 4 workers
+    from joblib import Parallel, delayed, parallel_config
+    sens_specs = [
+        ('manual224ms_ch123_4ms_NaIeq16x', False, 4, 224, LAD_TO_NAI_AREA, 72.0, 4096, 1000, True),
+        ('all4ch_288ms_4ms_NaIeq16x', True, 4, 288, LAD_TO_NAI_AREA, 72.0, 4096, 1000, False),
+        ('ch123_288ms_2ms_NaIeq16x', False, 2, 288, LAD_TO_NAI_AREA, 72.0, 2048, 500, False),
+        ('ch123_288ms_4ms_scale10x', False, 4, 288, 10.0, 72.0, 2048, 500, False),
+        ('ch123_288ms_4ms_unscaled_LAD1x_prior_artifact', False, 4, 288, 1.0, 140.0, 2048, 500, False),
+    ]
 
-    # 3. 2 ms binning check at NaI-eq area
-    d_2ms = build_batse_dataset(raw_batse, include_ch4=False, dt_ms=2, ep1_start=-0.080,
-                                width_ms=224, delay0=0.400, area_scale=LAD_TO_NAI_AREA)
-    fit_2ms, _, _, _ = common.evaluate_candidate(
-        'GRB950830_2ms', d_2ms, sky_bf=None, H=49, R=41, x_max=72.0,
-        r_min=0.1, r_max=2.0, bg_order=1, draws=2048, n_col=500, compute_pop=False,
-    )
-    print('\n=== GRB 950830 2 ms Binning Check (NaI-eq 16.07x) ===')
-    print(fit_2ms[['event', 'method', 'delay_s', 'ratio', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC']].to_string(index=False))
-    for _, r in fit_2ms.iterrows():
-        checks.append(dict(variant='ch123_2ms_NaIeq16x', **r.to_dict()))
-
-    # 4. Area-scaling diagnostic: scale=10.0 and unscaled LAD scale=1.0
-    for tag, sc, xm in [('ch123_4ms_scale10x', 10.0, 72.0), ('ch123_4ms_unscaled_LAD1x_prior_artifact', 1.0, 140.0)]:
-        d_s = build_batse_dataset(raw_batse, include_ch4=False, dt_ms=4, ep1_start=-0.080,
-                                  width_ms=224, delay0=0.400, area_scale=sc)
-        f_s, _, _, _ = common.evaluate_candidate(
-            f'GRB950830_{tag}', d_s, sky_bf=None, H=49, R=41, x_max=xm,
-            r_min=0.1, r_max=2.0, bg_order=1, draws=2048, n_col=500, compute_pop=False,
+    def _run_sens(tag, inc4, dt_ms, w_ms, sc, xm, dr, nc, cpop):
+        ds = build_batse_dataset(raw_batse, include_ch4=inc4, dt_ms=dt_ms, ep1_start=-0.080,
+                                 width_ms=w_ms, delay0=0.400, area_scale=sc)
+        fs, _, zj_s, _ = common.evaluate_candidate(
+            f'GRB950830_{tag}', ds, sky_bf=None, H=49, R=41, x_max=xm,
+            r_min=0.1, r_max=2.0, bg_order=1, draws=dr, n_col=nc, compute_pop=cpop,
         )
+        if inc4:
+            common.plot_aligned_fit(
+                'GRB 950830 (BATSE 3770; LADs 5,6,7; Ch1, Ch2, Ch3+4; auto 288 ms; NaI-eq rate scale)',
+                ds, zj_s, fs, PLOTS / 'GRB950830_all4ch.png',
+                ep_labels=('Pulse 1', 'Pulse 2 (shifted & scaled)'),
+            )
+        return tag, fs
+
+    with parallel_config(backend='loky', inner_max_num_threads=1):
+        sens_results = Parallel(n_jobs=4)(delayed(_run_sens)(*sp) for sp in sens_specs)
+    for tag, fs in sens_results:
         print(f'\n=== GRB 950830 {tag} ===')
-        print(f_s[['event', 'method', 'delay_s', 'ratio', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC']].to_string(index=False))
-        for _, r in f_s.iterrows():
+        print(fs[['event', 'method', 'delay_s', 'ratio', 'lnB_morph_LC', 'lnB_colour_LC', 'lnB_LC']].to_string(index=False))
+        for _, r in fs.iterrows():
             checks.append(dict(variant=tag, **r.to_dict()))
 
     # 5. Five synthetic true-copy Poisson injections at NaI-eq scale=16.07
@@ -205,18 +231,11 @@ def main():
         zsim = common.fit_morphology(dsim, H=49, R=41, x_max=72.0)
         inj_rows.append(dict(seed=seed, lnB_morph_fixed=zsim['lnB'], delay_s=zsim['dt_map'], ratio=zsim['r_map']))
     inj_df = pd.DataFrame(inj_rows)
-    print('\n=== GRB 950830 True-Copy Poisson Injections (NaI-eq 16.07x) ===')
+    print('\n=== GRB 950830 True-Copy Poisson Injections (288 ms, NaI-eq 16.07x) ===')
     print(inj_df.to_string(index=False))
 
-    fit_prim.to_csv(OUT / 'GRB950830_fit.csv', index=False)
-    odds_prim.to_csv(OUT / 'GRB950830_odds.csv', index=False)
     pd.DataFrame(checks).to_csv(OUT / 'GRB950830_sensitivity.csv', index=False)
     inj_df.to_csv(OUT / 'GRB950830_copy_injections.csv', index=False)
-    common.plot_aligned_fit(
-        'GRB 950830 (BATSE 3770; LADs 5,6,7; Ch1, Ch2, Ch3+4; NaI-eq rate scale)',
-        d_4ch, zj_4ch, fit_4ch, PLOTS / 'GRB950830_all4ch.png',
-        ep_labels=('Pulse 1', 'Pulse 2 (shifted & scaled)'),
-    )
     print('\nSaved updated GRB950830 results to', OUT)
 
 

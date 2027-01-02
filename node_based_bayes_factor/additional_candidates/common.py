@@ -501,11 +501,13 @@ def evaluate_candidate(event: str, d_multi: dict, sky_bf: float | None = None,
         if compute_pop and 0 < delay_s < six_odds.T_CAT:
             if fixed_delay_pop:
                 # Distinct/repeated trigger: conditional log-ratio prior at delay0, uniform shift prior
+                # (matches short_grb_node_analysis/short_grb_lib.py exactly)
                 delay_days = d_multi['delay0'] / 86400.0
                 pop = shared.load_population()
                 lp_r = shared.cond_ratio_logprior(pop, delay_days, z['y'])
-                wl = lp_r[:, None] + z['wU'][None, :]
-                wu = z['wU']
+                w_shift = np.full(len(z['shifts']), -np.log(len(z['shifts'])))
+                wl = lp_r[:, None] + w_shift[None, :]
+                wu = w_shift
                 bg_pop = average_background(z, wl, wu, draws=draws, seed=968)
                 lnB_morph_pop = float(logsumexp(z['L'] + wl) - logsumexp(z['U'] + wu) + bg_pop['delta'])
                 row['ess_bg_pop'] = min(bg_pop['ess'].values())
